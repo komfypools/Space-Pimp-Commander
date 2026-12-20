@@ -182,6 +182,7 @@ function makeBuilding(name: string, x: number, z: number, width: number, depth: 
 const saloonPosition = new Vector3(16.8, 0, 21);
 const saloonEntrance = new Vector3(16.8, 0, 27.4);
 let saloonDoorsOpen = false;
+let saloonDoorCollider: Mesh | null = null;
 
 async function buildLooseGoose() {
   // The complete Copperbluff assembly is one authored GLB: facade, two floors,
@@ -225,6 +226,7 @@ async function buildLooseGoose() {
   // A low interior threshold keeps the ground plane from feeling disconnected
   // while leaving the authored saloon floor visible.
   collider("Loose Goose threshold", new Vector3(16.8, -0.12, 27.45), new Vector3(1.65, 0.18, 0.55));
+  saloonDoorCollider = collider("Loose Goose closed batwing collision", new Vector3(16.8, 1.05, 27.55), new Vector3(1.55, 2.1, 0.22));
   showToast("The Loose Goose is open. The bar is inside.");
   console.info("Copperbluff Loose Goose loaded:", imported.meshes.length, "mesh nodes");
 }
@@ -296,6 +298,7 @@ window.addEventListener("keydown", (event) => {
   if (event.key.toLowerCase() === "e") {
     if (Vector3.Distance(camera.position, saloonEntrance) < 4.2) {
       saloonDoorsOpen = !saloonDoorsOpen;
+      if (saloonDoorCollider) saloonDoorCollider.checkCollisions = !saloonDoorsOpen;
       showToast(saloonDoorsOpen
         ? "The Loose Goose batwings swing wide. Come on in."
         : "The Loose Goose batwings settle back into place.");

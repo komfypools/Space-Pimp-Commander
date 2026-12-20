@@ -1,0 +1,31 @@
+name: Import Copperbluff asset kit
+
+on:
+  push:
+    paths:
+      - "incoming/copperbluff-main-street-kit.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Import GLB assets
+        run: python3 scripts/import_copperbluff.py incoming/copperbluff-main-street-kit.zip
+
+      - name: Commit imported assets and remove source archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/copperbluff
+          git rm -f incoming/copperbluff-main-street-kit.zip
+          git commit -m "Import Copperbluff modular frontier assets"
+          git push origin main

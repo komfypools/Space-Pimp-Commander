@@ -202,8 +202,17 @@ async function importSaloonPiece(
 }
 
 async function buildLooseGoose() {
-  // Doorway facade and a compact room tucked just off the main street.
-  const facade = await importSaloonPiece("30120", saloonDoorPosition, -Math.PI / 2, true);
+  // Build the room shell first so it remains present even if an external prop fails.
+  box("Loose Goose floor", new Vector3(16.8, 0.08, 21), new Vector3(6.8, 0.16, 6.4), materials.wood);
+  box("Loose Goose left wall", new Vector3(16.8, 2.9, 17.8), new Vector3(6.8, 5.8, 0.22), materials.woodLight);
+  box("Loose Goose right wall", new Vector3(16.8, 2.9, 24.2), new Vector3(6.8, 5.8, 0.22), materials.woodLight);
+  box("Loose Goose back wall", new Vector3(20.15, 2.9, 21), new Vector3(0.22, 5.8, 6.6), materials.wood);
+  box("Loose Goose ceiling", new Vector3(16.8, 5.85, 21), new Vector3(6.8, 0.2, 6.6), materials.roof);
+  box("Loose Goose sign", new Vector3(13.08, 4.65, 21), new Vector3(0.16, 0.5, 2.5), materials.dark);
+
+  // Doorway facade and animated batwing doors. Leave the facade's coarse mesh
+  // collision disabled so its bounding box cannot seal the actual doorway.
+  const facade = await importSaloonPiece("30120", saloonDoorPosition, -Math.PI / 2, false);
   const openDoor = facade.animationGroups.find((group) => group.name.toLowerCase().includes("open"));
   const closeDoor = facade.animationGroups.find((group) => group.name.toLowerCase().includes("close"));
   if (openDoor && closeDoor) {
@@ -213,12 +222,6 @@ async function buildLooseGoose() {
       isOpen = !isOpen;
     };
   }
-
-  box("Loose Goose floor", new Vector3(16.8, 0.08, 21), new Vector3(6.8, 0.16, 6.4), materials.wood);
-  box("Loose Goose left wall", new Vector3(16.8, 2.9, 17.8), new Vector3(6.8, 5.8, 0.22), materials.woodLight);
-  box("Loose Goose right wall", new Vector3(16.8, 2.9, 24.2), new Vector3(6.8, 5.8, 0.22), materials.woodLight);
-  box("Loose Goose back wall", new Vector3(20.15, 2.9, 21), new Vector3(0.22, 5.8, 6.6), materials.wood);
-  box("Loose Goose ceiling", new Vector3(16.8, 5.85, 21), new Vector3(6.8, 0.2, 6.6), materials.roof);
 
   // Bar, mirrored back-bar, card game, piano, stove and period details.
   await Promise.all([

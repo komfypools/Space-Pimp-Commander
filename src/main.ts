@@ -205,6 +205,22 @@ async function buildLooseGoose() {
     objectType: "building",
     assetSource: "Copperbluff Main Street Kit",
   };
+  // Tag every imported part so contextual interaction can target saloon fixtures
+  // without accidentally selecting terrain, street props or another building.
+  for (const mesh of imported.meshes) {
+    if (mesh.getTotalVertices() > 0) {
+      mesh.isPickable = true;
+      mesh.metadata = {
+        ...(mesh.metadata ?? {}),
+        buildingId: "pimpala.booty-bay.loose-goose-saloon",
+        assetSource: "Copperbluff Main Street Kit",
+      };
+    }
+  }
+  for (const animation of imported.animationGroups) {
+    animation.start(true);
+    console.info("Saloon animation:", animation.name);
+  }
 
   // Babylon's ellipsoid collision uses mesh bounds rather than the GLB's
   // individual triangles. Invisible wall segments therefore preserve a clear
@@ -227,7 +243,7 @@ async function buildLooseGoose() {
   // while leaving the authored saloon floor visible.
   collider("Loose Goose threshold", new Vector3(16.8, -0.12, 27.45), new Vector3(1.65, 0.18, 0.55));
   saloonDoorCollider = collider("Loose Goose closed batwing collision", new Vector3(16.8, 1.05, 27.55), new Vector3(1.55, 2.1, 0.22));
-  showToast("The Loose Goose is open. The bar is inside.");
+  showToast("The Loose Goose is open. Approach the doors or look at a fixture and press E.");
   console.info("Copperbluff Loose Goose loaded:", imported.meshes.length, "mesh nodes");
 }
 
@@ -302,8 +318,23 @@ window.addEventListener("keydown", (event) => {
       showToast(saloonDoorsOpen
         ? "The Loose Goose batwings swing wide. Come on in."
         : "The Loose Goose batwings settle back into place.");
+      return;
+    }
+
+    // Look at a saloon fixture and press E for a contextual interaction.
+    const hit = scene.pickWithRay(
+      camera.getForwardRay(3.6),
+      (mesh) => mesh.isPickable && mesh.metadata?.buildingId === "pimpala.booty-bay.loose-goose-saloon",
+    );
+    if (hit?.hit && hit.pickedMesh) {
+      const label = hit.pickedMesh.name.toLowerCase();
+      if (label.includes("piano")) showToast("The piano is a little out of tune. Somebody's been playing the same three songs.");
+      else if (label.includes("card") || label.includes("table")) showToast("A card game is in progress. Buy-in: whatever the table agrees is worth something.");
+      else if (label.includes("bar") || label.includes("counter")) showToast("The bar is open. The barkeep will arrive when we add the first saloon NPC.");
+      else if (label.includes("door") || label.includes("batwing")) showToast("The bat-wing doors swing freely. Step outside to close them.");
+      else showToast(`You inspect ${hit.pickedMesh.name.replaceAll("_", " ")}.`);
     } else {
-      showToast("Nothing close enough to interact with.");
+      showToast("Nothing close enough. Look at a saloon fixture or approach the doors.");
     }
   }
 });

@@ -353,14 +353,42 @@ function showToast(message: string) {
   toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2600);
 }
 
-document.querySelector<HTMLButtonElement>("#enter")!.addEventListener("click", () => {
+// Keep the start transition idempotent and explicitly focus the canvas so
+// keyboard controls work after the intro is dismissed, including browsers
+// where pointer lock is unavailable or denied.
+let frontierStarted = false;
+function focusFrontierCanvas(captureMouse = true) {
+  canvas.focus({ preventScroll: true });
+  if (captureMouse && document.pointerLockElement !== canvas) {
+    try {
+      const request = canvas.requestPointerLock?.();
+      if (request && typeof request.catch === "function") {
+        void request.catch(() => {
+          showToast("Mouse capture was blocked. Click the world to try again; WASD movement is still available.");
+        });
+      }
+    } catch {
+      showToast("Mouse capture is unavailable. Click the world to focus controls.");
+    }
+  }
+}
+function startFrontier() {
+  if (frontierStarted) {
+    focusFrontierCanvas();
+    return;
+  }
+  frontierStarted = true;
   document.querySelector<HTMLElement>(".intro")!.classList.add("dismissed");
-  canvas.requestPointerLock?.();
+  focusFrontierCanvas();
   showToast("Booty Bay is a long way from anywhere. Enjoy the view.");
-});
+}
+document.querySelector<HTMLButtonElement>("#enter")!.addEventListener("click", startFrontier);
 canvas.addEventListener("click", () => {
-  if (!document.querySelector(".intro")!.classList.contains("dismissed")) return;
-  canvas.requestPointerLock?.();
+  if (!frontierStarted) return;
+  focusFrontierCanvas();
+});
+canvas.addEventListener("pointerdown", () => {
+  if (frontierStarted) canvas.focus({ preventScroll: true });
 });
 window.addEventListener("keydown", (event) => {
   if (event.key === "Shift") camera.speed = 0.48;

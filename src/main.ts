@@ -118,7 +118,6 @@ const moon = sphere("Bustoria rising", new Vector3(37, 24, 65), 10, moonMat, 18)
 moon.scaling.y = 0.9;
 
 const FRONTIER_KIT_URL = "https://cdn.3dassets.dev/assets/30133/v1/model.glb";
-let frontierKitReady = false;
 void SceneLoader.ImportMeshAsync("", "https://cdn.3dassets.dev/assets/30133/v1/", "model.glb", scene)
   .then(({ meshes, animationGroups }) => {
     const root = meshes[0];
@@ -130,13 +129,16 @@ void SceneLoader.ImportMeshAsync("", "https://cdn.3dassets.dev/assets/30133/v1/"
       if (mesh !== root && mesh.getTotalVertices() > 0) mesh.checkCollisions = true;
     }
     for (const animation of animationGroups) animation.start(true);
-    frontierKitReady = true;
     showToast("Booty Bay main street loaded.");
     console.info("Frontier asset kit loaded:", FRONTIER_KIT_URL, meshes.length, "meshes");
   })
   .catch((error: unknown) => {
     console.error("Could not load the frontier asset kit:", error);
-    showToast("Frontier kit unavailable — showing the Pimpala landscape blockout.");
+    makeBuilding("Loose Goose Saloon fallback", -10, 17, 10, 8, materials.cream, "LOOSE GOOSE", materials.teal);
+    makeBuilding("Long Arm Sheriff fallback", 11, 18, 8, 7, materials.woodLight, "SHERIFF", materials.gold);
+    makeBuilding("Quiki-Mart fallback", -11, 35, 8, 7, materials.woodLight, "QUIKI-MART", materials.teal);
+    makeBuilding("Beef's Emporium fallback", 11, 36, 9, 8, materials.cream, "BEEF'S", materials.gold);
+    showToast("Frontier kit unavailable — using the local storefront fallback.");
   });
 
 // A stylized, fully modelled exterior building kit. These are first-pass

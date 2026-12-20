@@ -44,6 +44,19 @@ Create custom assets when they are game-defining or cannot be sourced at the req
 The initial Pimpala scene is a visual/playability scaffold using simple procedural geometry. It is not the final asset quality bar. Replace generic supporting pieces with curated models as they are selected; preserve the scene layout and world scale where practical.
 
 
+## Current integration — first frontier town kit
+
+The first external environment is now wired into the Babylon.js scene as a remote GLB:
+- **Wild West Frontier Town — Main Street** by 3DAssets.dev.
+- Runtime source: https://cdn.3dassets.dev/assets/30133/v1/model.glb
+- Pack page: https://3dassets.dev/packs/wild-west-frontier-town
+- License: CC0 1.0 Universal; no attribution required.
+- Starter scene: 1.39 MB, 39,814 triangles, 143 meshes, 11 materials; approximately 45.7 × 11.3 × 18.8 m.
+- Includes six modular false-front businesses, boardwalk/porch/balcony pieces, furnished saloon interior, church, jail, water tower, windmill, well and street props.
+- The pack declares all 40 assets AI-generated (Claude Fable 5.1). This is a practical first environment integration, not a final art-quality endorsement. Review it in-game and compare it against more human-authored options before locking the town's visual identity.
+- The scene is rotated to align its main street with the existing Booty Bay approach. Imported meshes receive collision flags; imported animation groups are started.
+- The asset is streamed from the creator's permanent CORS-enabled CDN rather than copied into this repository. This keeps the initial repository lean, but means the environment depends on that CDN being available. A local vendored copy can be considered after visual acceptance and license/source verification.
+
 ## First asset shortlist (2026-12-20)
 
 These are concrete candidates discovered during the initial project setup. They are not yet bundled into the repository; inspect their previews and individual files before choosing what becomes part of the Pimpala scene.

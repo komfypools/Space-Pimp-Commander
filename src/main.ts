@@ -9,6 +9,7 @@ import {
   MeshBuilder,
   PBRMaterial,
   Scene,
+  SceneLoader,
   StandardMaterial,
   UniversalCamera,
   Vector3,
@@ -99,14 +100,7 @@ function sphere(name: string, position: Vector3, diameter: number, material: PBR
 // Broad, walkable frontier ground and the worn track into town.
 const ground = MeshBuilder.CreateGround("Pimpala red-earth plain", { width: 190, height: 190, subdivisions: 2 }, scene);
 solid(ground, materials.sand);
-const road = MeshBuilder.CreateGround("Booty Bay wagon road", { width: 9, height: 86 }, scene);
-road.position.set(0, 0.025, 23);
-solid(road, materials.road, false);
-for (let z = -12; z < 67; z += 8) {
-  const rut = MeshBuilder.CreateGround("wagon rut", { width: 0.12, height: 3.5 }, scene);
-  rut.position.set(-2.6, 0.035, z);
-  solid(rut, materials.wood, false);
-}
+// The imported modular main-street kit supplies its own street and boardwalk.
 
 // Distant mesas give the horizon a distinctive frontier silhouette.
 for (const mesa of [
@@ -122,6 +116,28 @@ for (const mesa of [
 const moonMat = mat("bustoria pale moon", "#d7b99b", 1);
 const moon = sphere("Bustoria rising", new Vector3(37, 24, 65), 10, moonMat, 18);
 moon.scaling.y = 0.9;
+
+const FRONTIER_KIT_URL = "https://cdn.3dassets.dev/assets/30133/v1/model.glb";
+let frontierKitReady = false;
+void SceneLoader.ImportMeshAsync("", "https://cdn.3dassets.dev/assets/30133/v1/", "model.glb", scene)
+  .then(({ meshes, animationGroups }) => {
+    const root = meshes[0];
+    if (root) {
+      root.rotation.y = Math.PI / 2;
+      root.position.set(0, 0, 23);
+    }
+    for (const mesh of meshes) {
+      if (mesh !== root && mesh.getTotalVertices() > 0) mesh.checkCollisions = true;
+    }
+    for (const animation of animationGroups) animation.start(true);
+    frontierKitReady = true;
+    showToast("Booty Bay main street loaded.");
+    console.info("Frontier asset kit loaded:", FRONTIER_KIT_URL, meshes.length, "meshes");
+  })
+  .catch((error: unknown) => {
+    console.error("Could not load the frontier asset kit:", error);
+    showToast("Frontier kit unavailable — showing the Pimpala landscape blockout.");
+  });
 
 // A stylized, fully modelled exterior building kit. These are first-pass
 // scene assets; the asset pipeline tracks higher-quality sourced replacements.
@@ -159,19 +175,10 @@ function makeBuilding(name: string, x: number, z: number, width: number, depth: 
   return { x, z, width, depth, sign };
 }
 
-makeBuilding("Loose Goose Saloon", -10, 17, 10, 8, materials.cream, "LOOSE GOOSE", materials.teal);
-makeBuilding("Long Arm Sheriff", 11, 18, 8, 7, materials.woodLight, "SHERIFF", materials.gold);
-makeBuilding("Quiki-Mart", -11, 35, 8, 7, materials.woodLight, "QUIKI-MART", materials.teal);
-makeBuilding("Beef's Emporium", 11, 36, 9, 8, materials.cream, "BEEF'S", materials.gold);
+// Named storefront identities will be assigned to selected modular facades as the
+// town kit is customized; the old blockout buildings are intentionally retired.
 
-// Water tower and elevated tank.
-const towerX = 0;
-for (const x of [-1.7, 1.7]) for (const z of [47, 50.4]) {
-  box("water tower leg", new Vector3(x, 3.2, z), new Vector3(0.22, 6.4, 0.22), materials.wood);
-}
-cylinder("water tank", new Vector3(0, 7.2, 48.7), 4.8, 3.0, materials.dark, 12);
-cylinder("water tank cap", new Vector3(0, 8.8, 48.7), 4.9, 0.25, materials.teal, 12);
-box("water tower sign", new Vector3(0, 6.1, 46.2), new Vector3(3.2, 0.7, 0.12), materials.gold);
+// The imported town kit includes a timber water tower and working street props.
 
 // Alien succulents and scrub, placed in clusters rather than a random carpet.
 function cactus(x: number, z: number, scale = 1) {

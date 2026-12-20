@@ -177,6 +177,73 @@ function makeBuilding(name: string, x: number, z: number, width: number, depth: 
   return { x, z, width, depth, sign };
 }
 
+// The Loose Goose is a separate, walk-in saloon built from the same frontier kit.
+// Its room shell is local geometry; the furnished bar-room pieces are source GLBs.
+const saloonDoorPosition = new Vector3(13.25, 0, 21);
+let toggleSaloonDoor: (() => void) | null = null;
+
+async function importSaloonPiece(
+  assetId: string,
+  position: Vector3,
+  rotationY = 0,
+  collisions = false,
+) {
+  const baseUrl = `https://cdn.3dassets.dev/assets/${assetId}/v1/`;
+  const imported = await SceneLoader.ImportMeshAsync("", baseUrl, "model.glb", scene);
+  const root = imported.meshes[0];
+  if (root) {
+    root.position.copyFrom(position);
+    root.rotation.y = rotationY;
+  }
+  for (const mesh of imported.meshes) {
+    if (mesh.getTotalVertices() > 0) mesh.checkCollisions = collisions;
+  }
+  return imported;
+}
+
+async function buildLooseGoose() {
+  // Doorway facade and a compact room tucked just off the main street.
+  const facade = await importSaloonPiece("30120", saloonDoorPosition, -Math.PI / 2, true);
+  const openDoor = facade.animationGroups.find((group) => group.name.toLowerCase().includes("open"));
+  const closeDoor = facade.animationGroups.find((group) => group.name.toLowerCase().includes("close"));
+  if (openDoor && closeDoor) {
+    let isOpen = false;
+    toggleSaloonDoor = () => {
+      (isOpen ? closeDoor : openDoor).start(false);
+      isOpen = !isOpen;
+    };
+  }
+
+  box("Loose Goose floor", new Vector3(16.8, 0.08, 21), new Vector3(6.8, 0.16, 6.4), materials.wood);
+  box("Loose Goose left wall", new Vector3(16.8, 2.9, 17.8), new Vector3(6.8, 5.8, 0.22), materials.woodLight);
+  box("Loose Goose right wall", new Vector3(16.8, 2.9, 24.2), new Vector3(6.8, 5.8, 0.22), materials.woodLight);
+  box("Loose Goose back wall", new Vector3(20.15, 2.9, 21), new Vector3(0.22, 5.8, 6.6), materials.wood);
+  box("Loose Goose ceiling", new Vector3(16.8, 5.85, 21), new Vector3(6.8, 0.2, 6.6), materials.roof);
+
+  // Bar, mirrored back-bar, card game, piano, stove and period details.
+  await Promise.all([
+    importSaloonPiece("30112", new Vector3(16.0, 0.08, 21), Math.PI / 2, true),
+    importSaloonPiece("30111", new Vector3(18.05, 0.08, 21), Math.PI / 2, true),
+    importSaloonPiece("30118", new Vector3(17.2, 0.08, 22.9), 0, true),
+    importSaloonPiece("30116", new Vector3(18.8, 0.08, 18.9), Math.PI, true),
+    importSaloonPiece("30119", new Vector3(19.25, 0.08, 23.2), 0, true),
+    importSaloonPiece("30117", new Vector3(15.2, 0.08, 22.6), 0, false),
+    importSaloonPiece("30114", new Vector3(15.6, 0.08, 18.9), 0, true),
+    importSaloonPiece("30115", new Vector3(15.6, 0.08, 19.8), Math.PI, true),
+    importSaloonPiece("30115", new Vector3(15.6, 0.08, 18.0), 0, true),
+    importSaloonPiece("30115", new Vector3(17.8, 0.08, 23.7), Math.PI, true),
+    importSaloonPiece("30115", new Vector3(16.6, 0.08, 23.7), 0, true),
+    importSaloonPiece("30114", new Vector3(18.0, 0.08, 19.1), 0, true),
+  ]);
+  showToast("The Loose Goose is furnished. Come on in.");
+  console.info("Loose Goose saloon interior loaded.");
+}
+
+void buildLooseGoose().catch((error: unknown) => {
+  console.error("Could not build the Loose Goose interior:", error);
+  showToast("The Loose Goose interior could not load.");
+});
+
 // Named storefront identities will be assigned to selected modular facades as the
 // town kit is customized; the old blockout buildings are intentionally retired.
 
@@ -236,7 +303,14 @@ canvas.addEventListener("click", () => {
 });
 window.addEventListener("keydown", (event) => {
   if (event.key === "Shift") camera.speed = 0.48;
-  if (event.key.toLowerCase() === "e") showToast("Loose Goose Saloon — doors open. Interior coming into the frontier build.");
+  if (event.key.toLowerCase() === "e") {
+    if (Vector3.Distance(camera.position, saloonDoorPosition) < 3.8) {
+      toggleSaloonDoor?.();
+      showToast("Loose Goose Saloon — welcome in. Drinks are mostly questionable.");
+    } else {
+      showToast("Nothing close enough to interact with.");
+    }
+  }
 });
 window.addEventListener("keyup", (event) => {
   if (event.key === "Shift") camera.speed = 0.28;

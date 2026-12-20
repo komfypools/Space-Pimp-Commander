@@ -179,72 +179,59 @@ function makeBuilding(name: string, x: number, z: number, width: number, depth: 
 
 // The Loose Goose is a separate, walk-in saloon built from the same frontier kit.
 // Its room shell is local geometry; the furnished bar-room pieces are source GLBs.
-const saloonDoorPosition = new Vector3(13.25, 0, 21);
-let toggleSaloonDoor: (() => void) | null = null;
-
-async function importSaloonPiece(
-  assetId: string,
-  position: Vector3,
-  rotationY = 0,
-  collisions = false,
-) {
-  const baseUrl = `https://cdn.3dassets.dev/assets/${assetId}/v1/`;
-  const imported = await SceneLoader.ImportMeshAsync("", baseUrl, "model.glb", scene);
-  const root = imported.meshes[0];
-  if (root) {
-    root.position.copyFrom(position);
-    root.rotation.y = rotationY;
-  }
-  for (const mesh of imported.meshes) {
-    if (mesh.getTotalVertices() > 0) mesh.checkCollisions = collisions;
-  }
-  return imported;
-}
+const saloonPosition = new Vector3(16.8, 0, 21);
+const saloonEntrance = new Vector3(16.8, 0, 27.4);
+let saloonDoorsOpen = false;
 
 async function buildLooseGoose() {
-  // Build the room shell first so it remains present even if an external prop fails.
-  box("Loose Goose floor", new Vector3(16.8, 0.08, 21), new Vector3(6.8, 0.16, 6.4), materials.wood);
-  box("Loose Goose left wall", new Vector3(16.8, 2.9, 17.8), new Vector3(6.8, 5.8, 0.22), materials.woodLight);
-  box("Loose Goose right wall", new Vector3(16.8, 2.9, 24.2), new Vector3(6.8, 5.8, 0.22), materials.woodLight);
-  box("Loose Goose back wall", new Vector3(20.15, 2.9, 21), new Vector3(0.22, 5.8, 6.6), materials.wood);
-  box("Loose Goose ceiling", new Vector3(16.8, 5.85, 21), new Vector3(6.8, 0.2, 6.6), materials.roof);
-  box("Loose Goose sign", new Vector3(13.08, 4.65, 21), new Vector3(0.16, 0.5, 2.5), materials.dark);
+  // The complete Copperbluff assembly is one authored GLB: facade, two floors,
+  // balcony, bat-wing doors and furnished bar. Keep it as a single source asset.
+  const imported = await SceneLoader.ImportMeshAsync(
+    "",
+    "/assets/copperbluff/models/",
+    "town_saloon.glb",
+    scene,
+  );
+  const saloon = imported.meshes.find((mesh) => mesh.name === "town_saloon") ?? imported.meshes[0];
+  if (!saloon) throw new Error("Copperbluff town_saloon.glb contained no mesh.");
+  saloon.position.copyFrom(saloonPosition);
+  saloon.checkCollisions = false;
+  saloon.isPickable = true;
+  saloon.metadata = {
+    ...(saloon.metadata ?? {}),
+    worldObjectId: "pimpala.booty-bay.loose-goose-saloon",
+    displayName: "The Loose Goose Saloon",
+    objectType: "building",
+    assetSource: "Copperbluff Main Street Kit",
+  };
 
-  // Doorway facade and animated batwing doors. Leave the facade's coarse mesh
-  // collision disabled so its bounding box cannot seal the actual doorway.
-  const facade = await importSaloonPiece("30120", saloonDoorPosition, -Math.PI / 2, false);
-  const openDoor = facade.animationGroups.find((group) => group.name.toLowerCase().includes("open"));
-  const closeDoor = facade.animationGroups.find((group) => group.name.toLowerCase().includes("close"));
-  if (openDoor && closeDoor) {
-    let isOpen = false;
-    toggleSaloonDoor = () => {
-      (isOpen ? closeDoor : openDoor).start(false);
-      isOpen = !isOpen;
-    };
-  }
+  // Babylon's ellipsoid collision uses mesh bounds rather than the GLB's
+  // individual triangles. Invisible wall segments therefore preserve a clear
+  // doorway and a walkable interior instead of sealing the whole building.
+  const collider = (name: string, position: Vector3, size: Vector3) => {
+    const wall = box(name, position, size, materials.dark);
+    wall.isVisible = false;
+    wall.isPickable = false;
+    wall.metadata = { collisionProxy: true, buildingId: "pimpala.booty-bay.loose-goose-saloon" };
+    return wall;
+  };
+  // Side walls and rear wall; the front is split around the bat-wing entrance.
+  collider("Loose Goose collision left wall", new Vector3(12.72, 2.35, 21), new Vector3(0.24, 4.7, 10.3));
+  collider("Loose Goose collision right wall", new Vector3(20.88, 2.35, 21), new Vector3(0.24, 4.7, 10.3));
+  collider("Loose Goose collision rear wall", new Vector3(16.8, 2.35, 16.0), new Vector3(8.0, 4.7, 0.24));
+  collider("Loose Goose collision front left", new Vector3(14.55, 2.35, 27.55), new Vector3(3.5, 4.7, 0.24));
+  collider("Loose Goose collision front right", new Vector3(19.05, 2.35, 27.55), new Vector3(3.5, 4.7, 0.24));
 
-  // Bar, mirrored back-bar, card game, piano, stove and period details.
-  await Promise.all([
-    importSaloonPiece("30112", new Vector3(16.0, 0.08, 21), Math.PI / 2, true),
-    importSaloonPiece("30111", new Vector3(18.05, 0.08, 21), Math.PI / 2, true),
-    importSaloonPiece("30118", new Vector3(17.2, 0.08, 22.9), 0, true),
-    importSaloonPiece("30116", new Vector3(18.8, 0.08, 18.9), Math.PI, true),
-    importSaloonPiece("30119", new Vector3(19.25, 0.08, 23.2), 0, true),
-    importSaloonPiece("30117", new Vector3(15.2, 0.08, 22.6), 0, false),
-    importSaloonPiece("30114", new Vector3(15.6, 0.08, 18.9), 0, true),
-    importSaloonPiece("30115", new Vector3(15.6, 0.08, 19.8), Math.PI, true),
-    importSaloonPiece("30115", new Vector3(15.6, 0.08, 18.0), 0, true),
-    importSaloonPiece("30115", new Vector3(17.8, 0.08, 23.7), Math.PI, true),
-    importSaloonPiece("30115", new Vector3(16.6, 0.08, 23.7), 0, true),
-    importSaloonPiece("30114", new Vector3(18.0, 0.08, 19.1), 0, true),
-  ]);
-  showToast("The Loose Goose is furnished. Come on in.");
-  console.info("Loose Goose saloon interior loaded.");
+  // A low interior threshold keeps the ground plane from feeling disconnected
+  // while leaving the authored saloon floor visible.
+  collider("Loose Goose threshold", new Vector3(16.8, -0.12, 27.45), new Vector3(1.65, 0.18, 0.55));
+  showToast("The Loose Goose is open. The bar is inside.");
+  console.info("Copperbluff Loose Goose loaded:", imported.meshes.length, "mesh nodes");
 }
 
 void buildLooseGoose().catch((error: unknown) => {
-  console.error("Could not build the Loose Goose interior:", error);
-  showToast("The Loose Goose interior could not load.");
+  console.error("Could not load the Copperbluff Loose Goose:", error);
+  showToast("The Loose Goose asset could not load.");
 });
 
 // Named storefront identities will be assigned to selected modular facades as the
@@ -307,9 +294,11 @@ canvas.addEventListener("click", () => {
 window.addEventListener("keydown", (event) => {
   if (event.key === "Shift") camera.speed = 0.48;
   if (event.key.toLowerCase() === "e") {
-    if (Vector3.Distance(camera.position, saloonDoorPosition) < 3.8) {
-      toggleSaloonDoor?.();
-      showToast("Loose Goose Saloon — welcome in. Drinks are mostly questionable.");
+    if (Vector3.Distance(camera.position, saloonEntrance) < 4.2) {
+      saloonDoorsOpen = !saloonDoorsOpen;
+      showToast(saloonDoorsOpen
+        ? "The Loose Goose batwings swing wide. Come on in."
+        : "The Loose Goose batwings settle back into place.");
     } else {
       showToast("Nothing close enough to interact with.");
     }

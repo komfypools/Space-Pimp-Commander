@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "incoming/copperbluff-main-street-kit-copperbluff-main-street-kit.zip"
+      - ".github/workflows/copperbluff-import.yml"
   workflow_dispatch:
 
 permissions:

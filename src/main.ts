@@ -1,0 +1,241 @@
+import {
+  Color3,
+  Color4,
+  DirectionalLight,
+  Engine,
+  HemisphericLight,
+  Mesh,
+  MeshBuilder,
+  PBRMaterial,
+  Scene,
+  StandardMaterial,
+  UniversalCamera,
+  Vector3,
+} from "@babylonjs/core";
+import "@babylonjs/loaders";
+
+const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
+const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: false });
+engine.setHardwareScalingLevel(1.35);
+
+const scene = new Scene(engine);
+scene.clearColor = new Color4(0.16, 0.12, 0.19, 1);
+scene.fogMode = Scene.FOGMODE_EXP2;
+scene.fogDensity = 0.0032;
+scene.fogColor = new Color3(0.55, 0.31, 0.30);
+scene.collisionsEnabled = true;
+scene.gravity = new Vector3(0, -0.32, 0);
+
+const camera = new UniversalCamera("frontier-walker", new Vector3(0, 1.8, -19), scene);
+camera.setTarget(new Vector3(0, 1.8, 5));
+camera.attachControl(canvas, true);
+camera.speed = 0.28;
+camera.angularSensibility = 2600;
+camera.inertia = 0.72;
+camera.minZ = 0.08;
+camera.checkCollisions = true;
+camera.applyGravity = true;
+camera.ellipsoid = new Vector3(0.42, 0.9, 0.42);
+camera.ellipsoidOffset = new Vector3(0, 0.9, 0);
+camera.keysUp.push(87);
+camera.keysDown.push(83);
+camera.keysLeft.push(65);
+camera.keysRight.push(68);
+
+const mat = (name: string, color: string, roughness = 0.9) => {
+  const m = new PBRMaterial(name, scene);
+  m.albedoColor = Color3.FromHexString(color);
+  m.roughness = roughness;
+  return m;
+};
+const materials = {
+  sand: mat("sun-baked ochre", "#b87550"),
+  road: mat("old red dirt", "#75483e"),
+  wood: mat("weathered cedar", "#684638"),
+  woodLight: mat("sunlit timber", "#b47a50"),
+  cream: mat("aged plaster", "#d4ae79"),
+  roof: mat("oxidized terracotta", "#743d3d"),
+  dark: mat("deep shadow", "#292b38"),
+  teal: mat("patina teal", "#397b78"),
+  gold: mat("brass", "#d59b4e", 0.45),
+  glass: mat("smoky window glass", "#344c59", 0.25),
+  cactus: mat("dusty alien jade", "#587f65"),
+  leaf: mat("muted sage", "#8c9a65"),
+};
+
+const hemi = new HemisphericLight("warm sky fill", new Vector3(0, 1, 0), scene);
+hemi.intensity = 0.82;
+hemi.diffuse = new Color3(1, 0.78, 0.62);
+hemi.groundColor = new Color3(0.25, 0.16, 0.19);
+const sun = new DirectionalLight("late frontier sun", new Vector3(-0.55, -0.75, 0.3), scene);
+sun.position = new Vector3(35, 48, -30);
+sun.intensity = 2.0;
+sun.diffuse = new Color3(1, 0.69, 0.45);
+
+function solid(mesh: Mesh, material: PBRMaterial | StandardMaterial, collide = true) {
+  mesh.material = material;
+  mesh.checkCollisions = collide;
+  mesh.receiveShadows = true;
+  return mesh;
+}
+function box(name: string, position: Vector3, size: Vector3, material: PBRMaterial, rotationY = 0) {
+  const mesh = MeshBuilder.CreateBox(name, { width: size.x, height: size.y, depth: size.z }, scene);
+  mesh.position.copyFrom(position);
+  mesh.rotation.y = rotationY;
+  return solid(mesh, material);
+}
+function cylinder(name: string, position: Vector3, diameter: number, height: number, material: PBRMaterial, tessellation = 10) {
+  const mesh = MeshBuilder.CreateCylinder(name, { diameter, height, tessellation }, scene);
+  mesh.position.copyFrom(position);
+  return solid(mesh, material);
+}
+function sphere(name: string, position: Vector3, diameter: number, material: PBRMaterial, segments = 12) {
+  const mesh = MeshBuilder.CreateSphere(name, { diameter, segments }, scene);
+  mesh.position.copyFrom(position);
+  return solid(mesh, material, false);
+}
+
+// Broad, walkable frontier ground and the worn track into town.
+const ground = MeshBuilder.CreateGround("Pimpala red-earth plain", { width: 190, height: 190, subdivisions: 2 }, scene);
+solid(ground, materials.sand);
+const road = MeshBuilder.CreateGround("Booty Bay wagon road", { width: 9, height: 86 }, scene);
+road.position.set(0, 0.025, 23);
+solid(road, materials.road, false);
+for (let z = -12; z < 67; z += 8) {
+  const rut = MeshBuilder.CreateGround("wagon rut", { width: 0.12, height: 3.5 }, scene);
+  rut.position.set(-2.6, 0.035, z);
+  solid(rut, materials.wood, false);
+}
+
+// Distant mesas give the horizon a distinctive frontier silhouette.
+for (const mesa of [
+  [-43, 7, 28, 17, 19, 11], [-28, 5, 55, 22, 13, 16], [36, 8, 49, 19, 22, 14],
+  [52, 5, 20, 24, 14, 18], [-55, 6, -15, 18, 16, 13], [22, 5, 76, 28, 17, 20],
+] as const) {
+  const rock = MeshBuilder.CreateCylinder("far mesa", { diameterTop: mesa[3] * 0.72, diameterBottom: mesa[3], height: mesa[4], tessellation: 7 }, scene);
+  rock.position.set(mesa[0], mesa[1] + mesa[4] / 2, mesa[2]);
+  rock.scaling.z = mesa[5] / mesa[3];
+  rock.rotation.y = mesa[0] * 0.03;
+  solid(rock, materials.road, false);
+}
+const moonMat = mat("bustoria pale moon", "#d7b99b", 1);
+const moon = sphere("Bustoria rising", new Vector3(37, 24, 65), 10, moonMat, 18);
+moon.scaling.y = 0.9;
+
+// A stylized, fully modelled exterior building kit. These are first-pass
+// scene assets; the asset pipeline tracks higher-quality sourced replacements.
+function makeBuilding(name: string, x: number, z: number, width: number, depth: number, wall: PBRMaterial, sign: string, accent: PBRMaterial) {
+  const front = z - depth / 2;
+  box(name + " main structure", new Vector3(x, 2.1, z), new Vector3(width, 4.2, depth), wall);
+  box(name + " foundation", new Vector3(x, 0.22, z), new Vector3(width + 0.35, 0.44, depth + 0.3), materials.dark);
+  // Gabled roof: two broad sloping panels, ridge aligned with the building.
+  const roofA = box(name + " roof left", new Vector3(x - width * 0.24, 4.45, z), new Vector3(width * 0.57, 0.24, depth + 1.0), materials.roof);
+  roofA.rotation.z = -0.48;
+  const roofB = box(name + " roof right", new Vector3(x + width * 0.24, 4.45, z), new Vector3(width * 0.57, 0.24, depth + 1.0), materials.roof);
+  roofB.rotation.z = 0.48;
+  // Front porch, posts and broad steps.
+  box(name + " porch deck", new Vector3(x, 0.42, front - 1.15), new Vector3(width + 1.0, 0.28, 2.5), materials.wood);
+  box(name + " porch awning", new Vector3(x, 3.35, front - 1.12), new Vector3(width + 0.8, 0.22, 2.65), materials.roof);
+  for (const dx of [-width / 2 - 0.1, width / 2 + 0.1]) {
+    box(name + " porch post", new Vector3(x + dx, 1.9, front - 2.05), new Vector3(0.2, 3.0, 0.2), materials.woodLight);
+  }
+  box(name + " entrance", new Vector3(x, 1.25, front - 0.035), new Vector3(1.05, 2.5, 0.16), materials.dark);
+  box(name + " door", new Vector3(x, 1.18, front - 0.13), new Vector3(0.86, 2.25, 0.1), materials.woodLight);
+  // Framed windows either side of the door.
+  for (const dx of [-width * 0.31, width * 0.31]) {
+    box(name + " window frame", new Vector3(x + dx, 2.35, front - 0.075), new Vector3(1.45, 1.15, 0.18), materials.wood);
+    box(name + " window glass", new Vector3(x + dx, 2.35, front - 0.18), new Vector3(1.16, 0.87, 0.06), materials.glass);
+    box(name + " window crossbar", new Vector3(x + dx, 2.35, front - 0.23), new Vector3(0.07, 0.92, 0.05), materials.woodLight);
+  }
+  box(name + " sign board", new Vector3(x, 3.62, front - 0.28), new Vector3(Math.min(width * 0.72, 5.2), 0.55, 0.16), materials.dark);
+  box(name + " sign inset", new Vector3(x, 3.62, front - 0.39), new Vector3(Math.min(width * 0.66, 4.8), 0.36, 0.05), accent);
+  // Side awning trim and exterior lanterns.
+  for (const dx of [-width * 0.43, width * 0.43]) {
+    box(name + " lantern mount", new Vector3(x + dx, 2.9, front - 0.22), new Vector3(0.12, 0.55, 0.12), materials.dark);
+    const lamp = sphere(name + " lantern glow", new Vector3(x + dx, 2.62, front - 0.25), 0.34, materials.gold, 8);
+    lamp.scaling.y = 1.15;
+  }
+  return { x, z, width, depth, sign };
+}
+
+makeBuilding("Loose Goose Saloon", -10, 17, 10, 8, materials.cream, "LOOSE GOOSE", materials.teal);
+makeBuilding("Long Arm Sheriff", 11, 18, 8, 7, materials.woodLight, "SHERIFF", materials.gold);
+makeBuilding("Quiki-Mart", -11, 35, 8, 7, materials.woodLight, "QUIKI-MART", materials.teal);
+makeBuilding("Beef's Emporium", 11, 36, 9, 8, materials.cream, "BEEF'S", materials.gold);
+
+// Water tower and elevated tank.
+const towerX = 0;
+for (const x of [-1.7, 1.7]) for (const z of [47, 50.4]) {
+  box("water tower leg", new Vector3(x, 3.2, z), new Vector3(0.22, 6.4, 0.22), materials.wood);
+}
+cylinder("water tank", new Vector3(0, 7.2, 48.7), 4.8, 3.0, materials.dark, 12);
+cylinder("water tank cap", new Vector3(0, 8.8, 48.7), 4.9, 0.25, materials.teal, 12);
+box("water tower sign", new Vector3(0, 6.1, 46.2), new Vector3(3.2, 0.7, 0.12), materials.gold);
+
+// Alien succulents and scrub, placed in clusters rather than a random carpet.
+function cactus(x: number, z: number, scale = 1) {
+  const trunk = cylinder("pimpala bottle cactus", new Vector3(x, 1.2 * scale, z), 0.8 * scale, 2.4 * scale, materials.cactus, 7);
+  trunk.rotation.z = (x % 3) * 0.035;
+  cylinder("cactus arm", new Vector3(x + 0.55 * scale, 1.35 * scale, z), 0.42 * scale, 1.15 * scale, materials.cactus, 7).rotation.z = -0.75;
+  cylinder("cactus arm", new Vector3(x - 0.48 * scale, 1.0 * scale, z), 0.38 * scale, 0.9 * scale, materials.cactus, 7).rotation.z = 0.7;
+  sphere("alien bloom", new Vector3(x, 2.5 * scale, z), 0.35 * scale, materials.gold, 7);
+}
+for (const p of [[-17, 5, 1.1], [17, 4, 1.2], [-20, 29, 0.85], [21, 29, 0.9], [-5, 54, 1.3], [25, 56, 1.1], [-30, 42, 1.2], [31, 8, 1.1]] as const) cactus(p[0], p[1], p[2]);
+
+// Rocks, scrub clumps, fence lines and scattered frontier clutter.
+for (let i = 0; i < 34; i++) {
+  const x = Math.sin(i * 17.31) * 34;
+  const z = Math.cos(i * 9.17) * 32 + 25;
+  if (Math.abs(x) < 15 && z > 7 && z < 42) continue;
+  const rock = MeshBuilder.CreatePolyhedron("weathered red rock", { type: 1, size: 0.8 + (i % 4) * 0.22 }, scene);
+  rock.position.set(x, 0.35, z);
+  rock.scaling.set(1.4, 0.7 + (i % 3) * 0.2, 1.1);
+  rock.rotation.set(i * 0.2, i, i * 0.1);
+  solid(rock, materials.road, false);
+}
+for (const side of [-1, 1]) {
+  for (let i = 0; i < 9; i++) {
+    const z = 4 + i * 5;
+    box("frontier fence post", new Vector3(side * 20, 0.9, z), new Vector3(0.24, 1.8, 0.24), materials.wood);
+    box("frontier fence rail", new Vector3(side * 20, 0.65, z + 2.5), new Vector3(0.18, 0.18, 5), materials.woodLight);
+    box("frontier fence rail", new Vector3(side * 20, 1.25, z + 2.5), new Vector3(0.18, 0.18, 5), materials.woodLight);
+  }
+}
+for (let i = 0; i < 7; i++) {
+  const barrel = cylinder("saloon supply barrel", new Vector3(-16 + i * 1.1, 0.65, 14 + (i % 2) * 1.3), 0.9, 1.3, materials.wood, 10);
+  barrel.rotation.z = (i % 2) * 0.08;
+}
+
+const toast = document.querySelector<HTMLElement>("#toast")!;
+let toastTimer = 0;
+function showToast(message: string) {
+  toast.textContent = message;
+  toast.classList.add("visible");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2600);
+}
+
+document.querySelector<HTMLButtonElement>("#enter")!.addEventListener("click", () => {
+  document.querySelector<HTMLElement>(".intro")!.classList.add("dismissed");
+  canvas.requestPointerLock?.();
+  showToast("Booty Bay is a long way from anywhere. Enjoy the view.");
+});
+canvas.addEventListener("click", () => {
+  if (!document.querySelector(".intro")!.classList.contains("dismissed")) return;
+  canvas.requestPointerLock?.();
+});
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Shift") camera.speed = 0.48;
+  if (event.key.toLowerCase() === "e") showToast("Loose Goose Saloon — doors open. Interior coming into the frontier build.");
+});
+window.addEventListener("keyup", (event) => {
+  if (event.key === "Shift") camera.speed = 0.28;
+});
+document.addEventListener("pointerlockchange", () => {
+  canvas.classList.toggle("locked", document.pointerLockElement === canvas);
+});
+
+engine.runRenderLoop(() => scene.render());
+window.addEventListener("resize", () => engine.resize());
+
+console.info("SPACE PIMP COMMANDER // PIMPALA FRONTIER // 0.1.0");

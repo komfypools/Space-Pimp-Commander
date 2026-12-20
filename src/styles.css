@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root{font-family:'Space Grotesk',sans-serif;color:#f4e6d1;background:#211b2b;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+#game{display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:crosshair}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 40%,rgba(20,14,25,.42) 100%);z-index:1}
+.brand{position:fixed;z-index:3;top:27px;left:30px;display:flex;align-items:center;gap:12px;text-shadow:0 2px 12px #251a24}
+.brand-mark{width:42px;height:42px;border:1px solid #d6a65d;display:grid;place-items:center;color:#e5b66b;font:900 15px 'Barlow Condensed';letter-spacing:-1px;transform:rotate(-5deg)}
+.brand strong,.brand span{display:block}
+.brand strong{font:800 15px 'Barlow Condensed';letter-spacing:1.8px}
+.brand span{margin-top:3px;color:#d3aa80;font:10px 'DM Mono';letter-spacing:2px}
+.location{position:fixed;z-index:3;right:30px;top:37px;font:10px 'DM Mono';letter-spacing:1.5px;color:#f1d8b6}
+.location i{color:#d49a61;font-style:normal;padding:0 7px}
+.live-dot{display:inline-block;width:6px;height:6px;background:#b7c67d;border-radius:50%;margin-right:8px;box-shadow:0 0 10px #b7c67d}
+.crosshair{position:fixed;z-index:2;left:50%;top:50%;width:5px;height:5px;border:1px solid rgba(255,240,218,.75);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:.5}
+.intro{position:fixed;z-index:4;left:7vw;top:50%;transform:translateY(-42%);max-width:470px;text-shadow:0 3px 24px rgba(20,10,20,.45);transition:opacity .5s,transform .5s}
+.intro.dismissed{opacity:0;pointer-events:none;transform:translate(-20px,-42%)}
+.eyebrow{font:10px 'DM Mono';letter-spacing:2.1px;color:#e8bd7e}
+h1{font:900 clamp(56px,7vw,92px)/.82 'Barlow Condensed';letter-spacing:-2px;margin:18px 0 17px;text-transform:uppercase}
+h1 em{font-style:normal;color:#e6a85e}
+.intro p{max-width:340px;color:#f0d9c2;font-size:14px;line-height:1.65}
+.controls{display:flex;align-items:center;gap:5px;margin:25px 0 20px;color:#e4c6a7;font:9px 'DM Mono';letter-spacing:1px}
+kbd{min-width:22px;padding:6px 5px;text-align:center;border:1px solid rgba(238,205,165,.5);background:rgba(37,27,36,.55);color:#fff0d8;font:10px 'DM Mono'}
+.controls span{margin:0 9px 0 3px}
+#enter{border:1px solid #e4ae66;background:#d89b55;color:#241b25;padding:14px 19px;font:800 12px 'Barlow Condensed';letter-spacing:1.6px;cursor:pointer;box-shadow:0 5px 22px rgba(20,10,20,.22);transition:transform .2s,background .2s}
+#enter:hover{transform:translateY(-2px);background:#f0bd77}
+#enter b{font-size:16px;margin-left:22px}
+.intro small{display:block;margin-top:12px;color:#e1c8ae;font:9px 'DM Mono';letter-spacing:.3px}
+.bottom-left{position:fixed;z-index:3;left:30px;bottom:27px;display:grid;gap:4px;text-shadow:0 2px 10px #241a25}
+.bottom-left span{font:9px 'DM Mono';letter-spacing:1.4px;color:#d8b797}
+.bottom-left strong{font:700 24px 'Barlow Condensed';letter-spacing:1px}
+.bottom-left i{font:10px 'DM Mono';color:#e8b66f}
+.bottom-right{position:fixed;z-index:3;right:30px;bottom:30px;color:#d8b797;font:9px 'DM Mono';letter-spacing:1.4px}
+.bottom-right span{color:#edbd77;margin-left:8px}
+#toast{position:fixed;z-index:5;left:50%;bottom:70px;transform:translate(-50%,12px);padding:11px 16px;background:rgba(31,25,34,.88);border:1px solid rgba(218,170,105,.45);color:#f3dfc5;font:11px 'DM Mono';opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+#toast.visible{opacity:1;transform:translate(-50%,0)}
+@media(max-width:650px){.brand{top:17px;left:17px}.location{top:76px;right:auto;left:18px;font-size:8px}.intro{left:8vw;top:48%;max-width:85vw}.controls{flex-wrap:wrap}.bottom-left{left:18px;bottom:17px}.bottom-right{right:18px;bottom:19px;font-size:8px}#toast{max-width:90vw;white-space:normal;text-align:center}}

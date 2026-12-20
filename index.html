@@ -8,7 +8,7 @@
     <title>SPACE PIMP COMMANDER // PIMPALA</title>
   </head>
   <body>
-    <canvas id="game" aria-label="Space Pimp Commander game world"></canvas>
+    <canvas id="game" tabindex="0" aria-label="Space Pimp Commander game world. Click to focus, use W A S D to move, and mouse to look."></canvas>
     <div id="vignette"></div>
     <header class="brand">
       <div class="brand-mark">SPC</div>
@@ -21,12 +21,12 @@
       <h1>Welcome to<br /><em>Pimpala.</em></h1>
       <p>Somewhere between opportunity and a very questionable decision.</p>
       <div class="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>MOVE</span><kbd> MOUSE </kbd><span>LOOK</span><kbd>SHIFT</kbd><span>RUN</span></div>
-      <button id="enter">ENTER THE FRONTIER <b>↗</b></button>
-      <small>Click the world to capture the mouse. Press ESC to release.</small>
+      <button id="enter" type="button">ENTER THE FRONTIER <b>↗</b></button>
+      <small>Click the world to focus the controls. Press ESC to release the mouse.</small>
     </aside>
     <div class="bottom-left"><span>LOCAL TIME</span><strong>17:42 <i>PM</i></strong><span>THE SUN'S GETTING LOW.</span></div>
     <div class="bottom-right">EARLY FRONTIER BUILD <span>0.1.0</span></div>
-    <div id="toast" role="status">Explore the settlement. The saloon is open.</div>
+    <div id="toast" role="status" aria-live="polite">Explore the settlement. The saloon is open.</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

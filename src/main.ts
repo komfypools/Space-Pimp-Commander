@@ -211,7 +211,7 @@ async function buildLooseGoose() {
   // balcony, bat-wing doors and furnished bar. Keep it as a single source asset.
   const imported = await SceneLoader.ImportMeshAsync(
     "",
-    "/assets/copperbluff/models/",
+    `${import.meta.env.BASE_URL}assets/copperbluff/models/`,
     "town_saloon.glb",
     scene,
   );
@@ -273,7 +273,7 @@ async function buildLooseGoose() {
   for (let index = 0; index < leafFiles.length; index++) {
     const leafImport = await SceneLoader.ImportMeshAsync(
       "",
-      "/assets/copperbluff/demo-reference/",
+      `${import.meta.env.BASE_URL}assets/copperbluff/demo-reference/`,
       leafFiles[index],
       scene,
     );

@@ -42,3 +42,23 @@ Create custom assets when they are game-defining or cannot be sourced at the req
 ## Current scene note
 
 The initial Pimpala scene is a visual/playability scaffold using simple procedural geometry. It is not the final asset quality bar. Replace generic supporting pieces with curated models as they are selected; preserve the scene layout and world scale where practical.
+
+
+## First asset shortlist (2026-12-20)
+
+These are concrete candidates discovered during the initial project setup. They are not yet bundled into the repository; inspect their previews and individual files before choosing what becomes part of the Pimpala scene.
+
+### Strong first candidates
+
+- [Copperbluff Main Street Kit — BennyTheHeal](https://elliottfhotmailfr.itch.io/copperbluff-main-street-kit): CC0, GLB/FBX, 46 modular pieces, seven assembled buildings, 21,732 triangles, editable Blender source and a Godot street demo. Particularly promising as a coherent, human-authored starter town kit. Preview/catalog: https://getassetpack.com/asset/copperbluff-main-street-kit
+- [Wild West Frontier Town — 3DAssets.dev](https://3dassets.dev/packs/wild-west-frontier-town): CC0, 40 GLB models, 3.6 MB, 79,148 triangles, shared metre scale and palette. Includes facade bays, boardwalk, saloon room/furnishings, church, jail, water tower, windmill, well and street props. The pack reports AI-assisted geometry; inspect quality carefully before adopting. Starter scene: https://cdn.3dassets.dev/assets/30133/v1/model.glb
+- [Low-Poly Frontier Town Kit — Left It Running](https://leftitrunning.itch.io/frontier-town-kit): CC0, 38 models, 8,798 triangles, GLB/FBX/OBJ/Blend and a shared palette texture. Includes saloon, general store, sheriff's office, water tower, wind pump, wagon, horse, mine entrance and desert props.
+- [Low Poly Wild West Town Vol.2 — reodesuxz](https://reodesuxz.itch.io/low-poly-wild-west-town-vol2-pack): 29 models in GLB/FBX/OBJ/Blend; commercial use permitted under its stated terms. Includes hotel, jail, barbershop, undertaker, stable, chapel, wagons, saloon bar and props.
+
+### Additional useful finds
+
+- [Old West Town — NaiveGoblin](https://naivegoblin.itch.io/old-west-asset-pack): CC0 GLB pack with buildings and some nature assets; listed as a prototype and still developing.
+- [Retro Town Buildings — kkyqr](https://kkyqr.itch.io/retro-town-buildings-low-poly-3d): 71 CC0 GLB models with a retro-console look; useful for country-town structures and supporting props.
+- [Quaternius license](https://quaternius.com/license): current QAL permits commercial use and modification, but prohibits redistributing the assets as standalone assets.
+
+**Initial recommendation:** inspect Copperbluff first for the main street's visual quality and modularity; compare its look against the 3DAssets.dev pack for interior completeness and component coverage. Do not automatically use an entire pack unchanged. Mix only assets whose proportions, palette and surface treatment can be brought into one coherent Pimpala style.

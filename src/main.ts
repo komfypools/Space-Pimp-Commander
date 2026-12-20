@@ -2,6 +2,7 @@ import "./styles.css";
 import {
   Color3,
   Color4,
+  Animation,
   DirectionalLight,
   Engine,
   HemisphericLight,
@@ -11,6 +12,7 @@ import {
   Scene,
   SceneLoader,
   StandardMaterial,
+  TransformNode,
   UniversalCamera,
   Vector3,
 } from "@babylonjs/core";
@@ -183,6 +185,26 @@ const saloonPosition = new Vector3(16.8, 0, 21);
 const saloonEntrance = new Vector3(16.8, 0, 27.4);
 let saloonDoorsOpen = false;
 let saloonDoorCollider: Mesh | null = null;
+const saloonDoorPivots: TransformNode[] = [];
+
+function animateSaloonDoors(open: boolean) {
+  const targets = [-1.18, 1.18];
+  saloonDoorPivots.forEach((pivot, index) => {
+    scene.stopAnimation(pivot);
+    const animation = new Animation(
+      `loose-goose-batwing-${index}`,
+      "rotation.y",
+      60,
+      Animation.ANIMATIONTYPE_FLOAT,
+      Animation.ANIMATIONLOOPMODE_CONSTANT,
+    );
+    animation.setKeys([
+      { frame: 0, value: pivot.rotation.y },
+      { frame: 18, value: open ? targets[index] : 0 },
+    ]);
+    scene.beginDirectAnimation(pivot, [animation], 0, 18, false);
+  });
+}
 
 async function buildLooseGoose() {
   // The complete Copperbluff assembly is one authored GLB: facade, two floors,
@@ -239,12 +261,43 @@ async function buildLooseGoose() {
   collider("Loose Goose collision front left", new Vector3(14.55, 2.35, 27.55), new Vector3(3.5, 4.7, 0.24));
   collider("Loose Goose collision front right", new Vector3(19.05, 2.35, 27.55), new Vector3(3.5, 4.7, 0.24));
 
-  // A low interior threshold keeps the ground plane from feeling disconnected
-  // while leaving the authored saloon floor visible.
-  collider("Loose Goose threshold", new Vector3(16.8, -0.12, 27.45), new Vector3(1.65, 0.18, 0.55));
+  // The kit's floor is raised 0.4m. Supply a simple walkable collision
+  // surface and two low approach steps; the rendered GLB remains untouched.
+  collider("Loose Goose walkable interior floor", new Vector3(16.8, 0.19, 21.35), new Vector3(7.75, 0.38, 9.55));
+  collider("Loose Goose entry step lower", new Vector3(16.8, 0.10, 27.20), new Vector3(1.7, 0.20, 0.42));
+  collider("Loose Goose entry step upper", new Vector3(16.8, 0.30, 26.78), new Vector3(1.7, 0.20, 0.42));
+
+  // The assembled saloon is a single static mesh, so its moving door leaves
+  // are loaded from the kit's separate mechanism exports and given real hinges.
+  const leafFiles = ["demo_batwing_doors_leaf_0.glb", "demo_batwing_doors_leaf_1.glb"];
+  for (let index = 0; index < leafFiles.length; index++) {
+    const leafImport = await SceneLoader.ImportMeshAsync(
+      "",
+      "/assets/copperbluff/demo-reference/",
+      leafFiles[index],
+      scene,
+    );
+    const leaf = leafImport.meshes.find((mesh) => mesh.getTotalVertices() > 0);
+    if (!leaf) throw new Error(`Copperbluff door leaf failed to load: ${leafFiles[index]}`);
+    const left = index === 0;
+    const hinge = new TransformNode(`Loose Goose batwing hinge ${index}`, scene);
+    hinge.position.set(16.8 + (left ? -0.525 : 0.525), 0, 27.64);
+    leaf.parent = hinge;
+    leaf.position.set(left ? 0.525 : -0.525, 0, 0);
+    leaf.checkCollisions = false;
+    leaf.isPickable = true;
+    leaf.metadata = {
+      ...(leaf.metadata ?? {}),
+      buildingId: "pimpala.booty-bay.loose-goose-saloon",
+      objectType: "interactive-door-leaf",
+      assetSource: "Copperbluff Main Street Kit",
+    };
+    saloonDoorPivots.push(hinge);
+  }
+
   saloonDoorCollider = collider("Loose Goose closed batwing collision", new Vector3(16.8, 1.05, 27.55), new Vector3(1.55, 2.1, 0.22));
-  showToast("The Loose Goose is open. Approach the doors or look at a fixture and press E.");
-  console.info("Copperbluff Loose Goose loaded:", imported.meshes.length, "mesh nodes");
+  showToast("The Loose Goose is open. The batwings are ready to swing; approach the doors and press E.");
+  console.info("Copperbluff Loose Goose loaded:", imported.meshes.length, "mesh nodes; two hinged door leaves");
 }
 
 void buildLooseGoose().catch((error: unknown) => {
@@ -315,6 +368,7 @@ window.addEventListener("keydown", (event) => {
     if (Vector3.Distance(camera.position, saloonEntrance) < 4.2) {
       saloonDoorsOpen = !saloonDoorsOpen;
       if (saloonDoorCollider) saloonDoorCollider.checkCollisions = !saloonDoorsOpen;
+      animateSaloonDoors(saloonDoorsOpen);
       showToast(saloonDoorsOpen
         ? "The Loose Goose batwings swing wide. Come on in."
         : "The Loose Goose batwings settle back into place.");
@@ -331,7 +385,7 @@ window.addEventListener("keydown", (event) => {
       if (label.includes("piano")) showToast("The piano is a little out of tune. Somebody's been playing the same three songs.");
       else if (label.includes("card") || label.includes("table")) showToast("A card game is in progress. Buy-in: whatever the table agrees is worth something.");
       else if (label.includes("bar") || label.includes("counter")) showToast("The bar is open. The barkeep will arrive when we add the first saloon NPC.");
-      else if (label.includes("door") || label.includes("batwing")) showToast("The bat-wing doors swing freely. Step outside to close them.");
+      else if (label.includes("door") || label.includes("batwing")) showToast("The batwings swing on their hinges. Step outside to close them.");
       else showToast(`You inspect ${hit.pickedMesh.name.replaceAll("_", " ")}.`);
     } else {
       showToast("Nothing close enough. Look at a saloon fixture or approach the doors.");

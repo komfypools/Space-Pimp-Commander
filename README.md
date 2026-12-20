@@ -6,7 +6,7 @@ A persistent, strange, multiplayer frontier civilization sandbox set on Pimpala.
 
 The first browser-playable foundation is a Pimpala frontier scene built with Babylon.js and TypeScript. The Booty Bay blockout now loads a complete modular Wild West main-street GLB (six storefront facades, boardwalks, saloon interior, jail, church, water tower and props) from its CC0 source CDN. The older procedural storefronts remain as a fallback if the asset host is unavailable. Walk around with WASD, look with the mouse, hold Shift to run, and press E for the saloon interaction prompt.
 
-This is still an early environment integration, not the finished art direction or final asset library. The imported kit is AI-generated geometry and needs an in-game quality review; we are comparing it with more human-authored alternatives before locking the look. See [ASSET_PIPELINE.md](./ASSET_PIPELINE.md).
+This is still an early environment integration, not the finished art direction or final asset library. Copperbluff Main Street is the preferred candidate for the long-term modular town kit; the current imported scene remains a rapid blockout. The Loose Goose is now being assembled as a walk-in saloon using standalone bar-room GLBs. See [ASSET_PIPELINE.md](./ASSET_PIPELINE.md) and [ASSET_COMPARISON.md](./docs/ASSET_COMPARISON.md).
 
 ## Run locally
 

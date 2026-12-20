@@ -1,0 +1,11 @@
+{
+  "source": "Copperbluff Main Street Kit",
+  "creator": "BennyTheHeal",
+  "license": "CC0 1.0",
+  "runtimeModelCount": 46,
+  "demoReferenceModelCount": 61,
+  "runtimeDirectory": "public/assets/copperbluff/models/",
+  "demoReferenceDirectory": "public/assets/copperbluff/demo-reference/",
+  "manifest": "public/assets/copperbluff/asset-manifest.json",
+  "note": "GLB files are the runtime source of truth. FBX and Blender/Godot project files are intentionally not duplicated into the browser build."
+}

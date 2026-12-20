@@ -1,0 +1,940 @@
+{
+  "title": "Copperbluff Main Street Kit",
+  "version": "1.0.2",
+  "license": "CC0-1.0",
+  "creator": "BennyTheHeal",
+  "grid_m": 4,
+  "unit": "metre",
+  "blender_up": "+Z",
+  "blender_front": "-Y",
+  "pivot": "base centre at local origin",
+  "asset_count": 46,
+  "total_triangles": 21732,
+  "families": {
+    "Building modules": 17,
+    "Assembled buildings": 7,
+    "Street and interior props": 22
+  },
+  "assets": [
+    {
+      "name": "town_foundation",
+      "family": "Building modules",
+      "description": "Four metre square floor on short timber piers.",
+      "triangles": 108,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -2.0,
+          0.0
+        ],
+        [
+          2.0,
+          2.0,
+          0.4
+        ]
+      ],
+      "glb": "GLB/town_foundation.glb",
+      "fbx": "FBX/town_foundation.fbx"
+    },
+    {
+      "name": "town_wall_plain",
+      "family": "Building modules",
+      "description": "Solid cream clapboard with corner boards.",
+      "triangles": 36,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -0.177,
+          0.0
+        ],
+        [
+          2.0,
+          0.095,
+          3.2
+        ]
+      ],
+      "glb": "GLB/town_wall_plain.glb",
+      "fbx": "FBX/town_wall_plain.fbx"
+    },
+    {
+      "name": "town_wall_window",
+      "family": "Building modules",
+      "description": "Single sash window with shutters and sill.",
+      "triangles": 228,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -0.255,
+          0.0
+        ],
+        [
+          2.0,
+          0.095,
+          3.2
+        ]
+      ],
+      "glb": "GLB/town_wall_window.glb",
+      "fbx": "FBX/town_wall_window.fbx"
+    },
+    {
+      "name": "town_wall_door",
+      "family": "Building modules",
+      "description": "Open 1.1 by 2.3 metre pedestrian doorway.",
+      "triangles": 96,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -0.213,
+          0.0
+        ],
+        [
+          2.0,
+          0.095,
+          3.2
+        ]
+      ],
+      "glb": "GLB/town_wall_door.glb",
+      "fbx": "FBX/town_wall_door.fbx"
+    },
+    {
+      "name": "town_wall_double_window",
+      "family": "Building modules",
+      "description": "Paired divided sash windows.",
+      "triangles": 420,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -0.255,
+          0.0
+        ],
+        [
+          2.0,
+          0.095,
+          3.2
+        ]
+      ],
+      "glb": "GLB/town_wall_double_window.glb",
+      "fbx": "FBX/town_wall_double_window.fbx"
+    },
+    {
+      "name": "town_false_front_flat",
+      "family": "Building modules",
+      "description": "One-storey shop front with cornice and sign board.",
+      "triangles": 396,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -0.255,
+          0.0
+        ],
+        [
+          2.0,
+          0.107,
+          4.25
+        ]
+      ],
+      "glb": "GLB/town_false_front_flat.glb",
+      "fbx": "FBX/town_false_front_flat.fbx"
+    },
+    {
+      "name": "town_false_front_stepped",
+      "family": "Building modules",
+      "description": "Two-storey false front with a stepped parapet.",
+      "triangles": 888,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -0.255,
+          0.0
+        ],
+        [
+          2.0,
+          0.107,
+          7.755
+        ]
+      ],
+      "glb": "GLB/town_false_front_stepped.glb",
+      "fbx": "FBX/town_false_front_stepped.fbx"
+    },
+    {
+      "name": "town_gable",
+      "family": "Building modules",
+      "description": "Closed gable infill for the pitched roofs.",
+      "triangles": 8,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -0.095,
+          0.0
+        ],
+        [
+          2.0,
+          0.095,
+          0.7
+        ]
+      ],
+      "glb": "GLB/town_gable.glb",
+      "fbx": "FBX/town_gable.fbx"
+    },
+    {
+      "name": "town_roof_tin",
+      "family": "Building modules",
+      "description": "Four metre square corrugated metal gabled roof.",
+      "triangles": 32,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -2.0,
+          0.0
+        ],
+        [
+          2.0,
+          2.0,
+          0.857
+        ]
+      ],
+      "glb": "GLB/town_roof_tin.glb",
+      "fbx": "FBX/town_roof_tin.fbx"
+    },
+    {
+      "name": "town_roof_shingle",
+      "family": "Building modules",
+      "description": "Four metre square shingled gabled roof.",
+      "triangles": 32,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -2.0,
+          0.0
+        ],
+        [
+          2.0,
+          2.0,
+          0.857
+        ]
+      ],
+      "glb": "GLB/town_roof_shingle.glb",
+      "fbx": "FBX/town_roof_shingle.fbx"
+    },
+    {
+      "name": "town_corner_post",
+      "family": "Building modules",
+      "description": "A full-storey timber corner post with end blocks.",
+      "triangles": 36,
+      "bounds_blender_m": [
+        [
+          -0.145,
+          -0.145,
+          0.0
+        ],
+        [
+          0.145,
+          0.145,
+          3.21
+        ]
+      ],
+      "glb": "GLB/town_corner_post.glb",
+      "fbx": "FBX/town_corner_post.fbx"
+    },
+    {
+      "name": "town_balcony",
+      "family": "Building modules",
+      "description": "Four metre timber balcony with rail and balusters.",
+      "triangles": 216,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -0.62,
+          0.0
+        ],
+        [
+          2.0,
+          0.62,
+          1.225
+        ]
+      ],
+      "glb": "GLB/town_balcony.glb",
+      "fbx": "FBX/town_balcony.fbx"
+    },
+    {
+      "name": "town_boardwalk",
+      "family": "Building modules",
+      "description": "Four by two metre boardwalk at 0.4 metres.",
+      "triangles": 84,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -1.0,
+          0.0
+        ],
+        [
+          2.0,
+          1.0,
+          0.4
+        ]
+      ],
+      "glb": "GLB/town_boardwalk.glb",
+      "fbx": "FBX/town_boardwalk.fbx"
+    },
+    {
+      "name": "town_boardwalk_corner",
+      "family": "Building modules",
+      "description": "Right-angle boardwalk corner with a clear inside corner.",
+      "triangles": 96,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -2.0,
+          0.0
+        ],
+        [
+          2.0,
+          2.0,
+          0.4
+        ]
+      ],
+      "glb": "GLB/town_boardwalk_corner.glb",
+      "fbx": "FBX/town_boardwalk_corner.fbx"
+    },
+    {
+      "name": "town_boardwalk_steps",
+      "family": "Building modules",
+      "description": "Two 0.2 metre rises from sand to boardwalk.",
+      "triangles": 36,
+      "bounds_blender_m": [
+        [
+          -0.64,
+          -0.32,
+          0.0
+        ],
+        [
+          0.64,
+          0.32,
+          0.4
+        ]
+      ],
+      "glb": "GLB/town_boardwalk_steps.glb",
+      "fbx": "FBX/town_boardwalk_steps.fbx"
+    },
+    {
+      "name": "town_porch_roof",
+      "family": "Building modules",
+      "description": "Street-facing shed roof on timber posts.",
+      "triangles": 108,
+      "bounds_blender_m": [
+        [
+          -2.0,
+          -1.04,
+          0.0
+        ],
+        [
+          2.0,
+          1.04,
+          3.29
+        ]
+      ],
+      "glb": "GLB/town_porch_roof.glb",
+      "fbx": "FBX/town_porch_roof.fbx"
+    },
+    {
+      "name": "town_outside_stair",
+      "family": "Building modules",
+      "description": "External two-stringer stair with handrails.",
+      "triangles": 324,
+      "bounds_blender_m": [
+        [
+          -0.56,
+          -2.105,
+          0.0
+        ],
+        [
+          0.56,
+          2.165444,
+          4.127589
+        ]
+      ],
+      "glb": "GLB/town_outside_stair.glb",
+      "fbx": "FBX/town_outside_stair.fbx"
+    },
+    {
+      "name": "town_saloon",
+      "family": "Assembled buildings",
+      "description": "Two-storey red saloon with a balcony, bat-wing doors and a furnished bar.",
+      "triangles": 3508,
+      "bounds_blender_m": [
+        [
+          -4.095,
+          -6.64,
+          0.0
+        ],
+        [
+          4.095,
+          4.024,
+          8.155
+        ]
+      ],
+      "glb": "GLB/town_saloon.glb",
+      "fbx": "FBX/town_saloon.fbx"
+    },
+    {
+      "name": "town_general_store",
+      "family": "Assembled buildings",
+      "description": "Teal general store with display windows and stock inside.",
+      "triangles": 1276,
+      "bounds_blender_m": [
+        [
+          -2.0005,
+          -4.64,
+          0.0
+        ],
+        [
+          2.0005,
+          2.0,
+          4.955
+        ]
+      ],
+      "glb": "GLB/town_general_store.glb",
+      "fbx": "FBX/town_general_store.fbx"
+    },
+    {
+      "name": "town_sheriff",
+      "family": "Assembled buildings",
+      "description": "Cream sheriff's office with holding cell and bench.",
+      "triangles": 1388,
+      "bounds_blender_m": [
+        [
+          -2.0005,
+          -4.64,
+          0.0
+        ],
+        [
+          2.0005,
+          2.0,
+          4.65
+        ]
+      ],
+      "glb": "GLB/town_sheriff.glb",
+      "fbx": "FBX/town_sheriff.fbx"
+    },
+    {
+      "name": "town_bank",
+      "family": "Assembled buildings",
+      "description": "Stepped brick bank with a heavy combination safe.",
+      "triangles": 1248,
+      "bounds_blender_m": [
+        [
+          -2.0005,
+          -4.64,
+          0.0
+        ],
+        [
+          2.0005,
+          2.0,
+          4.955
+        ]
+      ],
+      "glb": "GLB/town_bank.glb",
+      "fbx": "FBX/town_bank.fbx"
+    },
+    {
+      "name": "town_hotel",
+      "family": "Assembled buildings",
+      "description": "Ochre two-storey hotel with open timber balcony.",
+      "triangles": 1680,
+      "bounds_blender_m": [
+        [
+          -2.095,
+          -4.64,
+          0.0
+        ],
+        [
+          2.095,
+          2.0,
+          8.155
+        ]
+      ],
+      "glb": "GLB/town_hotel.glb",
+      "fbx": "FBX/town_hotel.fbx"
+    },
+    {
+      "name": "town_blacksmith_livery",
+      "family": "Assembled buildings",
+      "description": "Open-front adobe livery with an anvil and a glowing forge.",
+      "triangles": 908,
+      "bounds_blender_m": [
+        [
+          -4.095,
+          -4.64,
+          0.0
+        ],
+        [
+          4.095,
+          2.0,
+          4.65
+        ]
+      ],
+      "glb": "GLB/town_blacksmith_livery.glb",
+      "fbx": "FBX/town_blacksmith_livery.fbx"
+    },
+    {
+      "name": "town_undertaker",
+      "family": "Assembled buildings",
+      "description": "Narrow weathered timber undertaker's shop.",
+      "triangles": 668,
+      "bounds_blender_m": [
+        [
+          -2.0005,
+          -4.64,
+          0.0
+        ],
+        [
+          2.0005,
+          2.0,
+          4.65
+        ]
+      ],
+      "glb": "GLB/town_undertaker.glb",
+      "fbx": "FBX/town_undertaker.fbx"
+    },
+    {
+      "name": "town_hitching_rail",
+      "family": "Street and interior props",
+      "description": "Two-post hitching rail with iron rings.",
+      "triangles": 252,
+      "bounds_blender_m": [
+        [
+          -1.21,
+          -0.1435,
+          0.0
+        ],
+        [
+          1.21,
+          0.12,
+          1.26
+        ]
+      ],
+      "glb": "GLB/town_hitching_rail.glb",
+      "fbx": "FBX/town_hitching_rail.fbx"
+    },
+    {
+      "name": "town_water_trough",
+      "family": "Street and interior props",
+      "description": "Legged timber watering trough.",
+      "triangles": 192,
+      "bounds_blender_m": [
+        [
+          -1.02,
+          -0.4155,
+          0.0
+        ],
+        [
+          1.02,
+          0.4155,
+          0.78
+        ]
+      ],
+      "glb": "GLB/town_water_trough.glb",
+      "fbx": "FBX/town_water_trough.fbx"
+    },
+    {
+      "name": "town_barrel",
+      "family": "Street and interior props",
+      "description": "Bulged low-poly wooden barrel with iron hoops.",
+      "triangles": 260,
+      "bounds_blender_m": [
+        [
+          -0.391,
+          -0.371863,
+          0.0
+        ],
+        [
+          0.391,
+          0.371863,
+          0.806
+        ]
+      ],
+      "glb": "GLB/town_barrel.glb",
+      "fbx": "FBX/town_barrel.fbx"
+    },
+    {
+      "name": "town_barrel_stack",
+      "family": "Street and interior props",
+      "description": "Three stacked iron-hooped barrels.",
+      "triangles": 780,
+      "bounds_blender_m": [
+        [
+          -0.731,
+          -0.371863,
+          0.0
+        ],
+        [
+          0.731,
+          0.371863,
+          1.611
+        ]
+      ],
+      "glb": "GLB/town_barrel_stack.glb",
+      "fbx": "FBX/town_barrel_stack.fbx"
+    },
+    {
+      "name": "town_crate",
+      "family": "Street and interior props",
+      "description": "Open timber crate with corner braces and plank texture.",
+      "triangles": 108,
+      "bounds_blender_m": [
+        [
+          -0.5,
+          -0.36,
+          0.0
+        ],
+        [
+          0.5,
+          0.36,
+          0.54
+        ]
+      ],
+      "glb": "GLB/town_crate.glb",
+      "fbx": "FBX/town_crate.fbx"
+    },
+    {
+      "name": "town_sacks",
+      "family": "Street and interior props",
+      "description": "Two tied canvas sacks.",
+      "triangles": 180,
+      "bounds_blender_m": [
+        [
+          -0.5493,
+          -0.442228,
+          0.0
+        ],
+        [
+          0.54,
+          0.472228,
+          0.68
+        ]
+      ],
+      "glb": "GLB/town_sacks.glb",
+      "fbx": "FBX/town_sacks.fbx"
+    },
+    {
+      "name": "town_wagon_wheel",
+      "family": "Street and interior props",
+      "description": "Eight-spoke wheel with a timber felloe and iron tyre.",
+      "triangles": 388,
+      "bounds_blender_m": [
+        [
+          -0.62,
+          -0.09,
+          0.0
+        ],
+        [
+          0.62,
+          0.09,
+          1.24
+        ]
+      ],
+      "glb": "GLB/town_wagon_wheel.glb",
+      "fbx": "FBX/town_wagon_wheel.fbx"
+    },
+    {
+      "name": "town_covered_wagon",
+      "family": "Street and interior props",
+      "description": "Four-wheel wagon with visible bows and canvas canopy.",
+      "triangles": 1380,
+      "bounds_blender_m": [
+        [
+          -0.87,
+          -2.143538,
+          0.0
+        ],
+        [
+          0.87,
+          1.26,
+          1.88906
+        ]
+      ],
+      "glb": "GLB/town_covered_wagon.glb",
+      "fbx": "FBX/town_covered_wagon.fbx"
+    },
+    {
+      "name": "town_water_tower",
+      "family": "Street and interior props",
+      "description": "Elevated banded water tank on braced timber legs.",
+      "triangles": 580,
+      "bounds_blender_m": [
+        [
+          -1.7,
+          -1.7,
+          0.0
+        ],
+        [
+          1.7,
+          1.7,
+          7.13
+        ]
+      ],
+      "glb": "GLB/town_water_tower.glb",
+      "fbx": "FBX/town_water_tower.fbx"
+    },
+    {
+      "name": "town_windmill",
+      "family": "Street and interior props",
+      "description": "Wooden eight-sail windmill pump.",
+      "triangles": 604,
+      "bounds_blender_m": [
+        [
+          -1.42,
+          -0.721123,
+          0.0
+        ],
+        [
+          1.42,
+          1.16,
+          6.32
+        ]
+      ],
+      "glb": "GLB/town_windmill.glb",
+      "fbx": "FBX/town_windmill.fbx"
+    },
+    {
+      "name": "town_wanted_board",
+      "family": "Street and interior props",
+      "description": "Street notice board with three posted bills.",
+      "triangles": 192,
+      "bounds_blender_m": [
+        [
+          -0.685,
+          -0.155,
+          0.0
+        ],
+        [
+          0.685,
+          0.17,
+          2.18
+        ]
+      ],
+      "glb": "GLB/town_wanted_board.glb",
+      "fbx": "FBX/town_wanted_board.fbx"
+    },
+    {
+      "name": "town_lantern_post",
+      "family": "Street and interior props",
+      "description": "Timber lamp post with a hanging iron lantern.",
+      "triangles": 132,
+      "bounds_blender_m": [
+        [
+          -0.2,
+          -0.6249,
+          0.0
+        ],
+        [
+          0.2,
+          0.2,
+          3.19385
+        ]
+      ],
+      "glb": "GLB/town_lantern_post.glb",
+      "fbx": "FBX/town_lantern_post.fbx"
+    },
+    {
+      "name": "town_rocking_chair",
+      "family": "Street and interior props",
+      "description": "Slatted porch chair with curved rockers.",
+      "triangles": 264,
+      "bounds_blender_m": [
+        [
+          -0.27,
+          -0.39,
+          0.0
+        ],
+        [
+          0.27,
+          0.405,
+          1.032
+        ]
+      ],
+      "glb": "GLB/town_rocking_chair.glb",
+      "fbx": "FBX/town_rocking_chair.fbx"
+    },
+    {
+      "name": "town_bench",
+      "family": "Street and interior props",
+      "description": "Timber street bench with a slatted back.",
+      "triangles": 132,
+      "bounds_blender_m": [
+        [
+          -0.81,
+          -0.275,
+          0.0
+        ],
+        [
+          0.81,
+          0.275,
+          1.0
+        ]
+      ],
+      "glb": "GLB/town_bench.glb",
+      "fbx": "FBX/town_bench.fbx"
+    },
+    {
+      "name": "town_potted_cactus",
+      "family": "Street and interior props",
+      "description": "Low-poly branching cactus in an adobe pot.",
+      "triangles": 168,
+      "bounds_blender_m": [
+        [
+          -0.346,
+          -0.311,
+          0.0
+        ],
+        [
+          0.316,
+          0.311,
+          1.27
+        ]
+      ],
+      "glb": "GLB/town_potted_cactus.glb",
+      "fbx": "FBX/town_potted_cactus.fbx"
+    },
+    {
+      "name": "town_street_sign",
+      "family": "Street and interior props",
+      "description": "Post with two contrasting directional signs.",
+      "triangles": 80,
+      "bounds_blender_m": [
+        [
+          -0.83,
+          -0.205,
+          0.0
+        ],
+        [
+          0.83,
+          0.205,
+          2.32
+        ]
+      ],
+      "glb": "GLB/town_street_sign.glb",
+      "fbx": "FBX/town_street_sign.fbx"
+    },
+    {
+      "name": "town_well",
+      "family": "Street and interior props",
+      "description": "Brick well with a roof, winding rope and bucket.",
+      "triangles": 316,
+      "bounds_blender_m": [
+        [
+          -0.85,
+          -0.75,
+          0.0
+        ],
+        [
+          0.85,
+          0.75,
+          2.7
+        ]
+      ],
+      "glb": "GLB/town_well.glb",
+      "fbx": "FBX/town_well.fbx"
+    },
+    {
+      "name": "town_piano",
+      "family": "Street and interior props",
+      "description": "Upright saloon piano with visible keys.",
+      "triangles": 456,
+      "bounds_blender_m": [
+        [
+          -0.9,
+          -0.41,
+          0.0
+        ],
+        [
+          0.9,
+          0.339,
+          1.42
+        ]
+      ],
+      "glb": "GLB/town_piano.glb",
+      "fbx": "FBX/town_piano.fbx"
+    },
+    {
+      "name": "town_bar_counter",
+      "family": "Street and interior props",
+      "description": "Panelled saloon counter with brass rail and four bottles.",
+      "triangles": 400,
+      "bounds_blender_m": [
+        [
+          -1.25,
+          -0.4385,
+          0.0
+        ],
+        [
+          1.25,
+          0.395,
+          1.3395
+        ]
+      ],
+      "glb": "GLB/town_bar_counter.glb",
+      "fbx": "FBX/town_bar_counter.fbx"
+    },
+    {
+      "name": "town_card_table",
+      "family": "Street and interior props",
+      "description": "Felt table, playing cards, chips and two chairs.",
+      "triangles": 464,
+      "bounds_blender_m": [
+        [
+          -0.57,
+          -0.912,
+          0.0
+        ],
+        [
+          0.57,
+          0.912,
+          1.032
+        ]
+      ],
+      "glb": "GLB/town_card_table.glb",
+      "fbx": "FBX/town_card_table.fbx"
+    },
+    {
+      "name": "town_jail_bars",
+      "family": "Street and interior props",
+      "description": "Iron jail wall and swing gate.",
+      "triangles": 324,
+      "bounds_blender_m": [
+        [
+          -1.4575,
+          -0.1565,
+          0.0
+        ],
+        [
+          1.4575,
+          0.07,
+          2.45
+        ]
+      ],
+      "glb": "GLB/town_jail_bars.glb",
+      "fbx": "FBX/town_jail_bars.fbx"
+    },
+    {
+      "name": "town_safe",
+      "family": "Street and interior props",
+      "description": "Iron bank safe with shelves and a brass dial.",
+      "triangles": 260,
+      "bounds_blender_m": [
+        [
+          -0.5955,
+          -0.5355,
+          0.0
+        ],
+        [
+          0.5955,
+          0.395,
+          1.41
+        ]
+      ],
+      "glb": "GLB/town_safe.glb",
+      "fbx": "FBX/town_safe.fbx"
+    }
+  ]
+}

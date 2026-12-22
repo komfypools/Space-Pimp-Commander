@@ -68,3 +68,7 @@ kbd{min-width:22px;padding:6px 5px;text-align:center;border:1px solid rgba(238,2
   .mobile-actions button[data-game-key="f"]{width:52px;height:52px}
   .mobile-hint{bottom:72px}
 }
+
+/* Keep the invisible touch surfaces from blocking the intro or other UI. */
+#look-pad,#move-pad,.mobile-actions{pointer-events:none}
+body.frontier-started #look-pad,body.frontier-started #move-pad,body.frontier-started .mobile-actions{pointer-events:auto}

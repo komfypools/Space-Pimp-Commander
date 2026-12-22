@@ -10,6 +10,7 @@ type GameState = {
   hostBodyVisible: boolean;
   hostDetailMeshes: number;
   natureReady: boolean;
+  mountainRangeCount: number;
   identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
 };
 
@@ -173,9 +174,12 @@ test("mobile touch controls move, look, and trigger game actions", async ({ page
 });
 
 
-test("Marlow uses a detailed frontier body and local desert assets load", async ({ page }) => {
+test("Marlow, local desert assets, and procedural mountain ranges load", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
   await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().hostDetailMeshes)).toBeGreaterThan(18);
-  await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().natureReady), { timeout: 15000 }).toBe(true);
+  await expect.poll(() => window.__SPC_E2E__!.getState().natureReady), { timeout: 15000 }).toBe(true);
+  expect(await page.evaluate(() => window.__SPC_E2E__!.getState().mountainRangeCount)).toBe(4);
+  const ranges = await page.evaluate(() => window.__SPC_E2E__!.getState().mountainRangeCount);
+  expect(ranges).toBe(4);
 });

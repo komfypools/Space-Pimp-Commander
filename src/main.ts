@@ -27,6 +27,9 @@ declare global {
         camera: { x: number; y: number; z: number; rotationY: number; rotationX: number };
         pointerLocked: boolean;
         saloonDoorsOpen: boolean;
+        npcPosition: { x: number; z: number };
+        slugBodyVisible: boolean;
+        hostBodyVisible: boolean;
         identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
       };
       teleportToSaloon: () => void;
@@ -536,6 +539,9 @@ if (import.meta.env.MODE === "e2e") {
       },
       pointerLocked: document.pointerLockElement === canvas,
       saloonDoorsOpen,
+      npcPosition: { x: marlowRoot.position.x, z: marlowRoot.position.z },
+      slugBodyVisible: slugRoot.isEnabled(),
+      hostBodyVisible: marlowRoot.isEnabled(),
       identity: identity.snapshot(),
     }),
     teleportToSaloon: () => {

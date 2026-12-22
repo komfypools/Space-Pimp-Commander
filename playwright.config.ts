@@ -18,6 +18,7 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+      grepInvert: /mobile touch controls move, look, and trigger game actions/,
     },
     {
       name: "mobile-chromium",

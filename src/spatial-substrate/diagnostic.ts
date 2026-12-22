@@ -1,4 +1,4 @@
-import { Color3, Mesh, MeshBuilder, Scene, StandardMaterial, Vector3 } from "@babylonjs/core";
+import { Color3, Matrix, MeshBuilder, Scene, StandardMaterial, Vector3 } from "@babylonjs/core";
 import { SpatialSubstrate } from "./substrate";
 
 /**
@@ -118,7 +118,7 @@ export function installSubstrateDiagnostic(scene: Scene, parent: HTMLElement = d
 }
 
 function MatrixForNode(position: readonly [number, number, number]): number[] {
-  const m = Mesh.Identity().getWorldMatrix().clone();
+  const m = Matrix.Identity();
   m.setTranslation(new Vector3(...position));
   return Array.from(m.m);
 }

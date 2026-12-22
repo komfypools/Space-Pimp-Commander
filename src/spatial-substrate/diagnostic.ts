@@ -85,6 +85,7 @@ export function installSubstrateDiagnostic(scene: Scene, parent: HTMLElement = d
     toggle.setAttribute("aria-expanded", String(next));
     toggle.textContent = next ? "HIDE SUBSTRATE [G]" : "SUBSTRATE [G]";
   };
+  setVisible(false);
   toggle.addEventListener("click", () => setVisible(!visible));
   const keyHandler = (event: KeyboardEvent) => {
     if (event.key.toLowerCase() === "g" && !event.repeat && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement)) {

@@ -331,7 +331,7 @@ function buildMountainRange(name: string, centerX: number, centerZ: number, widt
   material.diffuseColor = Color3.White();
   material.specularColor = new Color3(0.08, 0.06, 0.05);
   material.specularPower = 12;
-  material.useVertexColor = true;
+  mesh.useVertexColors = true;
   material.backFaceCulling = false;
   mesh.material = material;
   mesh.isPickable = false;

@@ -18,6 +18,19 @@ import {
 } from "@babylonjs/core";
 import "@babylonjs/loaders";
 
+declare global {
+  interface Window {
+    __SPC_E2E__?: {
+      getState: () => {
+        started: boolean;
+        camera: { x: number; y: number; z: number };
+        saloonDoorsOpen: boolean;
+      };
+      teleportToSaloon: () => void;
+    };
+  }
+}
+
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: false });
 engine.setHardwareScalingLevel(1.35);

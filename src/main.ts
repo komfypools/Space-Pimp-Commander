@@ -578,7 +578,7 @@ async function buildFrontierNature() {
   const folder = `${import.meta.env.BASE_URL}assets/copperbluff/demo-reference/`;
   const loadTemplate = async (file: string) => {
     const imported = await SceneLoader.ImportMeshAsync("", folder, file, scene);
-    const mesh = imported.meshes.find((item) => item.getTotalVertices() > 0);
+    const mesh = imported.meshes.find((item) => item.getTotalVertices() > 0) as Mesh | undefined;
     if (!mesh) throw new Error(`Copperbluff nature asset has no geometry: ${file}`);
     mesh.setEnabled(false);
     mesh.checkCollisions = false;
@@ -588,7 +588,7 @@ async function buildFrontierNature() {
   const bushTemplate = await loadTemplate("demo_dry_bush.glb");
   const rockTemplate = await loadTemplate("demo_rock.glb");
   const place = (template: Mesh, name: string, x: number, z: number, scale: number, rotation: number, collide = false) => {
-    const mesh = template.clone(name);
+    const mesh = template.clone(name) as Mesh | null;
     if (!mesh) return;
     mesh.setEnabled(true);
     mesh.position.set(x, 0, z);

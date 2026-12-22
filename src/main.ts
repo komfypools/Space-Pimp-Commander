@@ -16,6 +16,7 @@ import {
   TransformNode,
   UniversalCamera,
   Vector3,
+  VertexData,
 } from "@babylonjs/core";
 import "@babylonjs/loaders";
 import { createBootyBayIdentitySimulation } from "./simulation/identity";
@@ -260,17 +261,92 @@ terrainMaterial.roughness = 1;
 ground.material = terrainMaterial;
 // The imported modular main-street kit supplies its own street and boardwalk.
 
-// Distant mesas give the horizon a distinctive frontier silhouette.
-for (const mesa of [
-  [-43, 7, 28, 17, 19, 11], [-28, 5, 55, 22, 13, 16], [36, 8, 49, 19, 22, 14],
-  [52, 5, 20, 24, 14, 18], [-55, 6, -15, 18, 16, 13], [22, 5, 76, 28, 17, 20],
-] as const) {
-  const rock = MeshBuilder.CreateCylinder("far mesa", { diameterTop: mesa[3] * 0.72, diameterBottom: mesa[3], height: mesa[4], tessellation: 7 }, scene);
-  rock.position.set(mesa[0], mesa[1] + mesa[4] / 2, mesa[2]);
-  rock.scaling.z = mesa[5] / mesa[3];
-  rock.rotation.y = mesa[0] * 0.03;
-  solid(rock, materials.road, false);
+// Procedural mountain ranges: deterministic ridged noise, warped crests and
+// broad foothills. These are actual triangulated heightfields, not primitive
+// cylinders. A modest grid keeps the distant silhouettes inexpensive to render.
+function mountainHash(x: number, z: number, seed: number) {
+  const value = Math.sin(x * 127.1 + z * 311.7 + seed * 74.7) * 43758.5453;
+  return (value - Math.floor(value)) * 2 - 1;
 }
+function mountainNoise(x: number, z: number, seed: number) {
+  const ix = Math.floor(x), iz = Math.floor(z);
+  const fx = x - ix, fz = z - iz;
+  const sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+  const a = mountainHash(ix, iz, seed), b = mountainHash(ix + 1, iz, seed);
+  const c = mountainHash(ix, iz + 1, seed), d = mountainHash(ix + 1, iz + 1, seed);
+  const top = a + (b - a) * sx, bottom = c + (d - c) * sx;
+  return top + (bottom - top) * sz;
+}
+function mountainFbm(x: number, z: number, seed: number, octaves = 5) {
+  let sum = 0, amplitude = 0.56, frequency = 1, total = 0;
+  for (let octave = 0; octave < octaves; octave++) {
+    sum += mountainNoise(x * frequency, z * frequency, seed + octave * 17) * amplitude;
+    total += amplitude;
+    frequency *= 2.03;
+    amplitude *= 0.49;
+  }
+  return sum / total;
+}
+function buildMountainRange(name: string, centerX: number, centerZ: number, width: number, depth: number, rotation: number, seed: number) {
+  const columns = 112, rows = 36;
+  const positions: number[] = [], indices: number[] = [], colors: number[] = [];
+  for (let row = 0; row <= rows; row++) {
+    const v = row / rows * 2 - 1;
+    for (let column = 0; column <= columns; column++) {
+      const u = column / columns * 2 - 1;
+      const warp = mountainFbm(u * 2.1 + seed, v * 2.7 - seed, seed + 3, 3);
+      const warpedU = u + warp * 0.15;
+      const ridge = mountainFbm(warpedU * 3.3, v * 2.4, seed + 11, 5);
+      const sharp = 1 - Math.abs(mountainFbm(warpedU * 5.2 + 8, v * 4.5, seed + 29, 4));
+      const foothill = Math.max(0, 1 - Math.abs(v) * 0.9);
+      const crest = Math.pow(Math.max(0, 1 - Math.abs(v - warp * 0.11) / 0.82), 1.35);
+      const peakShape = 0.52 + Math.max(0, ridge) * 0.58 + sharp * 0.20;
+      const height = foothill * crest * peakShape * (17 + 5 * mountainFbm(u * 1.6, v * 1.8, seed + 47, 3));
+      const localX = u * width * 0.5;
+      const localZ = v * depth * 0.5;
+      const cos = Math.cos(rotation), sin = Math.sin(rotation);
+      positions.push(centerX + localX * cos - localZ * sin, Math.max(0, height), centerZ + localX * sin + localZ * cos);
+      const elevation = Math.min(1, height / 23);
+      const rock = Math.max(0, Math.min(1, (Math.abs(ridge) * 0.8 + elevation * 0.35)));
+      // Rust-red foothills transition to ochre and exposed pale stone at peaks.
+      colors.push(0.43 + elevation * 0.29 + rock * 0.10, 0.22 + elevation * 0.22 + rock * 0.13, 0.16 + elevation * 0.16 + rock * 0.12, 1);
+    }
+  }
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const a = row * (columns + 1) + column, b = a + columns + 1;
+      indices.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const mesh = new Mesh(name, scene);
+  const vertexData = new VertexData();
+  vertexData.positions = positions;
+  vertexData.indices = indices;
+  vertexData.colors = colors;
+  const normals: number[] = [];
+  VertexData.ComputeNormals(positions, indices, normals);
+  vertexData.normals = normals;
+  vertexData.applyToMesh(mesh, false);
+  const material = new StandardMaterial(name + " layered sandstone", scene);
+  material.diffuseColor = Color3.White();
+  material.specularColor = new Color3(0.08, 0.06, 0.05);
+  material.specularPower = 12;
+  material.vertexColor = true;
+  material.backFaceCulling = false;
+  mesh.material = material;
+  mesh.isPickable = false;
+  mesh.checkCollisions = false;
+  mesh.receiveShadows = true;
+  mesh.metadata = { worldObjectId: "pimpala.terrain." + name, objectType: "procedural-mountain-range", seed };
+  return mesh;
+}
+const mountainRanges = [
+  buildMountainRange("Copperback northern range", 0, 81, 112, 42, 0.03, 101),
+  buildMountainRange("Redglass southern range", -5, -83, 118, 44, -0.06, 209),
+  buildMountainRange("Cinderwall western range", -82, 1, 106, 42, Math.PI / 2 + 0.04, 317),
+  buildMountainRange("Sunspine eastern range", 84, 4, 110, 43, Math.PI / 2 - 0.05, 431),
+];
+console.info("Procedural mountain ranges generated:", mountainRanges.length, "heightfield meshes");
 const moonMat = mat("bustoria pale moon", "#d7b99b", 1);
 const moon = sphere("Bustoria rising", new Vector3(37, 24, 65), 10, moonMat, 18);
 moon.scaling.y = 0.9;

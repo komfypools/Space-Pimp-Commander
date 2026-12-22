@@ -48,7 +48,7 @@ test("WASD input changes the actual camera position", async ({ page }) => {
   expect(after.z).toBeGreaterThan(before.z + 0.2);
 });
 
-test("E opens the Loose Goose batwing doors when in range", async ({ page }) => {
+test("E opens and closes the Loose Goose batwing doors when in range", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
   await page.evaluate(() => window.__SPC_E2E__!.teleportToSaloon());
@@ -56,6 +56,10 @@ test("E opens the Loose Goose batwing doors when in range", async ({ page }) => 
 
   await expect(page.locator("#toast")).toContainText("batwings swing wide");
   await expect.poll(() => page.evaluate(() => window.__SPC_E2E__?.getState().saloonDoorsOpen)).toBe(true);
+
+  await page.keyboard.press("e");
+  await expect(page.locator("#toast")).toContainText("settle back into place");
+  await expect.poll(() => page.evaluate(() => window.__SPC_E2E__?.getState().saloonDoorsOpen)).toBe(false);
 });
 
 test("mouse movement changes the actual camera look direction", async ({ page }) => {

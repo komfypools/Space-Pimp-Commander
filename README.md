@@ -52,4 +52,5 @@ The world simulation must continue without LLM connectivity.
 - Mouse: look
 - Shift: run
 - E: interact with nearby saloon doors or inspect targeted saloon fixtures
+- F: inhabit Marlow Finch when nearby, or leave his body
 - Escape: release mouse

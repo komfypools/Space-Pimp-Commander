@@ -183,3 +183,21 @@ test("Marlow, local desert assets, and procedural mountain ranges load", async (
   const ranges = await page.evaluate(() => window.__SPC_E2E__!.getState().mountainRangeCount);
   expect(ranges).toBe(4);
 });
+
+test("the universal spatial substrate diagnostic reveals the live node lattice", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "SUBSTRATE [G]" });
+  await expect(toggle).toBeVisible();
+  await expect(page.locator("#spatial-substrate-diagnostic")).toBeHidden();
+  await toggle.click();
+  await expect(page.locator("#spatial-substrate-diagnostic")).toBeVisible();
+  await expect(page.locator("#spatial-substrate-diagnostic")).toContainText("UNIVERSAL SPATIAL SUBSTRATE // LIVE");
+  await expect(page.locator("#spatial-substrate-diagnostic")).toContainText("nodes 243");
+  await expect(page.locator("#spatial-substrate-diagnostic")).toContainText("tetrahedra 768");
+  await expect(page.locator("#spatial-substrate-diagnostic")).toContainText("topology: VALID");
+  await page.keyboard.press("g");
+  await expect(page.locator("#spatial-substrate-diagnostic")).toBeHidden();
+  expect(pageErrors, "uncaught browser errors while inspecting substrate").toEqual([]);
+});

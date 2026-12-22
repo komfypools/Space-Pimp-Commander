@@ -1,4 +1,4 @@
-import type { LatticeConfig, SpatialNode, SubstrateStats, Vec3 } from "./types";
+import type { LatticeConfig, SpatialEdge, SpatialFace, SpatialNode, SubstrateStats, TetrahedronCell, Vec3 } from "./types";
 import { createNode } from "./node";
 import { connect26, buildTetraTopology } from "./topology";
 import { validateTopology } from "./validation";
@@ -7,12 +7,12 @@ import { createManifest } from "./serialization";
 export class SpatialSubstrate {
   readonly config:LatticeConfig;
   readonly nodes=new Map<string,SpatialNode>();
-  readonly edges;
-  readonly faces;
-  readonly tetrahedra;
+  readonly edges:Map<string,SpatialEdge>;
+  readonly faces:Map<string,SpatialFace>;
+  readonly tetrahedra:Map<string,TetrahedronCell>;
   time=0;
   constructor(config:LatticeConfig){
-    const spacing=config.spacing??1, origin=config.origin??[0,0,0];
+    const spacing=config.spacing??1, origin:Vec3=config.origin??[0,0,0];
     const dimensions=config.dimensions;
     if(dimensions.some(v=>!Number.isInteger(v)||v<1)) throw new RangeError("dimensions must be positive integer cube counts");
     if(!(spacing>0)||!Number.isFinite(spacing)) throw new RangeError("spacing must be finite and positive");
@@ -29,6 +29,6 @@ export class SpatialSubstrate {
   }
   validate(){return validateTopology(this.nodes,this.tetrahedra);}
   step(dt:number,diffusivity=0.08){diffuseTemperature(this.nodes,dt,diffusivity);this.time+=dt;}
-  setTemperatureAt(grid:Vec3,value:number){const node=this.nodes.get(`node:${grid.join(",")}`);if(!node)throw new RangeError("node coordinate is outside the substrate");node.state.temperature=value;}
+  setTemperatureAt(grid:Vec3,value:number){if(!Number.isFinite(value))throw new RangeError("temperature must be finite");const node=this.nodes.get(`node:${grid.join(",")}`);if(!node)throw new RangeError("node coordinate is outside the substrate");node.state.temperature=value;}
   async toManifest(){return createManifest(this.config,this.nodes,this.edges,this.faces,this.tetrahedra);}
 }

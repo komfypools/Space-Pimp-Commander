@@ -1,10 +1,9 @@
 import type { SpatialEdge, SpatialFace, SpatialNode, TetrahedronCell, Vec3 } from "./types";
 import { createEdge } from "./edge";
-import { createFace } from "./face";
 import { createTetrahedron } from "./tetrahedron";
 export interface Topology { edges: Map<string,SpatialEdge>; faces: Map<string,SpatialFace>; cells: Map<string,TetrahedronCell>; }
 const PERMUTATIONS: Vec3[] = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
-export function connect26(nodes: Map<string,SpatialNode>, dimensions: Vec3): void {
+export function connect26(nodes: Map<string,SpatialNode>, _dimensions: Vec3): void {
   const offsets: Vec3[] = [];
   for(let x=-1;x<=1;x++) for(let y=-1;y<=1;y++) for(let z=-1;z<=1;z++) if(x||y||z) offsets.push([x,y,z]);
   for(const node of nodes.values()) {
@@ -14,6 +13,12 @@ export function connect26(nodes: Map<string,SpatialNode>, dimensions: Vec3): voi
 }
 export function buildTetraTopology(nodes: Map<string,SpatialNode>, dimensions: Vec3): Topology {
   const edges = new Map<string,SpatialEdge>(), faces = new Map<string,SpatialFace>(), cells = new Map<string,TetrahedronCell>();
+  // Every local substrate connection is a first-class edge, even if a particular
+  // tetrahedral diagonalization does not use that edge in one of its cells.
+  for(const node of nodes.values()) for(const neighborId of node.neighborIds) {
+    const neighbor=nodes.get(neighborId)!;
+    const edge=createEdge(node,neighbor); edges.set(edge.id,edge);
+  }
   const [nx,ny,nz] = dimensions;
   for(let x=0;x<nx;x++) for(let y=0;y<ny;y++) for(let z=0;z<nz;z++) {
     for(let p=0;p<6;p++) {

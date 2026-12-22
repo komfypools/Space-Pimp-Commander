@@ -33,6 +33,8 @@ declare global {
         npcPosition: { x: number; z: number };
         slugBodyVisible: boolean;
         hostBodyVisible: boolean;
+        npcModelLoaded: boolean;
+        npcAnimationNames: string[];
         identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
       };
       teleportToSaloon: () => void;

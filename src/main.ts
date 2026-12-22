@@ -68,7 +68,97 @@ camera.ellipsoidOffset = new Vector3(0, 0.9, 0);
 camera.keysUp.push(87);
 camera.keysDown.push(83);
 camera.keysLeft.push(65);
+
 camera.keysRight.push(68);
+
+// Touch controls are independent of pointer lock, which mobile browsers do not
+// reliably support. The left pad supplies movement; the right pad supplies look.
+const touchControls = {
+  moveX: 0,
+  moveY: 0,
+  lookPointer: null as number | null,
+  lookX: 0,
+  lookY: 0,
+  sprint: false,
+};
+const mobileControls = document.querySelector<HTMLElement>("#mobile-controls");
+const movePad = document.querySelector<HTMLElement>("#move-pad");
+const moveStick = document.querySelector<HTMLElement>("#move-stick");
+const lookPad = document.querySelector<HTMLElement>("#look-pad");
+function setMoveFromPointer(event: PointerEvent) {
+  if (!movePad || !moveStick) return;
+  const rect = movePad.getBoundingClientRect();
+  const radius = Math.min(rect.width, rect.height) * 0.36;
+  const dx = event.clientX - (rect.left + rect.width / 2);
+  const dy = event.clientY - (rect.top + rect.height / 2);
+  const length = Math.hypot(dx, dy);
+  const scale = length > radius ? radius / length : 1;
+  const x = dx * scale;
+  const y = dy * scale;
+  touchControls.moveX = x / radius;
+  touchControls.moveY = y / radius;
+  moveStick.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+}
+movePad?.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  movePad.setPointerCapture(event.pointerId);
+  setMoveFromPointer(event);
+});
+movePad?.addEventListener("pointermove", (event) => {
+  if (movePad.hasPointerCapture(event.pointerId)) setMoveFromPointer(event);
+});
+const resetMove = (event: PointerEvent) => {
+  if (movePad?.hasPointerCapture(event.pointerId)) movePad.releasePointerCapture(event.pointerId);
+  touchControls.moveX = 0;
+  touchControls.moveY = 0;
+  if (moveStick) moveStick.style.transform = "translate(-50%, -50%)";
+};
+movePad?.addEventListener("pointerup", resetMove);
+movePad?.addEventListener("pointercancel", resetMove);
+lookPad?.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  lookPad.setPointerCapture(event.pointerId);
+  touchControls.lookPointer = event.pointerId;
+  touchControls.lookX = event.clientX;
+  touchControls.lookY = event.clientY;
+});
+lookPad?.addEventListener("pointermove", (event) => {
+  if (touchControls.lookPointer !== event.pointerId) return;
+  event.preventDefault();
+  const dx = event.clientX - touchControls.lookX;
+  const dy = event.clientY - touchControls.lookY;
+  touchControls.lookX = event.clientX;
+  touchControls.lookY = event.clientY;
+  camera.rotation.y += dx * 0.006;
+  camera.rotation.x = Math.max(-1.35, Math.min(1.35, camera.rotation.x + dy * 0.004));
+});
+const endLook = (event: PointerEvent) => {
+  if (touchControls.lookPointer === event.pointerId) touchControls.lookPointer = null;
+};
+lookPad?.addEventListener("pointerup", endLook);
+lookPad?.addEventListener("pointercancel", endLook);
+document.querySelectorAll<HTMLElement>("[data-game-key]").forEach((button) => {
+  const key = button.dataset.gameKey!;
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    if (key === "shift") {
+      touchControls.sprint = true;
+      camera.speed = 0.48;
+    } else {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    }
+  });
+  const release = (event: PointerEvent) => {
+    if (button.hasPointerCapture(event.pointerId)) button.releasePointerCapture(event.pointerId);
+    if (key === "shift") {
+      touchControls.sprint = false;
+      camera.speed = 0.28;
+    }
+  };
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+});
 
 const mat = (name: string, color: string, roughness = 0.9) => {
   const m = new PBRMaterial(name, scene);
@@ -567,6 +657,17 @@ document.addEventListener("pointerlockchange", () => {
 engine.runRenderLoop(() => {
   const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
   const inhabited = identity.activeHost !== null;
+  if (frontierStarted && (Math.abs(touchControls.moveX) > 0.02 || Math.abs(touchControls.moveY) > 0.02)) {
+    const forward = camera.getDirection(Vector3.Forward());
+    forward.y = 0;
+    forward.normalize();
+    const right = camera.getDirection(Vector3.Right());
+    right.y = 0;
+    right.normalize();
+    const movement = right.scale(touchControls.moveX).add(forward.scale(-touchControls.moveY));
+    if (movement.lengthSquared() > 1) movement.normalize();
+    camera.moveWithCollisions(movement.scale(camera.speed * 3.2 * dt));
+  }
 
   if (inhabited) {
     // Player movement now drives the host's separate physical model.

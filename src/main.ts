@@ -426,7 +426,7 @@ void buildLooseGoose().catch((error: unknown) => {
 
 // First resident: a persistent, independently simulated person with a physical
 // body. The body continues its small daily routine while the Archon is elsewhere.
-const marlowPosition = new Vector3(0, 0, 8);
+const marlowPosition = new Vector3(0, 0, 0);
 const marlowRoot = new TransformNode("Marlow Finch physical body", scene);
 marlowRoot.position.copyFrom(marlowPosition);
 marlowRoot.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
@@ -467,7 +467,7 @@ for (const side of [-1, 1]) {
 slugRoot.setEnabled(false);
 
 const npcRoutine = {
-  waypoints: [new Vector3(0, 0, 8), new Vector3(3.2, 0, 8.5), new Vector3(3.2, 0, 13.5), new Vector3(-2.8, 0, 13.5), new Vector3(-2.8, 0, 8), new Vector3(0, 0, 8)],
+  waypoints: [new Vector3(0, 0, 0), new Vector3(3.2, 0, 0.5), new Vector3(3.2, 0, 6), new Vector3(-2.8, 0, 6), new Vector3(-2.8, 0, 0), new Vector3(0, 0, 0)],
   // Start with a reachable patrol target so autonomy is observable from the
   // moment the resident enters the live scene.
   waypoint: 1,

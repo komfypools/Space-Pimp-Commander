@@ -27,6 +27,7 @@ declare global {
         camera: { x: number; y: number; z: number; rotationY: number; rotationX: number };
         pointerLocked: boolean;
         saloonDoorsOpen: boolean;
+        identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
       };
       teleportToSaloon: () => void;
       teleportToHost: () => void;

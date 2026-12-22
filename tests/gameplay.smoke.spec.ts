@@ -5,6 +5,9 @@ type GameState = {
   camera: { x: number; y: number; z: number; rotationY: number; rotationX: number };
   pointerLocked: boolean;
   saloonDoorsOpen: boolean;
+  npcPosition: { x: number; z: number };
+  slugBodyVisible: boolean;
+  hostBodyVisible: boolean;
   identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
 };
 
@@ -93,19 +96,42 @@ test("Archon can inhabit and leave a persistent host without erasing the host's 
   const marlowBefore = before.hosts.find((host) => host.id === "npc.marlow");
   expect(marlowBefore).toBeTruthy();
   expect(before.activeHostId).toBeNull();
+  expect(await page.evaluate(() => window.__SPC_E2E__!.getState().slugBodyVisible)).toBe(true);
 
   await page.keyboard.press("f");
   await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().identity.activeHostId)).toBe("npc.marlow");
+  expect(await page.evaluate(() => window.__SPC_E2E__!.getState().hostBodyVisible)).toBe(true);
+  expect(await page.evaluate(() => window.__SPC_E2E__!.getState().slugBodyVisible)).toBe(false);
   expect(await page.evaluate(() => window.__SPC_E2E__!.recordHostMemory("He remembers the strange visitor who borrowed his body."))).toBe(true);
+
+  const hostBeforeMove = await page.evaluate(() => window.__SPC_E2E__!.getState());
+  await page.keyboard.down("w");
+  await page.waitForTimeout(650);
+  await page.keyboard.up("w");
+  const hostAfterMove = await page.evaluate(() => window.__SPC_E2E__!.getState());
+  expect(hostAfterMove.camera.z).toBeGreaterThan(hostBeforeMove.camera.z + 0.2);
+  expect(Math.abs(hostAfterMove.npcPosition.z - hostAfterMove.camera.z)).toBeLessThan(0.05);
 
   await page.keyboard.press("f");
   const after = await page.evaluate(() => window.__SPC_E2E__!.getState().identity);
   const marlowAfter = after.hosts.find((host) => host.id === "npc.marlow");
 
   expect(after.activeHostId).toBeNull();
+  expect(await page.evaluate(() => window.__SPC_E2E__!.getState().slugBodyVisible)).toBe(true);
   expect(marlowAfter?.inhabited).toBe(false);
   expect(marlowAfter?.inhabitationCount).toBe(1);
   expect(marlowAfter?.inventory).toEqual(marlowBefore?.inventory);
   expect(marlowAfter?.memories).toContain("He remembers the strange visitor who borrowed his body.");
   expect(marlowAfter?.name).toBe("Marlow Finch");
+});
+
+
+test("Marlow continues his autonomous routine while the Archon is not inhabiting him", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /enter the frontier/i }).click();
+  const before = await page.evaluate(() => window.__SPC_E2E__!.getState().npcPosition);
+  await expect.poll(
+    () => page.evaluate(() => window.__SPC_E2E__!.getState().npcPosition),
+    { timeout: 5000, intervals: [250, 500, 750] },
+  ).not.toEqual(before);
 });

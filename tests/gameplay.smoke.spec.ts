@@ -109,7 +109,8 @@ test("Archon can inhabit and leave a persistent host without erasing the host's 
   await page.waitForTimeout(650);
   await page.keyboard.up("w");
   const hostAfterMove = await page.evaluate(() => window.__SPC_E2E__!.getState());
-  const hostTravel = Math.hypot(hostAfterMove.camera.x - hostBeforeMove.camera.x, hostAfterMove.camera.z - hostBeforeMove.camera.z);\n  expect(hostTravel).toBeGreaterThan(0.2);
+  const hostTravel = Math.hypot(hostAfterMove.camera.x - hostBeforeMove.camera.x, hostAfterMove.camera.z - hostBeforeMove.camera.z);
+  expect(hostTravel).toBeGreaterThan(0.2);
   expect(Math.abs(hostAfterMove.npcPosition.z - hostAfterMove.camera.z)).toBeLessThan(0.05);
 
   await page.keyboard.press("f");

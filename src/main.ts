@@ -452,6 +452,7 @@ if (import.meta.env.MODE === "e2e") {
       },
       pointerLocked: document.pointerLockElement === canvas,
       saloonDoorsOpen,
+      identity: identity.snapshot(),
     }),
     teleportToSaloon: () => {
       camera.position.copyFrom(new Vector3(saloonEntrance.x, 1.8, saloonEntrance.z - 1.5));

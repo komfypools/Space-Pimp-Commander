@@ -423,6 +423,22 @@ window.addEventListener("keydown", (event) => {
 window.addEventListener("keyup", (event) => {
   if (event.key === "Shift") camera.speed = 0.28;
 });
+// Test-only diagnostics are available only when Vite is started with --mode e2e.
+// They let browser smoke tests observe real camera state without changing normal play.
+if (import.meta.env.MODE === "e2e") {
+  window.__SPC_E2E__ = {
+    getState: () => ({
+      started: frontierStarted,
+      camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+      saloonDoorsOpen,
+    }),
+    teleportToSaloon: () => {
+      camera.position.copyFrom(new Vector3(saloonEntrance.x, 1.8, saloonEntrance.z - 1.5));
+      camera.setTarget(new Vector3(saloonEntrance.x, 1.8, saloonEntrance.z + 5));
+    },
+  };
+}
+
 document.addEventListener("pointerlockchange", () => {
   canvas.classList.toggle("locked", document.pointerLockElement === canvas);
 });

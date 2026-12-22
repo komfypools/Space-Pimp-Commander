@@ -20,6 +20,7 @@ import {
 } from "@babylonjs/core";
 import "@babylonjs/loaders";
 import { createBootyBayIdentitySimulation } from "./simulation/identity";
+import { installSubstrateDiagnostic } from "./spatial-substrate/diagnostic";
 
 declare global {
   interface Window {
@@ -49,6 +50,7 @@ const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil:
 engine.setHardwareScalingLevel(1.35);
 
 const scene = new Scene(engine);
+const substrateDiagnostic = installSubstrateDiagnostic(scene);
 scene.clearColor = new Color4(0.16, 0.12, 0.19, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
 scene.fogDensity = 0.0032;
@@ -909,6 +911,7 @@ engine.runRenderLoop(() => {
     slugRoot.setEnabled(true);
   }
 
+  substrateDiagnostic.update(dt);
   scene.render();
 });
 window.addEventListener("resize", () => engine.resize());

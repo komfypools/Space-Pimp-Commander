@@ -23,7 +23,8 @@ declare global {
     __SPC_E2E__?: {
       getState: () => {
         started: boolean;
-        camera: { x: number; y: number; z: number };
+        camera: { x: number; y: number; z: number; rotationY: number; rotationX: number };
+        pointerLocked: boolean;
         saloonDoorsOpen: boolean;
       };
       teleportToSaloon: () => void;
@@ -442,7 +443,14 @@ if (import.meta.env.MODE === "e2e") {
   window.__SPC_E2E__ = {
     getState: () => ({
       started: frontierStarted,
-      camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+      camera: {
+        x: camera.position.x,
+        y: camera.position.y,
+        z: camera.position.z,
+        rotationY: camera.rotation.y,
+        rotationX: camera.rotation.x,
+      },
+      pointerLocked: document.pointerLockElement === canvas,
       saloonDoorsOpen,
     }),
     teleportToSaloon: () => {

@@ -600,17 +600,25 @@ async function buildFrontierNature() {
   };
   const cactusSpots = [[-17,5,1.1],[17,4,1.2],[-20,29,.85],[21,29,.9],[-5,54,1.3],[25,56,1.1],[-30,42,1.2],[31,8,1.1]] as const;
   cactusSpots.forEach((p,i) => place(cactusTemplate, `desert cactus ${i}`, p[0], p[1], p[2], i * 0.73));
-  for (let i = 0; i < 24; i++) {
-    const angle = i * 2.399963;
-    const radius = 31 + (i % 4) * 2.3;
+  let ridgeCount = 0;
+  let scrubCount = 0;
+  for (let i = 0; i < 32; i++) {
+    const angle = (i / 32) * Math.PI * 2;
+    const radius = 34 + (i % 4) * 1.8;
     const x = Math.cos(angle) * radius;
-    const z = 24 + Math.sin(angle) * radius * 0.9;
-    if (Math.abs(x) < 10 && (z < -12 || z > 60)) continue;
-    place(rockTemplate, `frontier rock ${i}`, x, z, 2.8 + (i % 3) * 0.65, angle, true);
-    if (i % 2 === 0) place(bushTemplate, `dry bush ${i}`, x + 2.4, z - 1.2, 1.2 + (i % 3) * 0.2, angle + 0.4);
+    const z = 24 + Math.sin(angle) * radius * 0.88;
+    // Leave two broad, legible approaches through the natural ridge: the
+    // southern wagon road and the northern trail out of Booty Bay.
+    if (Math.abs(x) < 11 && (z < 2 || z > 46)) continue;
+    place(rockTemplate, `frontier ridge rock ${i}`, x, z, 3.0 + (i % 3) * 0.7, angle, true);
+    ridgeCount++;
+    if (i % 2 === 0) {
+      place(bushTemplate, `dry bush ${i}`, x + Math.cos(angle) * 2.5, z + Math.sin(angle) * 2.5, 1.15 + (i % 3) * 0.18, angle + 0.4);
+      scrubCount++;
+    }
   }
   frontierNatureReady = true;
-  console.info("Copperbluff desert environment loaded:", 8, "cacti,", 24, "ridge rocks and 12 scrub meshes");
+  console.info("Copperbluff desert environment loaded:", 8, "cacti,", ridgeCount, "ridge rocks and", scrubCount, "scrub meshes");
 }
 void buildFrontierNature().catch((error: unknown) => {
   console.error("Could not load Copperbluff desert environment:", error);

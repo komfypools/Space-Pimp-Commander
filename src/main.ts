@@ -373,8 +373,10 @@ slugRoot.setEnabled(false);
 
 const npcRoutine = {
   waypoints: [new Vector3(16.8, 0, 31.1), new Vector3(18.3, 0, 30.5), new Vector3(18.3, 0, 32.2), new Vector3(16.8, 0, 31.1)],
-  waypoint: 0,
-  waitSeconds: 1.5,
+  // Start with a reachable patrol target so autonomy is observable from the
+  // moment the resident enters the live scene.
+  waypoint: 1,
+  waitSeconds: 0.2,
   elapsed: 0,
   stepSeconds: 0,
 };

@@ -19,7 +19,7 @@ export default defineConfig({
     {
       name: "mobile-chromium",
       use: { ...devices["Pixel 7"], defaultBrowserType: "chromium" },
-      testMatch: /gameplay\\.smoke\\.spec\\.ts/,
+      grep: /mobile touch controls move, look, and trigger game actions/,
     },
   ],
   webServer: {

@@ -9,6 +9,8 @@ type GameState = {
   slugBodyVisible: boolean;
   hostBodyVisible: boolean;
   hostDetailMeshes: number;
+  npcModelLoaded: boolean;
+  npcAnimationNames: string[];
   natureReady: boolean;
   mountainRangeCount: number;
   identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
@@ -183,7 +185,9 @@ test("mobile touch controls move, look, and trigger game actions", async ({ page
 test("Marlow, local desert assets, and procedural mountain ranges load", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
-  await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().hostDetailMeshes)).toBeGreaterThan(18);
+  await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().npcModelLoaded), { timeout: 15000 }).toBe(true);
+  const animations = await page.evaluate(() => window.__SPC_E2E__!.getState().npcAnimationNames);
+  expect(animations.map((name) => name.toLowerCase())).toEqual(expect.arrayContaining(["idle", "walk", "run"]));
   await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().natureReady), { timeout: 15000 }).toBe(true);
   expect(await page.evaluate(() => window.__SPC_E2E__!.getState().mountainRangeCount)).toBe(4);
   const ranges = await page.evaluate(() => window.__SPC_E2E__!.getState().mountainRangeCount);

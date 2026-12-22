@@ -326,15 +326,56 @@ void buildLooseGoose().catch((error: unknown) => {
   showToast("The Loose Goose asset could not load.");
 });
 
-// Marlow is the first persistent resident. This simple blockout body is a gameplay
-// placeholder; his identity and personal state live in the simulation layer.
+// First resident: a persistent, independently simulated person with a physical
+// body. The body continues its small daily routine while the Archon is elsewhere.
 const marlowPosition = new Vector3(16.8, 0, 31.1);
-const marlowBody = cylinder("Marlow Finch body", new Vector3(16.8, 1.05, 31.1), 0.72, 1.35, materials.teal, 10);
-marlowBody.isPickable = true;
-marlowBody.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
-const marlowHead = sphere("Marlow Finch head", new Vector3(16.8, 1.95, 31.1), 0.62, materials.cream, 12);
-marlowHead.isPickable = true;
-marlowHead.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
+const marlowRoot = new TransformNode("Marlow Finch physical body", scene);
+marlowRoot.position.copyFrom(marlowPosition);
+marlowRoot.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
+const marlowBody = cylinder("Marlow Finch torso", Vector3.Zero(), 0.72, 1.25, materials.teal, 10);
+marlowBody.parent = marlowRoot;
+marlowBody.position.y = 1.02;
+const marlowHead = sphere("Marlow Finch head", new Vector3(0, 1.88, 0), 0.62, materials.cream, 12);
+marlowHead.parent = marlowRoot;
+const marlowLimbs: Mesh[] = [];
+for (const side of [-1, 1]) {
+  const arm = box("Marlow Finch arm", new Vector3(side * 0.48, 1.08, 0), new Vector3(0.22, 0.88, 0.25), materials.woodLight);
+  arm.parent = marlowRoot;
+  marlowLimbs.push(arm);
+  const leg = box("Marlow Finch leg", new Vector3(side * 0.2, 0.34, 0), new Vector3(0.25, 0.68, 0.28), materials.dark);
+  leg.parent = marlowRoot;
+  marlowLimbs.push(leg);
+}
+for (const mesh of [marlowBody, marlowHead, ...marlowLimbs]) {
+  mesh.isPickable = true;
+  mesh.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
+}
+
+// The Archon has its own small slug body. It is visible whenever no host is
+// occupied; it never becomes the host and keeps its own physical identity.
+const slugRoot = new TransformNode("The Drifter Archon slug body", scene);
+const slugShell = sphere("Archon slug shell", new Vector3(0, 0.48, 0), 0.92, materials.gold, 14);
+slugShell.scaling.set(1.25, 0.72, 1.0);
+slugShell.parent = slugRoot;
+const slugUnderbody = sphere("Archon slug underbody", new Vector3(0, 0.17, 0), 0.64, materials.dark, 12);
+slugUnderbody.scaling.set(1.35, 0.55, 1.0);
+slugUnderbody.parent = slugRoot;
+for (const side of [-1, 1]) {
+  const stalk = cylinder("Archon sensory stalk", new Vector3(side * 0.22, 0.9, 0.12), 0.075, 0.42, materials.gold, 7);
+  stalk.parent = slugRoot;
+  const eye = sphere("Archon sensory eye", new Vector3(side * 0.22, 1.13, 0.12), 0.14, materials.dark, 8);
+  eye.parent = slugRoot;
+}
+slugRoot.setEnabled(false);
+
+const npcRoutine = {
+  waypoints: [new Vector3(16.8, 0, 31.1), new Vector3(18.3, 0, 30.5), new Vector3(18.3, 0, 32.2), new Vector3(16.8, 0, 31.1)],
+  waypoint: 0,
+  waitSeconds: 1.5,
+  elapsed: 0,
+  stepSeconds: 0,
+};
+let previousMarlowPosition = marlowRoot.position.clone();
 
 // Named storefront identities will be assigned to selected modular facades as the
 // town kit is customized; the old blockout buildings are intentionally retired.
@@ -425,16 +466,28 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "Shift") camera.speed = 0.48;
   if (event.key.toLowerCase() === "f") {
     if (identity.isSlugExposed) {
-      const hostPoint = marlowPosition.add(new Vector3(0, 1, 0));
+      const hostPoint = marlowRoot.position.add(new Vector3(0, 1, 0));
       if (Vector3.Distance(camera.position, hostPoint) > 3.8) {
         showToast("Marlow is too far away. Get closer to inhabit him.");
       } else {
         const result = identity.inhabit("npc.marlow");
-        showToast(result.ok ? "You slip into Marlow Finch. His memories and possessions remain his own." : "Marlow cannot be inhabited right now.");
+        if (result.ok) {
+          npcRoutine.waitSeconds = 0;
+          slugRoot.setEnabled(false);
+          marlowHead.isVisible = false;
+          showToast("You inhabit Marlow Finch. His memories, possessions and identity remain his own.");
+        } else showToast("Marlow cannot be inhabited right now.");
       }
     } else {
       const result = identity.leaveHost();
-      if (result.ok) showToast("You leave Marlow's body. His life and belongings remain intact.");
+      if (result.ok) {
+        const exitOffset = new Vector3(-1.35, 0, 0);
+        camera.position.copyFrom(marlowRoot.position.add(new Vector3(0, 1.8, 0)).add(exitOffset));
+        camera.setTarget(camera.position.add(new Vector3(0, 0, 5)));
+        marlowHead.isVisible = true;
+        slugRoot.setEnabled(true);
+        showToast("You leave Marlow's body. His life continues; your slug body is separate.");
+      }
     }
   }
   if (event.key.toLowerCase() === "e") {
@@ -490,8 +543,8 @@ if (import.meta.env.MODE === "e2e") {
       camera.setTarget(new Vector3(saloonEntrance.x, 1.8, saloonEntrance.z + 5));
     },
     teleportToHost: () => {
-      camera.position.copyFrom(new Vector3(marlowPosition.x, 1.8, marlowPosition.z - 2.4));
-      camera.setTarget(new Vector3(marlowPosition.x, 1.8, marlowPosition.z));
+      camera.position.copyFrom(new Vector3(marlowRoot.position.x, 1.8, marlowRoot.position.z - 2.4));
+      camera.setTarget(new Vector3(marlowRoot.position.x, 1.8, marlowRoot.position.z));
     },
     inhabitHost: () => identity.inhabit("npc.marlow").ok,
     leaveHost: () => identity.leaveHost().ok,
@@ -503,7 +556,52 @@ document.addEventListener("pointerlockchange", () => {
   canvas.classList.toggle("locked", document.pointerLockElement === canvas);
 });
 
-engine.runRenderLoop(() => scene.render());
+engine.runRenderLoop(() => {
+  const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
+  const inhabited = identity.activeHost !== null;
+
+  if (inhabited) {
+    // Player movement now drives the host's separate physical model.
+    marlowRoot.position.set(camera.position.x, 0, camera.position.z);
+    marlowRoot.rotation.y = camera.rotation.y;
+    marlowRoot.setEnabled(true);
+    slugRoot.setEnabled(false);
+  } else {
+    marlowRoot.setEnabled(true);
+    // Deterministic autonomous routine: Marlow tends his doorway between
+    // pauses. This runs locally without an LLM or network service.
+    npcRoutine.elapsed += dt;
+    if (npcRoutine.elapsed >= npcRoutine.waitSeconds) {
+      const target = npcRoutine.waypoints[npcRoutine.waypoint];
+      const dx = target.x - marlowRoot.position.x;
+      const dz = target.z - marlowRoot.position.z;
+      const distance = Math.hypot(dx, dz);
+      if (distance < 0.12) {
+        npcRoutine.waypoint = (npcRoutine.waypoint + 1) % npcRoutine.waypoints.length;
+        npcRoutine.elapsed = 0;
+        npcRoutine.waitSeconds = 1.0 + (npcRoutine.waypoint % 3) * 0.65;
+      } else {
+        const travel = Math.min(distance, 0.42 * dt);
+        marlowRoot.position.x += (dx / distance) * travel;
+        marlowRoot.position.z += (dz / distance) * travel;
+        marlowRoot.rotation.y = Math.atan2(dx, dz);
+        npcRoutine.stepSeconds += dt;
+      }
+    }
+    const moved = Vector3.DistanceSquared(previousMarlowPosition, marlowRoot.position) > 0.0004;
+    marlowLimbs.forEach((limb) => {
+      if (limb.name.includes("leg")) limb.rotation.x = moved ? Math.sin(npcRoutine.stepSeconds * 8) * 0.28 : 0;
+      if (limb.name.includes("arm")) limb.rotation.x = moved ? -Math.sin(npcRoutine.stepSeconds * 8) * 0.2 : 0;
+    });
+    previousMarlowPosition.copyFrom(marlowRoot.position);
+    marlowHead.isVisible = true;
+    slugRoot.position.set(camera.position.x, camera.position.y - 1.45, camera.position.z);
+    slugRoot.rotation.y = camera.rotation.y;
+    slugRoot.setEnabled(true);
+  }
+
+  scene.render();
+});
 window.addEventListener("resize", () => engine.resize());
 
 console.info("SPACE PIMP COMMANDER // PIMPALA FRONTIER // 0.1.0");

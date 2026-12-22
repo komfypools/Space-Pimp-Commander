@@ -46,10 +46,14 @@ declare global {
 
 const identity = createBootyBayIdentitySimulation();
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
+const isE2E = import.meta.env.MODE === "e2e";
 const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: false });
-engine.setHardwareScalingLevel(1.35);
+// Headless CI uses software WebGL. Render fewer pixels and at a bounded rate there
+// so input, simulation, and DOM automation remain responsive under SwiftShader.
+engine.setHardwareScalingLevel(isE2E ? 2.5 : 1.35);
 
 const scene = new Scene(engine);
+scene.skipPointerMovePicking = true;
 const substrateDiagnostic = installSubstrateDiagnostic(scene);
 scene.clearColor = new Color4(0.16, 0.12, 0.19, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
@@ -61,6 +65,14 @@ scene.gravity = new Vector3(0, -0.32, 0);
 const camera = new UniversalCamera("frontier-walker", new Vector3(0, 1.8, -19), scene);
 camera.setTarget(new Vector3(0, 1.8, 5));
 camera.attachControl(canvas, true);
+// Babylon pointer-lock input varies across headless Chromium builds. Own the
+// locked-mouse delta explicitly so desktop look remains deterministic everywhere.
+camera.inputs.removeByType("FreeCameraMouseInput");
+document.addEventListener("mousemove", (event) => {
+  if (document.pointerLockElement !== canvas) return;
+  camera.rotation.y += event.movementX / camera.angularSensibility;
+  camera.rotation.x = Math.max(-1.35, Math.min(1.35, camera.rotation.x + event.movementY / camera.angularSensibility));
+});
 const WALK_SPEED = 1.15;
 const RUN_SPEED = 2.6;
 camera.speed = WALK_SPEED;
@@ -843,6 +855,9 @@ if (import.meta.env.MODE === "e2e") {
       camera.setTarget(new Vector3(saloonEntrance.x, 1.8, saloonEntrance.z + 5));
     },
     teleportToHost: () => {
+      // Freeze the autonomous resident during this deterministic test fixture;
+      // otherwise his patrol can move him out of interaction range mid-test.
+      npcRoutine.waitSeconds = Number.POSITIVE_INFINITY;
       camera.position.copyFrom(new Vector3(marlowRoot.position.x, 1.8, marlowRoot.position.z - 2.4));
       // Keep the test fixture's heading deterministic: W advances toward +Z,
       // matching the frontier entry orientation regardless of prior camera state.
@@ -859,6 +874,7 @@ document.addEventListener("pointerlockchange", () => {
   canvas.classList.toggle("locked", document.pointerLockElement === canvas);
 });
 
+let lastE2ERenderAt = 0;
 engine.runRenderLoop(() => {
   const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
   const inhabited = identity.activeHost !== null;
@@ -915,6 +931,11 @@ engine.runRenderLoop(() => {
   }
 
   substrateDiagnostic.update(dt);
+  if (isE2E) {
+    const now = performance.now();
+    if (now - lastE2ERenderAt < 100) return;
+    lastE2ERenderAt = now;
+  }
   scene.render();
 });
 window.addEventListener("resize", () => engine.resize());

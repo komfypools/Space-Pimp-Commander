@@ -4,10 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "dev": "npm run assets:fetch && vite --host 0.0.0.0",
+    "build": "npm run assets:fetch && tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "assets:fetch": "node scripts/fetch-npc-assets.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",

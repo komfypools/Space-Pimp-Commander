@@ -57,7 +57,9 @@ scene.gravity = new Vector3(0, -0.32, 0);
 const camera = new UniversalCamera("frontier-walker", new Vector3(0, 1.8, -19), scene);
 camera.setTarget(new Vector3(0, 1.8, 5));
 camera.attachControl(canvas, true);
-camera.speed = 0.28;
+const WALK_SPEED = 1.15;
+const RUN_SPEED = 2.6;
+camera.speed = WALK_SPEED;
 camera.angularSensibility = 2600;
 camera.inertia = 0.72;
 camera.minZ = 0.08;
@@ -144,7 +146,7 @@ document.querySelectorAll<HTMLElement>("[data-game-key]").forEach((button) => {
     button.setPointerCapture(event.pointerId);
     if (key === "shift") {
       touchControls.sprint = true;
-      camera.speed = 0.48;
+      camera.speed = RUN_SPEED;
     } else {
       window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
     }
@@ -153,7 +155,7 @@ document.querySelectorAll<HTMLElement>("[data-game-key]").forEach((button) => {
     if (button.hasPointerCapture(event.pointerId)) button.releasePointerCapture(event.pointerId);
     if (key === "shift") {
       touchControls.sprint = false;
-      camera.speed = 0.28;
+      camera.speed = WALK_SPEED;
     }
   };
   button.addEventListener("pointerup", release);
@@ -345,6 +347,9 @@ async function buildLooseGoose() {
   // without accidentally selecting terrain, street props or another building.
   for (const mesh of imported.meshes) {
     if (mesh.getTotalVertices() > 0) {
+      // The GLB's per-mesh bounds overlap the explicit room colliders.
+      // Use the purpose-built room shell below as the sole collision source.
+      mesh.checkCollisions = false;
       mesh.isPickable = true;
       mesh.metadata = {
         ...(mesh.metadata ?? {}),
@@ -421,7 +426,7 @@ void buildLooseGoose().catch((error: unknown) => {
 
 // First resident: a persistent, independently simulated person with a physical
 // body. The body continues its small daily routine while the Archon is elsewhere.
-const marlowPosition = new Vector3(16.8, 0, 31.1);
+const marlowPosition = new Vector3(0, 0, 8);
 const marlowRoot = new TransformNode("Marlow Finch physical body", scene);
 marlowRoot.position.copyFrom(marlowPosition);
 marlowRoot.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
@@ -462,11 +467,11 @@ for (const side of [-1, 1]) {
 slugRoot.setEnabled(false);
 
 const npcRoutine = {
-  waypoints: [new Vector3(16.8, 0, 31.1), new Vector3(18.3, 0, 30.5), new Vector3(18.3, 0, 32.2), new Vector3(16.8, 0, 31.1)],
+  waypoints: [new Vector3(0, 0, 8), new Vector3(3.2, 0, 8.5), new Vector3(3.2, 0, 13.5), new Vector3(-2.8, 0, 13.5), new Vector3(-2.8, 0, 8), new Vector3(0, 0, 8)],
   // Start with a reachable patrol target so autonomy is observable from the
   // moment the resident enters the live scene.
   waypoint: 1,
-  waitSeconds: 0.2,
+  waitSeconds: 0.15,
   elapsed: 0,
   stepSeconds: 0,
 };
@@ -560,7 +565,7 @@ canvas.addEventListener("pointerdown", () => {
   if (frontierStarted) canvas.focus({ preventScroll: true });
 });
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Shift") camera.speed = 0.48;
+  if (event.key === "Shift") camera.speed = RUN_SPEED;
   if (event.key.toLowerCase() === "f") {
     if (identity.isSlugExposed) {
       const hostPoint = marlowRoot.position.add(new Vector3(0, 1, 0));
@@ -616,7 +621,7 @@ window.addEventListener("keydown", (event) => {
   }
 });
 window.addEventListener("keyup", (event) => {
-  if (event.key === "Shift") camera.speed = 0.28;
+  if (event.key === "Shift") camera.speed = WALK_SPEED;
 });
 // Test-only diagnostics are available only when Vite is started with --mode e2e.
 // They let browser smoke tests observe real camera state without changing normal play.
@@ -692,7 +697,7 @@ engine.runRenderLoop(() => {
         npcRoutine.elapsed = 0;
         npcRoutine.waitSeconds = 1.0 + (npcRoutine.waypoint % 3) * 0.65;
       } else {
-        const travel = Math.min(distance, 0.42 * dt);
+        const travel = Math.min(distance, 1.25 * dt);
         marlowRoot.position.x += (dx / distance) * travel;
         marlowRoot.position.z += (dz / distance) * travel;
         marlowRoot.rotation.y = Math.atan2(dx, dz);

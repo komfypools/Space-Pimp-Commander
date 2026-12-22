@@ -17,6 +17,7 @@ import {
   Vector3,
 } from "@babylonjs/core";
 import "@babylonjs/loaders";
+import { createBootyBayIdentitySimulation } from "./simulation/identity";
 
 declare global {
   interface Window {
@@ -28,10 +29,15 @@ declare global {
         saloonDoorsOpen: boolean;
       };
       teleportToSaloon: () => void;
+      teleportToHost: () => void;
+      inhabitHost: () => boolean;
+      leaveHost: () => boolean;
+      recordHostMemory: (memory: string) => boolean;
     };
   }
 }
 
+const identity = createBootyBayIdentitySimulation();
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: false });
 engine.setHardwareScalingLevel(1.35);
@@ -319,6 +325,16 @@ void buildLooseGoose().catch((error: unknown) => {
   showToast("The Loose Goose asset could not load.");
 });
 
+// Marlow is the first persistent resident. This simple blockout body is a gameplay
+// placeholder; his identity and personal state live in the simulation layer.
+const marlowPosition = new Vector3(16.8, 0, 31.1);
+const marlowBody = cylinder("Marlow Finch body", new Vector3(16.8, 1.05, 31.1), 0.72, 1.35, materials.teal, 10);
+marlowBody.isPickable = true;
+marlowBody.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
+const marlowHead = sphere("Marlow Finch head", new Vector3(16.8, 1.95, 31.1), 0.62, materials.cream, 12);
+marlowHead.isPickable = true;
+marlowHead.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
+
 // Named storefront identities will be assigned to selected modular facades as the
 // town kit is customized; the old blockout buildings are intentionally retired.
 
@@ -406,6 +422,20 @@ canvas.addEventListener("pointerdown", () => {
 });
 window.addEventListener("keydown", (event) => {
   if (event.key === "Shift") camera.speed = 0.48;
+  if (event.key.toLowerCase() === "f") {
+    if (identity.isSlugExposed) {
+      const hostPoint = marlowPosition.add(new Vector3(0, 1, 0));
+      if (Vector3.Distance(camera.position, hostPoint) > 3.8) {
+        showToast("Marlow is too far away. Get closer to inhabit him.");
+      } else {
+        const result = identity.inhabit("npc.marlow");
+        showToast(result.ok ? "You slip into Marlow Finch. His memories and possessions remain his own." : "Marlow cannot be inhabited right now.");
+      }
+    } else {
+      const result = identity.leaveHost();
+      if (result.ok) showToast("You leave Marlow's body. His life and belongings remain intact.");
+    }
+  }
   if (event.key.toLowerCase() === "e") {
     if (Vector3.Distance(camera.position, saloonEntrance) < 4.2) {
       saloonDoorsOpen = !saloonDoorsOpen;

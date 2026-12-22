@@ -558,80 +558,68 @@ void buildLooseGoose().catch((error: unknown) => {
   showToast("The Loose Goose asset could not load.");
 });
 
-// First resident: a persistent person with a deliberately authored western
-// silhouette. The same body is used when the player inhabits Marlow.
+// Marlow is a real rigged GLB character, not a procedural collection of primitives.
 const marlowPosition = new Vector3(0, 0, 0);
 const marlowRoot = new TransformNode("Marlow Finch physical body", scene);
 marlowRoot.position.copyFrom(marlowPosition);
-marlowRoot.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
-const marlowBody = MeshBuilder.CreateCylinder("Marlow tailored coat torso", {
-  height: 1.22, diameterTop: 0.78, diameterBottom: 0.98, tessellation: 14,
-}, scene);
-marlowBody.parent = marlowRoot;
-marlowBody.position.y = 1.03;
-marlowBody.material = materials.teal;
-marlowBody.checkCollisions = false;
-const coatHem = cylinder("Marlow coat hem", new Vector3(0, 0.49, 0), 0.98, 0.18, materials.leather, 14);
-coatHem.parent = marlowRoot;
-const shirtFront = box("Marlow shirt front", new Vector3(0, 1.08, 0.405), new Vector3(0.28, 0.9, 0.055), materials.ivory);
-shirtFront.parent = marlowRoot;
-const vestLeft = box("Marlow left vest panel", new Vector3(-0.2, 1.1, 0.405), new Vector3(0.17, 0.86, 0.07), materials.leather);
-vestLeft.parent = marlowRoot;
-const vestRight = box("Marlow right vest panel", new Vector3(0.2, 1.1, 0.405), new Vector3(0.17, 0.86, 0.07), materials.leather);
-vestRight.parent = marlowRoot;
-const belt = cylinder("Marlow gun belt", new Vector3(0, 0.72, 0), 1.02, 0.14, materials.leather, 14);
-belt.parent = marlowRoot;
-const buckle = box("Marlow brass belt buckle", new Vector3(0, 0.72, 0.515), new Vector3(0.2, 0.2, 0.055), materials.gold);
-buckle.parent = marlowRoot;
-const marlowHead = sphere("Marlow head", new Vector3(0, 1.92, 0), 0.62, materials.skin, 16);
-marlowHead.parent = marlowRoot;
-marlowHead.scaling.set(0.86, 1.08, 0.88);
-const neck = cylinder("Marlow neck", new Vector3(0, 1.56, 0), 0.29, 0.36, materials.skin, 12);
-neck.parent = marlowRoot;
-const nose = sphere("Marlow nose", new Vector3(0, 1.94, 0.29), 0.15, materials.skin, 10);
-nose.parent = marlowRoot;
-const eyes: Mesh[] = [];
-for (const side of [-1, 1]) {
-  const eye = sphere("Marlow eye", new Vector3(side * 0.16, 2.04, 0.265), 0.075, materials.dark, 8);
-  eye.parent = marlowRoot;
-  eyes.push(eye);
-  const brow = box("Marlow brow", new Vector3(side * 0.16, 2.13, 0.27), new Vector3(0.16, 0.045, 0.045), materials.hair);
-  brow.parent = marlowRoot;
-  const ear = sphere("Marlow ear", new Vector3(side * 0.29, 1.94, 0), 0.16, materials.skin, 8);
-  ear.parent = marlowRoot;
+marlowRoot.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc", assetSource: "Gobkit Bartender (CC0)" };
+let marlowModelMeshes: import("@babylonjs/core").AbstractMesh[] = [];
+let marlowAnimationGroups: import("@babylonjs/core").AnimationGroup[] = [];
+let activeMarlowAnimation: import("@babylonjs/core").AnimationGroup | null = null;
+let marlowModelLoaded = false;
+
+function setMarlowAnimation(name: "idle" | "walk" | "run") {
+  const next = marlowAnimationGroups.find((group) => group.name.toLowerCase() === name);
+  if (!next || next === activeMarlowAnimation) return;
+  activeMarlowAnimation?.stop();
+  next.start(true);
+  activeMarlowAnimation = next;
 }
-const hairCap = sphere("Marlow hair", new Vector3(0, 2.16, -0.015), 0.55, materials.hair, 12);
-hairCap.parent = marlowRoot;
-hairCap.scaling.set(0.92, 0.48, 0.9);
-const hatBrim = cylinder("Marlow broad frontier hat brim", new Vector3(0, 2.29, 0), 1.12, 0.1, materials.leather, 16);
-hatBrim.parent = marlowRoot;
-const hatCrown = cylinder("Marlow frontier hat crown", new Vector3(0, 2.48, 0), 0.67, 0.34, materials.leather, 12);
-hatCrown.parent = marlowRoot;
-const hatBand = cylinder("Marlow hat band", new Vector3(0, 2.4, 0), 0.69, 0.07, materials.rust, 12);
-hatBand.parent = marlowRoot;
-const marlowHeadParts: Mesh[] = [marlowHead, nose, hairCap, hatBrim, hatCrown, hatBand, ...eyes];
-const marlowLimbs: Mesh[] = [];
-for (const side of [-1, 1]) {
-  const shoulder = sphere("Marlow shoulder", new Vector3(side * 0.48, 1.48, 0), 0.38, materials.teal, 10);
-  shoulder.parent = marlowRoot;
-  const upperArm = cylinder("Marlow arm upper", new Vector3(side * 0.53, 1.13, 0), 0.28, 0.62, materials.teal, 10);
-  upperArm.parent = marlowRoot;
-  const forearm = cylinder("Marlow arm forearm", new Vector3(side * 0.55, 0.78, 0.015), 0.23, 0.48, materials.leather, 10);
-  forearm.parent = marlowRoot;
-  const hand = sphere("Marlow hand", new Vector3(side * 0.55, 0.49, 0.04), 0.24, materials.skin, 10);
-  hand.parent = marlowRoot;
-  marlowLimbs.push(upperArm, forearm);
-  const thigh = cylinder("Marlow leg upper", new Vector3(side * 0.22, 0.27, 0), 0.34, 0.58, materials.denim, 10);
-  thigh.parent = marlowRoot;
-  const boot = cylinder("Marlow boot", new Vector3(side * 0.22, 0.11, 0.12), 0.36, 0.28, materials.leather, 10);
-  boot.parent = marlowRoot;
-  boot.scaling.z = 1.35;
-  marlowLimbs.push(thigh);
+
+async function loadMarlowCharacter() {
+  const imported = await SceneLoader.ImportMeshAsync(
+    "",
+    `${import.meta.env.BASE_URL}assets/npc/`,
+    "marlow-bartender.glb",
+    scene,
+  );
+  const modelRoot = imported.meshes[0];
+  if (!modelRoot) throw new Error("Gobkit Bartender GLB contains no root mesh.");
+  modelRoot.parent = marlowRoot;
+  modelRoot.position.set(0, 0, 0);
+  modelRoot.computeWorldMatrix(true);
+  const bounds = modelRoot.getHierarchyBoundingVectors(true);
+  const sourceHeight = bounds.max.y - bounds.min.y;
+  if (!Number.isFinite(sourceHeight) || sourceHeight <= 0) throw new Error("Marlow GLB has invalid character bounds.");
+  const characterScale = 2.25 / sourceHeight;
+  modelRoot.scaling.scaleInPlace(characterScale);
+  modelRoot.position.y = -bounds.min.y * characterScale;
+
+  marlowModelMeshes = imported.meshes.filter((mesh) => mesh.getTotalVertices() > 0);
+  for (const mesh of marlowModelMeshes) {
+    mesh.checkCollisions = false;
+    mesh.isPickable = true;
+    mesh.metadata = {
+      ...(mesh.metadata ?? {}),
+      worldObjectId: "npc.marlow",
+      displayName: "Marlow Finch",
+      objectType: "npc",
+      assetSource: "Gobkit Free Character Pack Vol.21",
+    };
+  }
+  marlowAnimationGroups = imported.animationGroups;
+  if (!marlowAnimationGroups.length) throw new Error("Marlow character asset has no skeletal animations.");
+  setMarlowAnimation("idle");
+  marlowModelLoaded = true;
+  console.info("Marlow rigged character loaded:", marlowModelMeshes.length, "meshes;", marlowAnimationGroups.map((group) => group.name).join(", "));
+  showToast("Marlow Finch has arrived. His new rig and animations are ready.");
 }
-for (const mesh of [marlowBody, coatHem, shirtFront, vestLeft, vestRight, belt, buckle, marlowHead, neck, nose, ...eyes, hairCap, hatBrim, hatCrown, hatBand, ...marlowLimbs]) {
-  mesh.isPickable = true;
-  mesh.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
-}
+
+void loadMarlowCharacter().catch((error: unknown) => {
+  console.error("Could not load Marlow's rigged character:", error);
+  showToast("Marlow's character asset could not load.");
+});
+
 // The Archon has its own small slug body. It is visible whenever no host is
 // occupied; it never becomes the host and keeps its own physical identity.
 const slugRoot = new TransformNode("The Drifter Archon slug body", scene);
@@ -784,7 +772,7 @@ window.addEventListener("keydown", (event) => {
         if (result.ok) {
           npcRoutine.waitSeconds = 0;
           slugRoot.setEnabled(false);
-          marlowHeadParts.forEach((part) => { part.isVisible = false; });
+          marlowModelMeshes.forEach((mesh) => { mesh.isVisible = false; });
           showToast("You inhabit Marlow Finch. His memories, possessions and identity remain his own.");
         } else showToast("Marlow cannot be inhabited right now.");
       }
@@ -794,7 +782,7 @@ window.addEventListener("keydown", (event) => {
         const exitOffset = new Vector3(-1.35, 0, 0);
         camera.position.copyFrom(marlowRoot.position.add(new Vector3(0, 1.8, 0)).add(exitOffset));
         camera.setTarget(camera.position.add(new Vector3(0, 0, 5)));
-        marlowHeadParts.forEach((part) => { part.isVisible = true; });
+        marlowModelMeshes.forEach((mesh) => { mesh.isVisible = true; });
         slugRoot.setEnabled(true);
         showToast("You leave Marlow's body. His life continues; your slug body is separate.");
       }
@@ -849,6 +837,8 @@ if (import.meta.env.MODE === "e2e") {
       npcPosition: { x: marlowRoot.position.x, z: marlowRoot.position.z },
       slugBodyVisible: slugRoot.isEnabled(),
       hostBodyVisible: marlowRoot.isEnabled(),
+      npcModelLoaded: marlowModelLoaded,
+      npcAnimationNames: marlowAnimationGroups.map((group) => group.name),
       hostDetailMeshes: marlowRoot.getChildMeshes(false).length,
       natureReady: frontierNatureReady,
       mountainRangeCount: mountainRanges.length,
@@ -924,12 +914,9 @@ engine.runRenderLoop(() => {
       }
     }
     const moved = Vector3.DistanceSquared(previousMarlowPosition, marlowRoot.position) > 0.0004;
-    marlowLimbs.forEach((limb) => {
-      if (limb.name.includes("leg")) limb.rotation.x = moved ? Math.sin(npcRoutine.stepSeconds * 8) * 0.28 : 0;
-      if (limb.name.includes("arm")) limb.rotation.x = moved ? -Math.sin(npcRoutine.stepSeconds * 8) * 0.2 : 0;
-    });
+    setMarlowAnimation(moved ? "walk" : "idle");
     previousMarlowPosition.copyFrom(marlowRoot.position);
-    marlowHead.isVisible = true;
+    if (marlowModelMeshes.length) marlowModelMeshes.forEach((mesh) => { mesh.isVisible = true; });
     slugRoot.position.set(camera.position.x, camera.position.y - 1.45, camera.position.z);
     slugRoot.rotation.y = camera.rotation.y;
     slugRoot.setEnabled(true);

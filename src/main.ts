@@ -833,6 +833,7 @@ if (import.meta.env.MODE === "e2e") {
       hostBodyVisible: marlowRoot.isEnabled(),
       hostDetailMeshes: marlowRoot.getChildMeshes(false).length,
       natureReady: frontierNatureReady,
+      mountainRangeCount: mountainRanges.length,
       identity: identity.snapshot(),
     }),
     teleportToSaloon: () => {

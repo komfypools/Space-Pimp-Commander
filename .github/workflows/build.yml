@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "scripts/**"
       - "public/assets/copperbluff/**"
       - "package.json"
       - "tsconfig.json"

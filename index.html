@@ -26,6 +26,16 @@
     </aside>
     <div class="bottom-left"><span>LOCAL TIME</span><strong>17:42 <i>PM</i></strong><span>THE SUN'S GETTING LOW.</span></div>
     <div class="bottom-right">EARLY FRONTIER BUILD <span>0.1.0</span></div>
+    <div id="mobile-controls" aria-label="Touch game controls">
+      <div id="look-pad" aria-label="Drag to look"></div>
+      <div id="move-pad" role="group" aria-label="Movement joystick"><div id="move-stick"></div></div>
+      <div class="mobile-actions" aria-label="Game actions">
+        <button type="button" data-game-key="shift" aria-label="Sprint">RUN</button>
+        <button type="button" data-game-key="e" aria-label="Interact">E</button>
+        <button type="button" data-game-key="f" aria-label="Inhabit or leave host">F</button>
+      </div>
+      <div class="mobile-hint">DRAG TO LOOK</div>
+    </div>
     <div id="toast" role="status" aria-live="polite">Explore the settlement. The saloon is open.</div>
     <script type="module" src="/src/main.ts"></script>
   </body>

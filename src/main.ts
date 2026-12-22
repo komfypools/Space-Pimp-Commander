@@ -39,6 +39,7 @@ declare global {
       teleportToHost: () => void;
       inhabitHost: () => boolean;
       leaveHost: () => boolean;
+      applyMouseLookDelta: (movementX: number, movementY: number) => void;
       recordHostMemory: (memory: string) => boolean;
     };
   }
@@ -68,10 +69,13 @@ camera.attachControl(canvas, true);
 // Babylon pointer-lock input varies across headless Chromium builds. Own the
 // locked-mouse delta explicitly so desktop look remains deterministic everywhere.
 camera.inputs.removeByType("FreeCameraMouseInput");
+function applyMouseLookDelta(movementX: number, movementY: number) {
+  camera.rotation.y += movementX / camera.angularSensibility;
+  camera.rotation.x = Math.max(-1.35, Math.min(1.35, camera.rotation.x + movementY / camera.angularSensibility));
+}
 document.addEventListener("mousemove", (event) => {
   if (document.pointerLockElement !== canvas) return;
-  camera.rotation.y += event.movementX / camera.angularSensibility;
-  camera.rotation.x = Math.max(-1.35, Math.min(1.35, camera.rotation.x + event.movementY / camera.angularSensibility));
+  applyMouseLookDelta(event.movementX, event.movementY);
 });
 const WALK_SPEED = 1.15;
 const RUN_SPEED = 2.6;
@@ -866,6 +870,7 @@ if (import.meta.env.MODE === "e2e") {
     },
     inhabitHost: () => identity.inhabit("npc.marlow").ok,
     leaveHost: () => identity.leaveHost().ok,
+    applyMouseLookDelta,
     recordHostMemory: (memory: string) => identity.recordHostMemory("npc.marlow", memory),
   };
 }

@@ -61,11 +61,15 @@ test("E opens the Loose Goose batwing doors when in range", async ({ page }) => 
 test("mouse movement changes the actual camera look direction", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
-  const canvas = page.locator("#game");
-  await canvas.click();
 
+  // Entry requests pointer lock directly from the user's click. Verify that
+  // the browser granted it before interpreting mouse movement as game input.
+  await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().pointerLocked)).toBe(true);
+
+  const canvas = page.locator("#game");
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error("Game canvas has no visible bounds.");
+
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   const before = await page.evaluate(() => window.__SPC_E2E__!.getState().camera.rotationY);
   await page.mouse.move(bounds.x + bounds.width / 2 + 140, bounds.y + bounds.height / 2, { steps: 8 });

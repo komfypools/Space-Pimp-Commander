@@ -666,7 +666,7 @@ engine.runRenderLoop(() => {
     right.normalize();
     const movement = right.scale(touchControls.moveX).add(forward.scale(-touchControls.moveY));
     if (movement.lengthSquared() > 1) movement.normalize();
-    camera.moveWithCollisions(movement.scale(camera.speed * 3.2 * dt));
+    camera.position.addInPlace(movement.scale(camera.speed * 3.2 * dt));
   }
 
   if (inhabited) {

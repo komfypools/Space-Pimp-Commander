@@ -135,3 +135,37 @@ test("Marlow continues his autonomous routine while the Archon is not inhabiting
     { timeout: 5000, intervals: [250, 500, 750] },
   ).not.toEqual(before);
 });
+
+
+test("mobile touch controls move, look, and trigger game actions", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /enter the frontier/i }).click();
+  const controls = page.locator("#mobile-controls");
+  await expect(controls).toBeVisible();
+  const beforeMove = await page.evaluate(() => window.__SPC_E2E__!.getState().camera);
+  const pad = page.locator("#move-pad");
+  const bounds = await pad.boundingBox();
+  if (!bounds) throw new Error("Mobile movement pad is not laid out.");
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 - 42, { steps: 5 });
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+  const afterMove = await page.evaluate(() => window.__SPC_E2E__!.getState().camera);
+  expect(afterMove.z).toBeGreaterThan(beforeMove.z + 0.15);
+
+  const beforeLook = afterMove.rotationY;
+  const look = page.locator("#look-pad");
+  const lookBounds = await look.boundingBox();
+  if (!lookBounds) throw new Error("Mobile look surface is not laid out.");
+  await page.mouse.move(lookBounds.x + 70, lookBounds.y + 70);
+  await page.mouse.down();
+  await page.mouse.move(lookBounds.x + 150, lookBounds.y + 70, { steps: 5 });
+  await page.mouse.up();
+  const afterLook = await page.evaluate(() => window.__SPC_E2E__!.getState().camera.rotationY);
+  expect(afterLook).not.toBe(beforeLook);
+
+  await page.locator('[data-game-key="f"]').tap();
+  await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().identity.activeHostId)).toBe("npc.marlow");
+});

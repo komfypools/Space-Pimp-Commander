@@ -515,6 +515,7 @@ const hatCrown = cylinder("Marlow frontier hat crown", new Vector3(0, 2.48, 0), 
 hatCrown.parent = marlowRoot;
 const hatBand = cylinder("Marlow hat band", new Vector3(0, 2.4, 0), 0.69, 0.07, materials.rust, 12);
 hatBand.parent = marlowRoot;
+const marlowHeadParts: Mesh[] = [marlowHead, nose, hairCap, hatBrim, hatCrown, hatBand, ...eyes];
 const marlowLimbs: Mesh[] = [];
 for (const side of [-1, 1]) {
   const shoulder = sphere("Marlow shoulder", new Vector3(side * 0.48, 1.48, 0), 0.38, materials.teal, 10);
@@ -681,7 +682,7 @@ window.addEventListener("keydown", (event) => {
         if (result.ok) {
           npcRoutine.waitSeconds = 0;
           slugRoot.setEnabled(false);
-          marlowHead.isVisible = false;
+          marlowHeadParts.forEach((part) => { part.isVisible = false; });
           showToast("You inhabit Marlow Finch. His memories, possessions and identity remain his own.");
         } else showToast("Marlow cannot be inhabited right now.");
       }
@@ -691,7 +692,7 @@ window.addEventListener("keydown", (event) => {
         const exitOffset = new Vector3(-1.35, 0, 0);
         camera.position.copyFrom(marlowRoot.position.add(new Vector3(0, 1.8, 0)).add(exitOffset));
         camera.setTarget(camera.position.add(new Vector3(0, 0, 5)));
-        marlowHead.isVisible = true;
+        marlowHeadParts.forEach((part) => { part.isVisible = true; });
         slugRoot.setEnabled(true);
         showToast("You leave Marlow's body. His life continues; your slug body is separate.");
       }
@@ -746,6 +747,8 @@ if (import.meta.env.MODE === "e2e") {
       npcPosition: { x: marlowRoot.position.x, z: marlowRoot.position.z },
       slugBodyVisible: slugRoot.isEnabled(),
       hostBodyVisible: marlowRoot.isEnabled(),
+      hostDetailMeshes: marlowRoot.getChildMeshes(false).length,
+      natureReady: frontierNatureReady,
       identity: identity.snapshot(),
     }),
     teleportToSaloon: () => {

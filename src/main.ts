@@ -12,6 +12,7 @@ import {
   Scene,
   SceneLoader,
   StandardMaterial,
+  Texture,
   TransformNode,
   UniversalCamera,
   Vector3,
@@ -181,6 +182,12 @@ const materials = {
   glass: mat("smoky window glass", "#344c59", 0.25),
   cactus: mat("dusty alien jade", "#587f65"),
   leaf: mat("muted sage", "#8c9a65"),
+  leather: mat("worn saddle leather", "#4b3028"),
+  denim: mat("dusty indigo denim", "#344b62"),
+  ivory: mat("warm bone", "#d7c5a1"),
+  rust: mat("copper rust", "#a45138"),
+  skin: mat("sun-weathered skin", "#b97855"),
+  hair: mat("dark chestnut hair", "#34252a"),
 };
 
 const hemi = new HemisphericLight("warm sky fill", new Vector3(0, 1, 0), scene);
@@ -218,6 +225,39 @@ function sphere(name: string, position: Vector3, diameter: number, material: PBR
 // Broad, walkable frontier ground and the worn track into town.
 const ground = MeshBuilder.CreateGround("Pimpala red-earth plain", { width: 190, height: 190, subdivisions: 2 }, scene);
 solid(ground, materials.sand);
+// A deterministic, tileable dust-and-grit texture gives the whole plain real
+// surface variation without a network dependency or a large texture download.
+const terrainCanvas = document.createElement("canvas");
+terrainCanvas.width = 256;
+terrainCanvas.height = 256;
+const terrainContext = terrainCanvas.getContext("2d")!;
+const terrainPixels = terrainContext.createImageData(256, 256);
+let terrainSeed = 73129;
+const terrainRandom = () => {
+  terrainSeed = (terrainSeed * 1664525 + 1013904223) >>> 0;
+  return terrainSeed / 4294967296;
+};
+for (let y = 0; y < 256; y++) {
+  for (let x = 0; x < 256; x++) {
+    const grain = (terrainRandom() - 0.5) * 30;
+    const band = Math.sin(x * 0.075 + Math.sin(y * 0.04) * 2.1) * 5;
+    const fleck = terrainRandom() > 0.992 ? 22 : 0;
+    const value = grain + band + fleck;
+    const index = (y * 256 + x) * 4;
+    terrainPixels.data[index] = Math.max(0, Math.min(255, 176 + value));
+    terrainPixels.data[index + 1] = Math.max(0, Math.min(255, 111 + value * 0.72));
+    terrainPixels.data[index + 2] = Math.max(0, Math.min(255, 75 + value * 0.5));
+    terrainPixels.data[index + 3] = 255;
+  }
+}
+terrainContext.putImageData(terrainPixels, 0, 0);
+const terrainTexture = new Texture(terrainCanvas.toDataURL("image/png"), scene, false, false);
+terrainTexture.uScale = 22;
+terrainTexture.vScale = 22;
+const terrainMaterial = mat("Pimpala layered red desert soil", "#ffffff");
+terrainMaterial.albedoTexture = terrainTexture;
+terrainMaterial.roughness = 1;
+ground.material = terrainMaterial;
 // The imported modular main-street kit supplies its own street and boardwalk.
 
 // Distant mesas give the horizon a distinctive frontier silhouette.
@@ -424,31 +464,79 @@ void buildLooseGoose().catch((error: unknown) => {
   showToast("The Loose Goose asset could not load.");
 });
 
-// First resident: a persistent, independently simulated person with a physical
-// body. The body continues its small daily routine while the Archon is elsewhere.
+// First resident: a persistent person with a deliberately authored western
+// silhouette. The same body is used when the player inhabits Marlow.
 const marlowPosition = new Vector3(0, 0, 0);
 const marlowRoot = new TransformNode("Marlow Finch physical body", scene);
 marlowRoot.position.copyFrom(marlowPosition);
 marlowRoot.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
-const marlowBody = cylinder("Marlow Finch torso", Vector3.Zero(), 0.72, 1.25, materials.teal, 10);
+const marlowBody = MeshBuilder.CreateCylinder("Marlow tailored coat torso", {
+  height: 1.22, diameterTop: 0.78, diameterBottom: 0.98, tessellation: 14,
+}, scene);
 marlowBody.parent = marlowRoot;
-marlowBody.position.y = 1.02;
-const marlowHead = sphere("Marlow Finch head", new Vector3(0, 1.88, 0), 0.62, materials.cream, 12);
+marlowBody.position.y = 1.03;
+marlowBody.material = materials.teal;
+marlowBody.checkCollisions = false;
+const coatHem = cylinder("Marlow coat hem", new Vector3(0, 0.49, 0), 0.98, 0.18, materials.leather, 14);
+coatHem.parent = marlowRoot;
+const shirtFront = box("Marlow shirt front", new Vector3(0, 1.08, 0.405), new Vector3(0.28, 0.9, 0.055), materials.ivory);
+shirtFront.parent = marlowRoot;
+const vestLeft = box("Marlow left vest panel", new Vector3(-0.2, 1.1, 0.405), new Vector3(0.17, 0.86, 0.07), materials.leather);
+vestLeft.parent = marlowRoot;
+const vestRight = box("Marlow right vest panel", new Vector3(0.2, 1.1, 0.405), new Vector3(0.17, 0.86, 0.07), materials.leather);
+vestRight.parent = marlowRoot;
+const belt = cylinder("Marlow gun belt", new Vector3(0, 0.72, 0), 1.02, 0.14, materials.leather, 14);
+belt.parent = marlowRoot;
+const buckle = box("Marlow brass belt buckle", new Vector3(0, 0.72, 0.515), new Vector3(0.2, 0.2, 0.055), materials.gold);
+buckle.parent = marlowRoot;
+const marlowHead = sphere("Marlow head", new Vector3(0, 1.92, 0), 0.62, materials.skin, 16);
 marlowHead.parent = marlowRoot;
+marlowHead.scaling.set(0.86, 1.08, 0.88);
+const neck = cylinder("Marlow neck", new Vector3(0, 1.56, 0), 0.29, 0.36, materials.skin, 12);
+neck.parent = marlowRoot;
+const nose = sphere("Marlow nose", new Vector3(0, 1.94, 0.29), 0.15, materials.skin, 10);
+nose.parent = marlowRoot;
+const eyes: Mesh[] = [];
+for (const side of [-1, 1]) {
+  const eye = sphere("Marlow eye", new Vector3(side * 0.16, 2.04, 0.265), 0.075, materials.dark, 8);
+  eye.parent = marlowRoot;
+  eyes.push(eye);
+  const brow = box("Marlow brow", new Vector3(side * 0.16, 2.13, 0.27), new Vector3(0.16, 0.045, 0.045), materials.hair);
+  brow.parent = marlowRoot;
+  const ear = sphere("Marlow ear", new Vector3(side * 0.29, 1.94, 0), 0.16, materials.skin, 8);
+  ear.parent = marlowRoot;
+}
+const hairCap = sphere("Marlow hair", new Vector3(0, 2.16, -0.015), 0.55, materials.hair, 12);
+hairCap.parent = marlowRoot;
+hairCap.scaling.set(0.92, 0.48, 0.9);
+const hatBrim = cylinder("Marlow broad frontier hat brim", new Vector3(0, 2.29, 0), 1.12, 0.1, materials.leather, 16);
+hatBrim.parent = marlowRoot;
+const hatCrown = cylinder("Marlow frontier hat crown", new Vector3(0, 2.48, 0), 0.67, 0.34, materials.leather, 12);
+hatCrown.parent = marlowRoot;
+const hatBand = cylinder("Marlow hat band", new Vector3(0, 2.4, 0), 0.69, 0.07, materials.rust, 12);
+hatBand.parent = marlowRoot;
 const marlowLimbs: Mesh[] = [];
 for (const side of [-1, 1]) {
-  const arm = box("Marlow Finch arm", new Vector3(side * 0.48, 1.08, 0), new Vector3(0.22, 0.88, 0.25), materials.woodLight);
-  arm.parent = marlowRoot;
-  marlowLimbs.push(arm);
-  const leg = box("Marlow Finch leg", new Vector3(side * 0.2, 0.34, 0), new Vector3(0.25, 0.68, 0.28), materials.dark);
-  leg.parent = marlowRoot;
-  marlowLimbs.push(leg);
+  const shoulder = sphere("Marlow shoulder", new Vector3(side * 0.48, 1.48, 0), 0.38, materials.teal, 10);
+  shoulder.parent = marlowRoot;
+  const upperArm = cylinder("Marlow arm upper", new Vector3(side * 0.53, 1.13, 0), 0.28, 0.62, materials.teal, 10);
+  upperArm.parent = marlowRoot;
+  const forearm = cylinder("Marlow arm forearm", new Vector3(side * 0.55, 0.78, 0.015), 0.23, 0.48, materials.leather, 10);
+  forearm.parent = marlowRoot;
+  const hand = sphere("Marlow hand", new Vector3(side * 0.55, 0.49, 0.04), 0.24, materials.skin, 10);
+  hand.parent = marlowRoot;
+  marlowLimbs.push(upperArm, forearm);
+  const thigh = cylinder("Marlow leg upper", new Vector3(side * 0.22, 0.27, 0), 0.34, 0.58, materials.denim, 10);
+  thigh.parent = marlowRoot;
+  const boot = cylinder("Marlow boot", new Vector3(side * 0.22, 0.11, 0.12), 0.36, 0.28, materials.leather, 10);
+  boot.parent = marlowRoot;
+  boot.scaling.z = 1.35;
+  marlowLimbs.push(thigh);
 }
-for (const mesh of [marlowBody, marlowHead, ...marlowLimbs]) {
+for (const mesh of [marlowBody, coatHem, shirtFront, vestLeft, vestRight, belt, buckle, marlowHead, neck, nose, ...eyes, hairCap, hatBrim, hatCrown, hatBand, ...marlowLimbs]) {
   mesh.isPickable = true;
   mesh.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc" };
 }
-
 // The Archon has its own small slug body. It is visible whenever no host is
 // occupied; it never becomes the host and keeps its own physical identity.
 const slugRoot = new TransformNode("The Drifter Archon slug body", scene);
@@ -482,35 +570,52 @@ let previousMarlowPosition = marlowRoot.position.clone();
 
 // The imported town kit includes a timber water tower and working street props.
 
-// Alien succulents and scrub, placed in clusters rather than a random carpet.
-function cactus(x: number, z: number, scale = 1) {
-  const trunk = cylinder("pimpala bottle cactus", new Vector3(x, 1.2 * scale, z), 0.8 * scale, 2.4 * scale, materials.cactus, 7);
-  trunk.rotation.z = (x % 3) * 0.035;
-  cylinder("cactus arm", new Vector3(x + 0.55 * scale, 1.35 * scale, z), 0.42 * scale, 1.15 * scale, materials.cactus, 7).rotation.z = -0.75;
-  cylinder("cactus arm", new Vector3(x - 0.48 * scale, 1.0 * scale, z), 0.38 * scale, 0.9 * scale, materials.cactus, 7).rotation.z = 0.7;
-  sphere("alien bloom", new Vector3(x, 2.5 * scale, z), 0.35 * scale, materials.gold, 7);
-}
-for (const p of [[-17, 5, 1.1], [17, 4, 1.2], [-20, 29, 0.85], [21, 29, 0.9], [-5, 54, 1.3], [25, 56, 1.1], [-30, 42, 1.2], [31, 8, 1.1]] as const) cactus(p[0], p[1], p[2]);
-
-// Rocks, scrub clumps, fence lines and scattered frontier clutter.
-for (let i = 0; i < 34; i++) {
-  const x = Math.sin(i * 17.31) * 34;
-  const z = Math.cos(i * 9.17) * 32 + 25;
-  if (Math.abs(x) < 15 && z > 7 && z < 42) continue;
-  const rock = MeshBuilder.CreatePolyhedron("weathered red rock", { type: 1, size: 0.8 + (i % 4) * 0.22 }, scene);
-  rock.position.set(x, 0.35, z);
-  rock.scaling.set(1.4, 0.7 + (i % 3) * 0.2, 1.1);
-  rock.rotation.set(i * 0.2, i, i * 0.1);
-  solid(rock, materials.road, false);
-}
-for (const side of [-1, 1]) {
-  for (let i = 0; i < 9; i++) {
-    const z = 4 + i * 5;
-    box("frontier fence post", new Vector3(side * 20, 0.9, z), new Vector3(0.24, 1.8, 0.24), materials.wood);
-    box("frontier fence rail", new Vector3(side * 20, 0.65, z + 2.5), new Vector3(0.18, 0.18, 5), materials.woodLight);
-    box("frontier fence rail", new Vector3(side * 20, 1.25, z + 2.5), new Vector3(0.18, 0.18, 5), materials.woodLight);
+// Reuse the collection's authored desert vegetation and rock meshes rather
+// than scattering more primitive placeholders across the landscape.
+let frontierNatureReady = false;
+async function buildFrontierNature() {
+  const folder = `${import.meta.env.BASE_URL}assets/copperbluff/demo-reference/`;
+  const loadTemplate = async (file: string) => {
+    const imported = await SceneLoader.ImportMeshAsync("", folder, file, scene);
+    const mesh = imported.meshes.find((item) => item.getTotalVertices() > 0);
+    if (!mesh) throw new Error(`Copperbluff nature asset has no geometry: ${file}`);
+    mesh.setEnabled(false);
+    mesh.checkCollisions = false;
+    return mesh;
+  };
+  const cactusTemplate = await loadTemplate("demo_desert_cactus.glb");
+  const bushTemplate = await loadTemplate("demo_dry_bush.glb");
+  const rockTemplate = await loadTemplate("demo_rock.glb");
+  const place = (template: Mesh, name: string, x: number, z: number, scale: number, rotation: number, collide = false) => {
+    const mesh = template.clone(name);
+    if (!mesh) return;
+    mesh.setEnabled(true);
+    mesh.position.set(x, 0, z);
+    mesh.scaling.set(scale, scale, scale);
+    mesh.rotation.y = rotation;
+    mesh.checkCollisions = collide;
+    mesh.isPickable = false;
+    mesh.metadata = { worldObjectId: `pimpala.booty-bay.environment.${name.replaceAll(" ", "-")}`, objectType: "environment", assetSource: "Copperbluff Main Street Kit" };
+  };
+  const cactusSpots = [[-17,5,1.1],[17,4,1.2],[-20,29,.85],[21,29,.9],[-5,54,1.3],[25,56,1.1],[-30,42,1.2],[31,8,1.1]] as const;
+  cactusSpots.forEach((p,i) => place(cactusTemplate, `desert cactus ${i}`, p[0], p[1], p[2], i * 0.73));
+  for (let i = 0; i < 24; i++) {
+    const angle = i * 2.399963;
+    const radius = 31 + (i % 4) * 2.3;
+    const x = Math.cos(angle) * radius;
+    const z = 24 + Math.sin(angle) * radius * 0.9;
+    if (Math.abs(x) < 10 && (z < -12 || z > 60)) continue;
+    place(rockTemplate, `frontier rock ${i}`, x, z, 2.8 + (i % 3) * 0.65, angle, true);
+    if (i % 2 === 0) place(bushTemplate, `dry bush ${i}`, x + 2.4, z - 1.2, 1.2 + (i % 3) * 0.2, angle + 0.4);
   }
+  frontierNatureReady = true;
+  console.info("Copperbluff desert environment loaded:", 8, "cacti,", 24, "ridge rocks and 12 scrub meshes");
 }
+void buildFrontierNature().catch((error: unknown) => {
+  console.error("Could not load Copperbluff desert environment:", error);
+  showToast("Some frontier vegetation could not load.");
+});
+
 for (let i = 0; i < 7; i++) {
   const barrel = cylinder("saloon supply barrel", new Vector3(-16 + i * 1.1, 0.65, 14 + (i % 2) * 1.3), 0.9, 1.3, materials.wood, 10);
   barrel.rotation.z = (i % 2) * 0.08;

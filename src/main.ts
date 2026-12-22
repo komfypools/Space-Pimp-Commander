@@ -489,6 +489,13 @@ if (import.meta.env.MODE === "e2e") {
       camera.position.copyFrom(new Vector3(saloonEntrance.x, 1.8, saloonEntrance.z - 1.5));
       camera.setTarget(new Vector3(saloonEntrance.x, 1.8, saloonEntrance.z + 5));
     },
+    teleportToHost: () => {
+      camera.position.copyFrom(new Vector3(marlowPosition.x, 1.8, marlowPosition.z - 2.4));
+      camera.setTarget(new Vector3(marlowPosition.x, 1.8, marlowPosition.z));
+    },
+    inhabitHost: () => identity.inhabit("npc.marlow").ok,
+    leaveHost: () => identity.leaveHost().ok,
+    recordHostMemory: (memory: string) => identity.recordHostMemory("npc.marlow", memory),
   };
 }
 

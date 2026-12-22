@@ -844,7 +844,10 @@ if (import.meta.env.MODE === "e2e") {
     },
     teleportToHost: () => {
       camera.position.copyFrom(new Vector3(marlowRoot.position.x, 1.8, marlowRoot.position.z - 2.4));
-      camera.setTarget(new Vector3(marlowRoot.position.x, 1.8, marlowRoot.position.z));
+      // Keep the test fixture's heading deterministic: W advances toward +Z,
+      // matching the frontier entry orientation regardless of prior camera state.
+      camera.rotation.set(0, 0, 0);
+      camera.setTarget(new Vector3(marlowRoot.position.x, 1.8, marlowRoot.position.z + 5));
     },
     inhabitHost: () => identity.inhabit("npc.marlow").ok,
     leaveHost: () => identity.leaveHost().ok,

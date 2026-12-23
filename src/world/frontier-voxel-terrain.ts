@@ -30,10 +30,10 @@ function pushFace(p:number[],c:number[],i:number[],vertices:number[][],color:num
   for(const v of vertices){p.push(v[0],v[1],v[2]);c.push(color[0],color[1],color[2],1);}
   i.push(base,base+1,base+2,base,base+2,base+3);
 }
-export function createFrontierVoxelTerrain(scene:Scene,material:PBRMaterial):FrontierVoxelTerrain {
+export function createFrontierVoxelTerrain(scene:Scene,material:PBRMaterial,options:{pitch?:number;extent?:number}={}):FrontierVoxelTerrain {
   // 0.5 m terrain voxels. The top and every exposed vertical face are real
   // geometry; this is a volumetric stepped field, not a subdivided plane.
-  const pitch=.5, extent=90, cellsPerAxis=Math.round(extent/pitch), half=extent/2;
+  const pitch=options.pitch??.5, extent=options.extent??90, cellsPerAxis=Math.round(extent/pitch), half=extent/2;
   const heights=new Float32Array(cellsPerAxis*cellsPerAxis);
   for(let z=0;z<cellsPerAxis;z++) for(let x=0;x<cellsPerAxis;x++){
     const wx=(x+.5)*pitch-half, wz=(z+.5)*pitch-half;

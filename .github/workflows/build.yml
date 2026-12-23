@@ -2,7 +2,7 @@ name: Build game
 
 on:
   push:
-    branches: [main]
+    branches: [main, voxel-frontier-visible-upgrade]
     paths:
       - "src/**"
       - "scripts/**"

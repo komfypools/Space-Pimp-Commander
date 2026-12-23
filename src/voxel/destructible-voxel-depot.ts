@@ -84,7 +84,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
         if (frontDoor || frontWindow || sideWindow) continue;
 
         const pier = (x <= 1 || x >= width - 2) && (z <= 1 || z >= depth - 2);
-        const innerPier = (x === 22 || x === 23) && (z === 1 || z === depth - 2);
+        const innerPier = ((x === 14 || x === 30) && z <= 1) || ((x === 22 || x === 23) && z >= depth - 2);
         const variedBrick = ((x * 17 + y * 13 + z * 7) % 11) === 0;
         const material: MaterialKey = pier || innerPier ? "steel" : y <= 2 ? "foundation" : variedBrick ? "masonryAlt" : "masonry";
         add(x, y, z, material, material === "steel" ? 4 : material === "foundation" ? 3 : 2);
@@ -172,11 +172,11 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
       for (let i = 0; i < queue.length; i++) {
         const cell = queue[i];
         group.push(cell);
-        if (cell.y === 0) anchored = true;
+        if (cell.y === 1 && cell.material === "steel") anchored = true;
         for (const d of directions) {
           const nextId = key(cell.x + d.x, cell.y + d.y, cell.z + d.z);
           const next = cells.get(nextId);
-          if (next && !visited.has(nextId)) {
+          if (next && next.y > 0 && !visited.has(nextId)) {
             visited.add(nextId);
             queue.push(next);
           }

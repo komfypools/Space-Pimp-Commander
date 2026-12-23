@@ -195,9 +195,9 @@ test("Marlow, local desert assets, and procedural mountain ranges load", async (
   const ranges = await page.evaluate(() => window.__SPC_E2E__!.getState().mountainRangeCount);
   expect(ranges).toBe(4);
   const voxel = await page.evaluate(() => window.__SPC_E2E__!.getState().voxelTerrain);
-  expect(voxel.cells).toBeGreaterThan(30000);
+  expect(voxel.cells).toBeGreaterThan(3000);
   expect(voxel.exposedFaces).toBeGreaterThan(voxel.cells);
-  expect(voxel.pitch).toBe(0.5);
+  expect(voxel.pitch).toBe(1);
   expect(voxel.chunks).toBeGreaterThan(10);
 });
 

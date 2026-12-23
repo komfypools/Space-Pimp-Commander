@@ -21,6 +21,7 @@ import {
 import "@babylonjs/loaders";
 import { createBootyBayIdentitySimulation } from "./simulation/identity";
 import { installSubstrateDiagnostic } from "./spatial-substrate/diagnostic";
+import { installKilldozerGameplay } from "./gameplay/killdozer";
 
 declare global {
   interface Window {
@@ -722,6 +723,9 @@ function showToast(message: string) {
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2600);
 }
+
+// First playable criminal-frontier loop: steal a rival depot with the Killdozer.
+const killdozerGameplay = installKilldozerGameplay(scene, camera, showToast);
 
 // Keep the start transition idempotent and explicitly focus the canvas so
 // keyboard controls work after the intro is dismissed, including browsers

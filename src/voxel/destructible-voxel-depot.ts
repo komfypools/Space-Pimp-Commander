@@ -36,10 +36,10 @@ const colors: Record<MaterialKey, Color3> = {
 
 export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   // 24 cm cells: a 7.2 x 5.76 x 4.56 m warehouse, not metre-sized cubes.
-  const pitch = 0.24;
-  const width = 30;
-  const depth = 24;
-  const wallTop = 17;
+  const pitch = 0.16;
+  const width = 45;
+  const depth = 36;
+  const wallTop = 26;
   const cells = new Map<string, Cell>();
   const staticMeshes: Mesh[] = [];
   const falling: FallingChunk[] = [];

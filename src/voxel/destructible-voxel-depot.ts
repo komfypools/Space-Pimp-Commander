@@ -164,7 +164,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
     const visited = new Set<string>();
     const result: Cell[][] = [];
     for (const [id, start] of cells) {
-      if (visited.has(id)) continue;
+      if (start.y === 0 || visited.has(id)) continue;
       const queue = [start];
       const group: Cell[] = [];
       visited.add(id);

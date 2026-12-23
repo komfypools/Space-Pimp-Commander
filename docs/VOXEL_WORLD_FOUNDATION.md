@@ -84,3 +84,30 @@ This is a vertical-slice proof, not yet a conversion of the entire Booty Bay env
 - Hover/tap inspection returns the exact entity/cell metadata and updates immediately after damage or ownership changes.
 - Desktop quality is not artificially capped to phone settings; Android uses adaptive quality while preserving the same world simulation and interactions.
 - The current polygonal blockout remains available until the voxel replacement is proven, not treated as the final art direction.
+
+
+## Implemented demolition-slice prototype
+
+The current feature-branch prototype uses a 0.15625 m voxel pitch (16 subdivisions of the 2.5 m spatial lattice) for the rival depot. Its voxel data is authoritative for material, cell durability, structure support, collision rebuilds, and inspection identity. Rendering is batched by material; exposed voxel faces use triangulated recessed chamfers and deterministic per-cell tint variation.
+
+The warehouse now contains:
+- A connected foundation and load-bearing wall courses.
+- Steel corner/inner piers and a roof-beam grid.
+- A narrow loading entrance and glazed window openings.
+- Interior steel stock racks, timber pallets, cargo stacks, and a dispatch cage.
+- Per-cell durability and a radial damage API for future explosive weapons.
+- Directional support propagation: vertical load paths plus steel-only lateral beam transfer. Unsupported connected sections detach as falling assemblies.
+- Desktop right-click and mobile long-press voxel inspection.
+
+The Killdozer breach is deliberately aligned to the central loading entrance. Its blade attacks the lower wall courses; removing a load path should detach the unsupported upper wall/roof bay instead of deleting the entire building at an arbitrary percentage.
+
+### Slice verification gate
+
+- [ ] Production TypeScript/Vite build passes on the feature branch.
+- [ ] Browser smoke test enters the game, drives the Killdozer into the depot, removes voxel cells, and observes at least one falling structural assembly.
+- [ ] Player can walk through the breach and inspect remaining voxel material/durability.
+- [ ] Contraband can be collected and sold; territory capture remains reachable.
+- [ ] Mobile touch movement/look and long-press inspection work on a real Adreno 730 device.
+- [ ] Sustained mobile frame time and thermal behavior are measured before choosing the final renderer/voxel pitch.
+
+The feature branch is not the live Pages build. Do not merge into `main` until the browser gate passes and the mobile performance gate has been exercised.

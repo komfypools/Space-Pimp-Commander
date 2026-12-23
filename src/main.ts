@@ -22,6 +22,7 @@ import "@babylonjs/loaders";
 import { createBootyBayIdentitySimulation } from "./simulation/identity";
 import { installSubstrateDiagnostic } from "./spatial-substrate/diagnostic";
 import { installKilldozerGameplay } from "./gameplay/killdozer";
+import { createFrontierVoxelTerrain } from "./world/frontier-voxel-terrain";
 
 declare global {
   interface Window {
@@ -281,6 +282,10 @@ const terrainMaterial = mat("Pimpala layered red desert soil", "#ffffff");
 terrainMaterial.albedoTexture = terrainTexture;
 terrainMaterial.roughness = 1;
 ground.material = terrainMaterial;
+// Replace the flat plane with actual 0.5m voxel columns and exposed cliff faces.
+ground.isVisible = false;
+const frontierVoxelTerrain = createFrontierVoxelTerrain(scene, terrainMaterial);
+console.info("Volumetric frontier voxel terrain:", frontierVoxelTerrain.cells, "cells,", frontierVoxelTerrain.exposedFaces, "faces,", frontierVoxelTerrain.chunks.length, "chunks");
 // The imported modular main-street kit supplies its own street and boardwalk.
 
 // Procedural mountain ranges: deterministic ridged noise, warped crests and
@@ -849,6 +854,7 @@ if (import.meta.env.MODE === "e2e") {
       hostDetailMeshes: marlowRoot.getChildMeshes(false).length,
       natureReady: frontierNatureReady,
       mountainRangeCount: mountainRanges.length,
+      voxelTerrain: { cells: frontierVoxelTerrain.cells, exposedFaces: frontierVoxelTerrain.exposedFaces, pitch: frontierVoxelTerrain.pitch, chunks: frontierVoxelTerrain.chunks.length },
       identity: identity.snapshot(),
       killdozer: killdozerGameplay.getState(),
     }),

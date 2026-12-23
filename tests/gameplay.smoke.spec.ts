@@ -205,9 +205,9 @@ test("Killdozer can reach and physically demolish the rival depot", async ({ pag
   await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().killdozer.driving)).toBe(true);
 
   const startPosition = await page.evaluate(() => window.__SPC_E2E__!.getState().killdozer.dozerPosition);
-  await page.keyboard.down("w");
   await page.keyboard.down("Space");
-  await page.waitForTimeout(8000);
+  await page.keyboard.down("w");
+  await page.waitForTimeout(10_000);
   await page.keyboard.up("Space");
   await page.keyboard.up("w");
 

@@ -55,7 +55,6 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   }
   const rubbleMaterial = new StandardMaterial("voxel-depot-rubble", scene);
   rubbleMaterial.diffuseColor = new Color3(0.78, 0.72, 0.62);
-  rubbleMaterial.useVertexColors = true;
   rubbleMaterial.specularColor = new Color3(0.05, 0.05, 0.05);
 
   const add = (x: number, y: number, z: number, material: MaterialKey, hp = 1) => {
@@ -193,6 +192,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
       const mesh = new Mesh("falling voxel structure", scene);
       geometryFor(group, origin, true).applyToMesh(mesh, true);
       mesh.material = rubbleMaterial;
+      mesh.useVertexColors = true;
       mesh.position.copyFrom(origin);
       mesh.isPickable = false;
       mesh.metadata = { worldObjectId: "pimpala.booty-bay.depot-rubble", objectType: "falling-voxel-assembly", cellCount: group.length };

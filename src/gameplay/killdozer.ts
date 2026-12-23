@@ -29,6 +29,7 @@ export function installKilldozerGameplay(
   scene: Scene,
   camera: UniversalCamera,
   notify: (message: string) => void,
+  touchControls?: { moveX: number; moveY: number },
 ) {
   const palette = {
     chassis: material("dozer-chassis", new Color3(0.79, 0.39, 0.12)),
@@ -469,8 +470,10 @@ export function installKilldozerGameplay(
       // Mouse/touch look rotates the vehicle heading; A/D supplies an additional steering input.
       const mouseSteer = camera.rotation.y - dozer.rotation.y;
       dozer.rotation.y += mouseSteer;
-      const throttle = (keys.has("w") ? 1 : 0) - (keys.has("s") ? 1 : 0);
-      const steer = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
+      const keyboardThrottle = (keys.has("w") ? 1 : 0) - (keys.has("s") ? 1 : 0);
+      const keyboardSteer = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
+      const throttle = Math.max(-1, Math.min(1, keyboardThrottle - (touchControls?.moveY ?? 0)));
+      const steer = Math.max(-1, Math.min(1, keyboardSteer + (touchControls?.moveX ?? 0)));
       const maxSpeed = throttle >= 0 ? 8.5 : 4.2;
       speed += throttle * 8.5 * dt;
       speed *= Math.pow(0.985, dt * 60);

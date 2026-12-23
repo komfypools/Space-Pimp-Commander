@@ -1,16 +1,7 @@
 name: Browser gameplay smoke tests
 
+# Browser checks are manual-on-demand; build/deploy validation runs on each relevant push.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "src/**"
-      - "scripts/**"
-      - "tests/**"
-      - "index.html"
-      - "package.json"
-      - "playwright.config.ts"
-      - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
 permissions:

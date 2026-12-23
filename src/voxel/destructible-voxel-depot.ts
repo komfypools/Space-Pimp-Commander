@@ -37,7 +37,9 @@ const colors: Record<MaterialKey, Color3> = {
 
 export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   // 16 cm cells: a 7.2 x 5.76 x 4.64 m warehouse, not metre-sized cubes.
-  const pitch = 0.16;
+  const latticeSpacing = 2.5;
+  const refinement = 16;
+  const pitch = latticeSpacing / refinement;
   const width = 45;
   const depth = 36;
   const wallTop = 26;
@@ -154,6 +156,8 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
         objectType: "destructible-voxel-structure",
         material: materialKey,
         voxelPitch: pitch,
+        latticeSpacing,
+        refinement,
         cellCount: group.length,
       };
       staticMeshes.push(mesh);

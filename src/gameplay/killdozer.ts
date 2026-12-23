@@ -109,7 +109,7 @@ export function installKilldozerGameplay(
 
   // The target is a 24 cm voxel assembly with chunk-batched rendering
   // and connected-component structural failure.
-  const depotCenter = new Vector3(-5, 0, 13);
+  const depotCenter = new Vector3(-5, 0, 12.5);
   const depotRoot = new TransformNode("Rival distribution depot", scene);
   const voxelDepot = createDestructibleVoxelDepot(scene, depotCenter);
   const initialVoxelCells = voxelDepot.getState().remainingCells;
@@ -288,6 +288,7 @@ export function installKilldozerGameplay(
     cash += result.removed * 4;
     heat = Math.min(100, heat + 0.25 + result.collapsed * 0.015);
     if (result.collapsed > 0) {
+      if (voxelDepot.getState().remainingCells < initialVoxelCells * 0.45) sign.dispose();
       notify(`STRUCTURAL FAILURE. ${result.collapsed.toLocaleString()} unsupported voxel cells broke free.`);
     }
     if (!claimed && demolished / initialVoxelCells >= 0.58) {

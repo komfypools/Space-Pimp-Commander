@@ -61,10 +61,10 @@ engine.setHardwareScalingLevel(isE2E ? 2.5 : 1.35);
 const scene = new Scene(engine);
 scene.skipPointerMovePicking = true;
 const substrateDiagnostic = installSubstrateDiagnostic(scene);
-scene.clearColor = new Color4(0.16, 0.12, 0.19, 1);
+scene.clearColor = new Color4(0.31, 0.48, 0.55, 1); // dusty alien blue sky, distinct from the copper terrain
 scene.fogMode = Scene.FOGMODE_EXP2;
 scene.fogDensity = 0.0032;
-scene.fogColor = new Color3(0.55, 0.31, 0.30);
+scene.fogColor = new Color3(0.39, 0.53, 0.56); // cool atmospheric haze preserves warm ground and mountain contrast
 scene.collisionsEnabled = true;
 scene.gravity = new Vector3(0, -0.32, 0);
 

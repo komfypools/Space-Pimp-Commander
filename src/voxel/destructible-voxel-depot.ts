@@ -49,12 +49,12 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
     const material = new StandardMaterial(`voxel-depot-${name}`, scene);
     material.diffuseColor = color;
     material.specularColor = new Color3(0.12, 0.11, 0.1);
-    material.roughness = 0.92;
+    material.specularPower = 24;
     materials.set(name, material);
   }
   const rubbleMaterial = new StandardMaterial("voxel-depot-rubble", scene);
   rubbleMaterial.diffuseColor = new Color3(0.78, 0.72, 0.62);
-  rubbleMaterial.vertexColor = true;
+  rubbleMaterial.useVertexColors = true;
   rubbleMaterial.specularColor = new Color3(0.05, 0.05, 0.05);
 
   const add = (x: number, y: number, z: number, material: MaterialKey, hp = 1) => {
@@ -89,7 +89,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   // Roof joists on a regular 1.2 m spacing, then a thin voxel roof skin.
   for (let x = 0; x < width; x++) {
     for (let z = 0; z < depth; z++) {
-      if (x % 5 === 0 || z % 5 === 0 || x === 0 || x === width - 1 || z === 0 || z === depth - 1) {
+      if (x % 7 === 0 || z % 7 === 0 || x === 0 || x === width - 1 || z === 0 || z === depth - 1) {
         add(x, wallTop + 1, z, "steel", 3);
       }
       add(x, wallTop + 2, z, "roof", 1);

@@ -353,7 +353,11 @@ export function installKilldozerGameplay(
   window.addEventListener("keyup", onKeyUp);
 
   const observer = scene.onBeforeRenderObservable.add(() => {
-    const dt = Math.min(scene.getEngine().getDeltaTime() / 1000, 0.1);
+    const frameDelta = scene.getEngine().getDeltaTime() / 1000;
+    // CI uses SwiftShader and can render the full 3D scene at very low FPS.
+    // A larger bounded step keeps the gameplay simulation moving in E2E only;
+    // normal player builds retain the conservative 100 ms physics cap.
+    const dt = Math.min(frameDelta, import.meta.env.MODE === "e2e" ? 0.25 : 0.1);
     hitCooldown = Math.max(0, hitCooldown - dt);
     if (guardAlive && guardLoaded) {
       const guardTarget = guardWaypoints[guardWaypoint];

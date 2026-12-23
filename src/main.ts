@@ -726,7 +726,7 @@ function showToast(message: string) {
 }
 
 // First playable criminal-frontier loop: steal a rival depot with the Killdozer.
-const killdozerGameplay = installKilldozerGameplay(scene, camera, showToast);
+const killdozerGameplay = installKilldozerGameplay(scene, camera, showToast, touchControls);
 
 // Keep the start transition idempotent and explicitly focus the canvas so
 // keyboard controls work after the intro is dismissed, including browsers

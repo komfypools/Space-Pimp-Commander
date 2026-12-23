@@ -371,6 +371,9 @@ export function installKilldozerGameplay(
     const dt = Math.min(scene.getEngine().getDeltaTime() / 1000, 0.05);
     hitCooldown = Math.max(0, hitCooldown - dt);
     if (driving) {
+      // Mouse/touch look rotates the vehicle heading; A/D supplies an additional steering input.
+      const mouseSteer = camera.rotation.y - dozer.rotation.y;
+      dozer.rotation.y += mouseSteer;
       const throttle = (keys.has("w") ? 1 : 0) - (keys.has("s") ? 1 : 0);
       const steer = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
       const maxSpeed = throttle >= 0 ? 8.5 : 4.2;

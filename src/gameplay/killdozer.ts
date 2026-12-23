@@ -11,20 +11,6 @@ import {
   Vector3,
 } from "@babylonjs/core";
 
-type VoxelBlock = {
-  mesh: Mesh;
-  gx: number;
-  gy: number;
-  gz: number;
-  hp: number;
-  falling: boolean;
-  fallSpeed: number;
-};
-
-type Debris = { mesh: Mesh; velocity: Vector3; life: number };
-
-const keyOf = (x: number, y: number, z: number) => `${x},${y},${z}`;
-
 export function installKilldozerGameplay(
   scene: Scene,
   camera: UniversalCamera,

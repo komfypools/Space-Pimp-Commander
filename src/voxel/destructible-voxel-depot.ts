@@ -74,13 +74,13 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
         const boundary = x === 0 || x === width - 1 || z === 0 || z === depth - 1;
         if (!boundary) continue;
         // Wide loading door and two high windows make the building traversable.
-        const frontDoor = z === 0 && x >= 12 && x <= 17 && y <= 5;
-        const frontWindow = z === 0 && x >= 4 && x <= 8 && y >= 9 && y <= 12;
-        const sideWindow = x === width - 1 && z >= 9 && z <= 14 && y >= 9 && y <= 12;
+        const frontDoor = z === 0 && x >= 19 && x <= 25 && y <= 5;
+        const frontWindow = z === 0 && x >= 6 && x <= 12 && y >= 9 && y <= 12;
+        const sideWindow = x === width - 1 && z >= 14 && z <= 21 && y >= 9 && y <= 12;
         if (frontDoor || frontWindow || sideWindow) continue;
 
         const pier = (x <= 1 || x >= width - 2) && (z <= 1 || z >= depth - 2);
-        const innerPier = (x === 14 || x === 15) && (z === 1 || z === depth - 2);
+        const innerPier = (x === 22 || x === 23) && (z === 1 || z === depth - 2);
         const material: MaterialKey = pier || innerPier ? "steel" : y <= 2 ? "foundation" : "masonry";
         add(x, y, z, material, material === "steel" ? 4 : material === "foundation" ? 3 : 2);
       }

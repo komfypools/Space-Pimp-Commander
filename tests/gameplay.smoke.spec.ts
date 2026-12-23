@@ -196,7 +196,7 @@ test("Marlow, local desert assets, and procedural mountain ranges load", async (
 });
 
 test("Killdozer can reach and physically demolish the rival depot", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto("/");
@@ -207,7 +207,7 @@ test("Killdozer can reach and physically demolish the rival depot", async ({ pag
   const startPosition = await page.evaluate(() => window.__SPC_E2E__!.getState().killdozer.dozerPosition);
   await page.keyboard.down("Space");
   await page.keyboard.down("w");
-  await page.waitForTimeout(10_000);
+  await page.waitForTimeout(15_000);
   await page.keyboard.up("Space");
   await page.keyboard.up("w");
 

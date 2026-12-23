@@ -308,7 +308,9 @@ ID  depot.cell:${x},${y},${z}`
     update,
     getState: () => ({ remainingCells: cells.size, fallingAssemblies: falling.length, voxelPitch: pitch }),
     dispose() {
-      canvas?.removeEventListener("contextmenu", inspectVoxel);\n      inspectPanel.remove();\n      for (const mesh of staticMeshes) mesh.dispose();
+      canvas?.removeEventListener("contextmenu", inspectVoxel);
+      inspectPanel.remove();
+      for (const mesh of staticMeshes) mesh.dispose();
       for (const item of falling) item.mesh.dispose();
       for (const material of materials.values()) material.dispose();
       rubbleMaterial.dispose();

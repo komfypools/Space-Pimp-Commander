@@ -7,7 +7,7 @@ import {
   VertexData,
 } from "@babylonjs/core";
 
-type MaterialKey = "foundation" | "masonry" | "steel" | "roof";
+type MaterialKey = "foundation" | "masonry" | "masonryAlt" | "steel" | "roof";
 type Cell = { x: number; y: number; z: number; hp: number; material: MaterialKey };
 type FallingChunk = { mesh: Mesh; velocity: Vector3; spin: Vector3; life: number };
 
@@ -30,12 +30,13 @@ const faces = [
 const colors: Record<MaterialKey, Color3> = {
   foundation: new Color3(0.38, 0.34, 0.29),
   masonry: new Color3(0.56, 0.29, 0.21),
+  masonryAlt: new Color3(0.48, 0.25, 0.19),
   steel: new Color3(0.29, 0.31, 0.31),
   roof: new Color3(0.19, 0.20, 0.21),
 };
 
 export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
-  // 24 cm cells: a 7.2 x 5.76 x 4.56 m warehouse, not metre-sized cubes.
+  // 16 cm cells: a 7.2 x 5.76 x 4.64 m warehouse, not metre-sized cubes.
   const pitch = 0.16;
   const width = 45;
   const depth = 36;
@@ -81,7 +82,8 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
 
         const pier = (x <= 1 || x >= width - 2) && (z <= 1 || z >= depth - 2);
         const innerPier = (x === 22 || x === 23) && (z === 1 || z === depth - 2);
-        const material: MaterialKey = pier || innerPier ? "steel" : y <= 2 ? "foundation" : "masonry";
+        const variedBrick = ((x * 17 + y * 13 + z * 7) % 11) === 0;
+        const material: MaterialKey = pier || innerPier ? "steel" : y <= 2 ? "foundation" : variedBrick ? "masonryAlt" : "masonry";
         add(x, y, z, material, material === "steel" ? 4 : material === "foundation" ? 3 : 2);
       }
     }
@@ -136,13 +138,14 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   function rebuild() {
     for (const mesh of staticMeshes) mesh.dispose();
     staticMeshes.length = 0;
-    for (const materialKey of ["foundation", "masonry", "steel", "roof"] as MaterialKey[]) {
+    for (const materialKey of ["foundation", "masonry", "masonryAlt", "steel", "roof"] as MaterialKey[]) {
       const group = [...cells.values()].filter((cell) => cell.material === materialKey);
       if (!group.length) continue;
       const mesh = new Mesh(`voxel-depot-chunk-${materialKey}`, scene);
       geometryFor(group).applyToMesh(mesh, true);
       mesh.material = materials.get(materialKey)!;
       mesh.isPickable = true;
+      mesh.checkCollisions = true;
       mesh.metadata = {
         worldObjectId: "pimpala.booty-bay.rival-depot",
         objectType: "destructible-voxel-structure",

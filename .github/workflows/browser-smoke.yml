@@ -1,4 +1,4 @@
-name: Voxel demolition browser verification
+name: Browser gameplay smoke tests
 
 # Browser checks are manual-on-demand; build/deploy validation runs on each relevant push.
 on:

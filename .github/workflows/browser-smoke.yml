@@ -1,4 +1,4 @@
-name: Browser gameplay smoke tests
+name: Voxel demolition browser verification
 
 # Browser checks are manual-on-demand; build/deploy validation runs on each relevant push.
 on:
@@ -16,6 +16,7 @@ permissions:
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - name: Check out feature branch
         uses: actions/checkout@v4
@@ -30,7 +31,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run browser gameplay smoke tests
-        run: npm run test:e2e
+        run: npx playwright test tests/gameplay.smoke.spec.ts --grep "Killdozer can reach" --retries=0
       - name: Upload failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

@@ -6,7 +6,7 @@ on:
       - voxel-world-foundation
   pull_request:
     branches:
-      - voxel-world-foundation
+      - main
 
 jobs:
   build:

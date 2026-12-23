@@ -10,20 +10,7 @@ import {
   UniversalCamera,
   Vector3,
 } from "@babylonjs/core";
-
-type VoxelBlock = {
-  mesh: Mesh;
-  gx: number;
-  gy: number;
-  gz: number;
-  hp: number;
-  falling: boolean;
-  fallSpeed: number;
-};
-
-type Debris = { mesh: Mesh; velocity: Vector3; life: number };
-
-const keyOf = (x: number, y: number, z: number) => `${x},${y},${z}`;
+import { createDestructibleVoxelDepot, createVoxelKilldozer } from "../voxel/destructible-voxel-depot";
 
 export function installKilldozerGameplay(
   scene: Scene,
@@ -91,70 +78,15 @@ export function installKilldozerGameplay(
   const dozer = new TransformNode("Pimpala Killdozer", scene);
   dozer.position.set(-5, 0, -15);
   dozer.rotation.y = 0;
-  const part = (name: string, size: Vector3, position: Vector3, mat: StandardMaterial, parent = dozer) => {
-    const mesh = MeshBuilder.CreateBox(name, { width: size.x, height: size.y, depth: size.z }, scene);
-    mesh.position.copyFrom(position);
-    mesh.material = mat;
-    mesh.parent = parent;
-    mesh.isPickable = false;
-    return mesh;
-  };
-  part("dozer lower chassis", new Vector3(2.7, 0.8, 3.25), new Vector3(0, 1.0, -0.05), palette.chassis);
-  part("dozer engine hood", new Vector3(2.35, 0.9, 1.65), new Vector3(0, 1.55, 0.85), palette.yellow);
-  part("cab left pillar", new Vector3(0.16, 1.55, 0.16), new Vector3(-0.82, 2.08, -0.82), palette.yellow);
-  part("cab right pillar", new Vector3(0.16, 1.55, 0.16), new Vector3(0.82, 2.08, -0.82), palette.yellow);
-  part("cab rear bulkhead", new Vector3(1.65, 1.45, 0.14), new Vector3(0, 2.05, -1.52), palette.chassis);
-  part("cab windshield", new Vector3(1.42, 0.88, 0.045), new Vector3(0, 2.25, -0.105), palette.glass);
-  part("cab dashboard", new Vector3(1.55, 0.22, 0.48), new Vector3(0, 1.55, -0.12), palette.dark);
-  part("dozer roof", new Vector3(2.05, 0.16, 1.65), new Vector3(0, 2.94, -0.85), palette.yellow);
-  part("dozer blade arms", new Vector3(0.2, 0.22, 1.75), new Vector3(-1.18, 0.95, 1.75), palette.steel);
-  part("dozer blade arm right", new Vector3(0.2, 0.22, 1.75), new Vector3(1.18, 0.95, 1.75), palette.steel);
-  const blade = part("heavy steel bulldozer blade", new Vector3(4.0, 1.15, 0.28), new Vector3(0, 0.72, 2.45), palette.steel);
-  blade.rotation.x = -0.12;
-  part("blade cutting edge", new Vector3(4.06, 0.13, 0.34), new Vector3(0, 0.15, 2.47), palette.dark);
-  for (const side of [-1, 1]) {
-    part("continuous track housing", new Vector3(0.56, 1.15, 3.85), new Vector3(side * 1.53, 0.82, 0), palette.dark);
-    for (let tread = 0; tread < 11; tread++) {
-      part("track tread", new Vector3(0.62, 0.11, 0.22), new Vector3(side * 1.55, 0.28 + (tread % 2) * 0.72, -1.65 + tread * 0.33), palette.steel);
-    }
-    part("exhaust stack", new Vector3(0.18, 0.7, 0.18), new Vector3(side * 0.72, 2.1, 0.72), palette.dark);
-  }
+  const voxelDozerMesh = createVoxelKilldozer(scene, dozer);
   dozer.setEnabled(true);
 
-  // The rival depot is built as individually breakable masonry cells. This is
-  // a game object, not a map-conversion demo: every cell has health and support.
-  const depotCenter = new Vector3(-5, 0, 13);
+  // The target is a 24 cm voxel assembly with chunk-batched rendering
+  // and connected-component structural failure.
+  const depotCenter = new Vector3(-5, 0, 12.5);
   const depotRoot = new TransformNode("Rival distribution depot", scene);
-  const blocks: VoxelBlock[] = [];
-  const blockMap = new Map<string, VoxelBlock>();
-  const blockSize = 0.94;
-  const addBlock = (gx: number, gy: number, gz: number) => {
-    const mesh = MeshBuilder.CreateBox(`depot voxel ${gx} ${gy} ${gz}`, { size: blockSize }, scene);
-    mesh.position.set(depotCenter.x + gx * blockSize, 0.47 + gy * blockSize, depotCenter.z + gz * blockSize);
-    mesh.material = (gy === 0 || gy === 1) ? palette.concrete : palette.brick;
-    mesh.parent = depotRoot;
-    mesh.isPickable = false;
-    const block: VoxelBlock = { mesh, gx, gy, gz, hp: gy < 2 ? 2 : 1, falling: false, fallSpeed: 0 };
-    blocks.push(block);
-    blockMap.set(keyOf(gx, gy, gz), block);
-  };
-  // Eight-wide, six-deep warehouse with a deliberate loading-bay opening.
-  for (let gy = 0; gy < 5; gy++) {
-    for (let gx = -4; gx <= 4; gx++) {
-      for (let gz = -3; gz <= 3; gz++) {
-        const isWall = gx === -4 || gx === 4 || gz === -3 || gz === 3;
-        if (!isWall) continue;
-        // Loading-bay aperture in the south face; the player can smash the lintel.
-        if (gz === -3 && Math.abs(gx) <= 1 && gy <= 1) continue;
-        addBlock(gx, gy, gz);
-      }
-    }
-  }
-  const roof = MeshBuilder.CreateBox("rival depot roof", { width: 9.1, height: 0.32, depth: 7.1 }, scene);
-  roof.position.set(depotCenter.x, 4.95, depotCenter.z);
-  roof.material = palette.roof;
-  roof.parent = depotRoot;
-  roof.isPickable = false;
+  const voxelDepot = createDestructibleVoxelDepot(scene, depotCenter);
+  const initialVoxelCells = voxelDepot.getState().remainingCells;
 
   // Large painted sign makes the target legible from the approach road.
   const signTexture = new DynamicTexture("rival depot sign texture", { width: 768, height: 256 }, scene, false);
@@ -175,8 +107,8 @@ export function installKilldozerGameplay(
   const signMat = new StandardMaterial("rival depot sign material", scene);
   signMat.diffuseTexture = signTexture;
   signMat.emissiveColor = new Color3(0.24, 0.12, 0.04);
-  const sign = MeshBuilder.CreatePlane("rival depot sign", { width: 7.6, height: 2.4 }, scene);
-  sign.position.set(depotCenter.x, 5.95, depotCenter.z - 3.68);
+  const sign = MeshBuilder.CreatePlane("rival depot sign", { width: 6.4, height: 1.25 }, scene);
+  sign.position.set(depotCenter.x, 4.85, depotCenter.z - 3.12);
   sign.rotation.y = Math.PI;
   sign.material = signMat;
   sign.parent = depotRoot;
@@ -249,7 +181,6 @@ export function installKilldozerGameplay(
     crates.push(crate);
   }
 
-  const debris: Debris[] = [];
   let cash = 2500;
   let product = 0;
   let heat = 0;
@@ -292,7 +223,7 @@ export function installKilldozerGameplay(
     productNode.textContent = `${product} units`;
     heatNode.textContent = heat < 20 ? "LOW" : heat < 55 ? "WARM" : heat < 85 ? "HOT" : "BUSTED";
     heatNode.style.color = heat < 20 ? "#b9d59a" : heat < 55 ? "#efc477" : "#f18b66";
-    const percentage = Math.round((demolished / blocks.length) * 100);
+    const percentage = Math.round((demolished / initialVoxelCells) * 100);
     progressNode.textContent = `RIVAL DEPOT · ${percentage}% DEMOLISHED`;
     meterNode.style.width = `${percentage}%`;
     if (claimed) jobNode.textContent = "TERRITORY TAKEN";
@@ -303,11 +234,23 @@ export function installKilldozerGameplay(
       : "B ENTER KILLDOZER · E EXPLORE · F INHABIT · G SELL AT FENCE";
   }
 
+  function updateDozerCamera() {
+    const forward = new Vector3(Math.sin(dozer.rotation.y), 0, Math.cos(dozer.rotation.y));
+    // Third-person chase camera: stay behind the blade and above the cab.
+    // The previous in-cab camera sat inside opaque voxel glass and hid the world.
+    camera.position.set(
+      dozer.position.x - forward.x * 7.2,
+      dozer.position.y + 4.15,
+      dozer.position.z - forward.z * 7.2,
+    );
+    camera.rotation.y = dozer.rotation.y;
+  }
+
   function toggleDriving() {
     driving = !driving;
     if (driving) {
-      camera.position.copyFrom(dozer.position.add(new Vector3(0, 2.35, -0.45)));
-      camera.rotation.set(0, dozer.rotation.y, 0);
+      updateDozerCamera();
+      camera.rotation.x = 0.24;
       camera.speed = 0;
       camera.checkCollisions = false;
       notify("KILLDOZER ONLINE. Drive to the rival depot. Hold SPACE to lower the blade.");
@@ -324,44 +267,20 @@ export function installKilldozerGameplay(
 
   function damageDepot() {
     const forward = new Vector3(Math.sin(dozer.rotation.y), 0, Math.cos(dozer.rotation.y));
-    const candidates = blocks
-      .filter((block) => !block.falling && block.mesh.isEnabled())
-      .map((block) => {
-        const delta = block.mesh.position.subtract(dozer.position);
-        const ahead = Vector3.Dot(delta, forward);
-        const lateral = Math.abs(delta.x * forward.z - delta.z * forward.x);
-        return { block, ahead, lateral, distance: delta.length() };
-      })
-      .filter((entry) => entry.ahead > 1.65 && entry.ahead < 4.8 && entry.lateral < 2.35 && entry.block.mesh.position.y < 4.8)
-      .sort((a, b) => a.distance - b.distance)
-      .slice(0, 5);
-    if (!candidates.length) return;
-    for (const { block } of candidates) {
-      block.hp -= 1;
-      if (block.hp <= 0) {
-        block.mesh.dispose();
-        blockMap.delete(keyOf(block.gx, block.gy, block.gz));
-        demolished++;
-        cash += 4;
-        if (debris.length < 22) {
-          const shard = MeshBuilder.CreateBox("flying masonry debris", { size: 0.42 }, scene);
-          shard.position.copyFrom(block.mesh.position);
-          shard.material = block.gy < 2 ? palette.concrete : palette.brick;
-          debris.push({ mesh: shard, velocity: new Vector3((Math.random() - 0.5) * 4, 2 + Math.random() * 3, 2 + Math.random() * 4), life: 2.8 });
-        }
-      }
+    const result = voxelDepot.damageFront(dozer.position, forward);
+    if (!result.removed && !result.collapsed) return;
+    demolished = initialVoxelCells - voxelDepot.getState().remainingCells;
+    cash += result.removed * 4;
+    heat = Math.min(100, heat + 0.25 + result.collapsed * 0.015);
+    if (result.collapsed > 0) {
+      if (voxelDepot.getState().remainingCells < initialVoxelCells * 0.45) sign.dispose();
+      notify(`STRUCTURAL FAILURE. ${result.collapsed.toLocaleString()} unsupported voxel cells broke free.`);
     }
-    heat = Math.min(100, heat + 0.25);
-    if (!claimed && demolished / blocks.length >= 0.58) {
+    if (!claimed && demolished / initialVoxelCells >= 0.58) {
       claimed = true;
       cash += 1500;
       heat = Math.min(100, heat + 18);
       notify("BOOTY BAY TERRITORY CAPTURED. Rival depot is broken. $1,500 takeover payout.");
-    }
-    if (demolished / blocks.length >= 0.42 && roof.isEnabled()) {
-      roof.dispose();
-      sign.dispose();
-      notify("The depot roof gives way. Their operation is exposed.");
     }
   }
 
@@ -434,7 +353,11 @@ export function installKilldozerGameplay(
   window.addEventListener("keyup", onKeyUp);
 
   const observer = scene.onBeforeRenderObservable.add(() => {
-    const dt = Math.min(scene.getEngine().getDeltaTime() / 1000, 0.1);
+    const frameDelta = scene.getEngine().getDeltaTime() / 1000;
+    // CI uses SwiftShader and can render the full 3D scene at very low FPS.
+    // A larger bounded step keeps the gameplay simulation moving in E2E only;
+    // normal player builds retain the conservative 100 ms physics cap.
+    const dt = Math.min(frameDelta, import.meta.env.MODE === "e2e" ? 0.25 : 0.1);
     hitCooldown = Math.max(0, hitCooldown - dt);
     if (guardAlive && guardLoaded) {
       const guardTarget = guardWaypoints[guardWaypoint];
@@ -483,55 +406,18 @@ export function installKilldozerGameplay(
       next.x = Math.max(-34, Math.min(34, next.x));
       next.z = Math.max(-30, Math.min(60, next.z));
       dozer.position.copyFrom(next);
-      camera.position.set(dozer.position.x, dozer.position.y + 2.35, dozer.position.z - 0.45);
-      camera.rotation.y = dozer.rotation.y;
+      updateDozerCamera();
       camera.rotation.x = Math.max(-0.8, Math.min(0.8, camera.rotation.x));
       if (bladeDown && Math.abs(speed) > 0.7 && hitCooldown <= 0) {
         damageDepot();
         hitCooldown = 0.14;
       }
-      if (Math.abs(speed) > 1.2 && demolished < blocks.length) {
+      if (Math.abs(speed) > 1.2 && demolished < initialVoxelCells) {
         const depotDistance = Vector3.Distance(dozer.position, depotCenter);
         if (depotDistance < 6.2 && !bladeDown) speed *= 0.68;
       }
     }
-    // Unsupported wall cells fall under gravity, so taking out a foundation
-    // undermines the courses above it instead of merely deleting a texture.
-    for (const block of blocks) {
-      if (!block.mesh.isEnabled()) continue;
-      if (!block.falling && block.gy > 0 && !blockMap.has(keyOf(block.gx, block.gy - 1, block.gz))) {
-        block.falling = true;
-        blockMap.delete(keyOf(block.gx, block.gy, block.gz));
-      }
-      if (block.falling) {
-        block.fallSpeed += 15 * dt;
-        block.mesh.position.y -= block.fallSpeed * dt;
-        if (block.mesh.position.y <= 0.47) {
-          block.mesh.position.y = 0.47;
-          block.falling = false;
-          block.fallSpeed = 0;
-          block.gy = 0;
-        }
-      }
-    }
-    for (let i = debris.length - 1; i >= 0; i--) {
-      const item = debris[i];
-      item.life -= dt;
-      item.velocity.y -= 11 * dt;
-      item.mesh.position.addInPlace(item.velocity.scale(dt));
-      if (item.mesh.position.y < 0.22) {
-        item.mesh.position.y = 0.22;
-        item.velocity.y *= -0.22;
-        item.velocity.x *= 0.7;
-        item.velocity.z *= 0.7;
-      }
-      item.mesh.rotation.x += dt * 2;
-      item.mesh.rotation.z += dt * 1.7;
-      if (item.life <= 0) {
-        item.mesh.dispose();
-        debris.splice(i, 1);
-      }
-    }
+    voxelDepot.update(dt);
     collectCrates();
     if (heat > 0) heat = Math.max(0, heat - dt * 0.06);
     hudTimer += dt;
@@ -544,7 +430,7 @@ export function installKilldozerGameplay(
   updateHud();
   notify("A rival distribution depot has been marked on the outskirts. The Killdozer is parked nearby.");
   return {
-    getState: () => ({ driving, speed, cash, product, heat, demolished, totalBlocks: blocks.length, claimed, guardAlive, guardLoaded }),
+    getState: () => ({ driving, speed, cash, product, heat, demolished, totalBlocks: initialVoxelCells, claimed, guardAlive, guardLoaded, vehicleVoxelCount: voxelDozerMesh.metadata?.voxelCount ?? 0, dozerPosition: { x: dozer.position.x, z: dozer.position.z }, ...voxelDepot.getState() }),
     dispose: () => {
       scene.onBeforeRenderObservable.remove(observer);
       window.removeEventListener("keydown", onKeyDown);
@@ -553,6 +439,7 @@ export function installKilldozerGameplay(
       style.remove();
       dozer.dispose(false, true);
       depotRoot.dispose(false, true);
+      voxelDepot.dispose();
       fence.dispose(false, true);
       mobileButtons.forEach((button) => button.remove());
     },

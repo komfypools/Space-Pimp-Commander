@@ -14,7 +14,7 @@ type GameState = {
   natureReady: boolean;
   mountainRangeCount: number;
   identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
-  killdozer: { driving: boolean; speed: number; cash: number; product: number; heat: number; demolished: number; totalBlocks: number; claimed: boolean; guardAlive: boolean; guardLoaded: boolean };
+  killdozer: { driving: boolean; speed: number; cash: number; product: number; heat: number; demolished: number; totalBlocks: number; claimed: boolean; guardAlive: boolean; guardLoaded: boolean; remainingCells: number; fallingAssemblies: number; voxelPitch: number; vehicleVoxelCount: number; dozerPosition: { x: number; z: number } };
 };
 
 declare global {
@@ -196,6 +196,7 @@ test("Marlow, local desert assets, and procedural mountain ranges load", async (
 });
 
 test("Killdozer can reach and physically demolish the rival depot", async ({ page }) => {
+  test.setTimeout(90_000);
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto("/");
@@ -203,15 +204,21 @@ test("Killdozer can reach and physically demolish the rival depot", async ({ pag
   await page.keyboard.press("b");
   await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().killdozer.driving)).toBe(true);
 
-  await page.keyboard.down("w");
+  const startPosition = await page.evaluate(() => window.__SPC_E2E__!.getState().killdozer.dozerPosition);
   await page.keyboard.down("Space");
-  await page.waitForTimeout(5200);
+  await page.keyboard.down("w");
+  await page.waitForTimeout(15_000);
   await page.keyboard.up("Space");
   await page.keyboard.up("w");
 
   const result = await page.evaluate(() => window.__SPC_E2E__!.getState().killdozer);
+  expect(result.dozerPosition.z, "Killdozer should drive forward toward the depot").toBeGreaterThan(startPosition.z + 10);
   expect(result.demolished, "blade should remove actual depot masonry cells").toBeGreaterThan(0);
   expect(result.totalBlocks).toBeGreaterThan(40);
+  expect(result.voxelPitch).toBeLessThanOrEqual(0.16);
+  expect(result.vehicleVoxelCount, "Killdozer should be a voxel-built vehicle, not primitive boxes").toBeGreaterThan(1000);
+  expect(result.remainingCells).toBeLessThan(result.totalBlocks);
+  expect(result.fallingAssemblies, "unsupported structural sections should visibly detach").toBeGreaterThan(0);
   expect(pageErrors, "uncaught browser errors during demolition").toEqual([]);
 });
 

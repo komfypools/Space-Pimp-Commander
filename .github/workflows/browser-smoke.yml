@@ -2,7 +2,13 @@ name: Browser gameplay smoke tests
 
 # Browser checks are manual-on-demand; build/deploy validation runs on each relevant push.
 on:
+  push:
+    branches: [voxel-world-foundation]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -10,9 +16,12 @@ permissions:
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
-      - name: Check out main
+      - name: Check out feature branch
         uses: actions/checkout@v4
+        with:
+          ref: voxel-world-foundation
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -22,7 +31,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run browser gameplay smoke tests
-        run: npm run test:e2e
+        run: npm run test:e2e -- --retries=0
       - name: Upload failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

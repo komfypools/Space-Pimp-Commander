@@ -10,7 +10,7 @@ import {
   UniversalCamera,
   Vector3,
 } from "@babylonjs/core";
-import { createDestructibleVoxelDepot } from "../voxel/destructible-voxel-depot";
+import { createDestructibleVoxelDepot, createVoxelKilldozer } from "../voxel/destructible-voxel-depot";
 
 export function installKilldozerGameplay(
   scene: Scene,
@@ -78,34 +78,7 @@ export function installKilldozerGameplay(
   const dozer = new TransformNode("Pimpala Killdozer", scene);
   dozer.position.set(-5, 0, -15);
   dozer.rotation.y = 0;
-  const part = (name: string, size: Vector3, position: Vector3, mat: StandardMaterial, parent = dozer) => {
-    const mesh = MeshBuilder.CreateBox(name, { width: size.x, height: size.y, depth: size.z }, scene);
-    mesh.position.copyFrom(position);
-    mesh.material = mat;
-    mesh.parent = parent;
-    mesh.isPickable = false;
-    return mesh;
-  };
-  part("dozer lower chassis", new Vector3(2.7, 0.8, 3.25), new Vector3(0, 1.0, -0.05), palette.chassis);
-  part("dozer engine hood", new Vector3(2.35, 0.9, 1.65), new Vector3(0, 1.55, 0.85), palette.yellow);
-  part("cab left pillar", new Vector3(0.16, 1.55, 0.16), new Vector3(-0.82, 2.08, -0.82), palette.yellow);
-  part("cab right pillar", new Vector3(0.16, 1.55, 0.16), new Vector3(0.82, 2.08, -0.82), palette.yellow);
-  part("cab rear bulkhead", new Vector3(1.65, 1.45, 0.14), new Vector3(0, 2.05, -1.52), palette.chassis);
-  part("cab windshield", new Vector3(1.42, 0.88, 0.045), new Vector3(0, 2.25, -0.105), palette.glass);
-  part("cab dashboard", new Vector3(1.55, 0.22, 0.48), new Vector3(0, 1.55, -0.12), palette.dark);
-  part("dozer roof", new Vector3(2.05, 0.16, 1.65), new Vector3(0, 2.94, -0.85), palette.yellow);
-  part("dozer blade arms", new Vector3(0.2, 0.22, 1.75), new Vector3(-1.18, 0.95, 1.75), palette.steel);
-  part("dozer blade arm right", new Vector3(0.2, 0.22, 1.75), new Vector3(1.18, 0.95, 1.75), palette.steel);
-  const blade = part("heavy steel bulldozer blade", new Vector3(4.0, 1.15, 0.28), new Vector3(0, 0.72, 2.45), palette.steel);
-  blade.rotation.x = -0.12;
-  part("blade cutting edge", new Vector3(4.06, 0.13, 0.34), new Vector3(0, 0.15, 2.47), palette.dark);
-  for (const side of [-1, 1]) {
-    part("continuous track housing", new Vector3(0.56, 1.15, 3.85), new Vector3(side * 1.53, 0.82, 0), palette.dark);
-    for (let tread = 0; tread < 11; tread++) {
-      part("track tread", new Vector3(0.62, 0.11, 0.22), new Vector3(side * 1.55, 0.28 + (tread % 2) * 0.72, -1.65 + tread * 0.33), palette.steel);
-    }
-    part("exhaust stack", new Vector3(0.18, 0.7, 0.18), new Vector3(side * 0.72, 2.1, 0.72), palette.dark);
-  }
+  createVoxelKilldozer(scene, dozer);
   dozer.setEnabled(true);
 
   // The target is a 24 cm voxel assembly with chunk-batched rendering

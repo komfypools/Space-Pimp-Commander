@@ -269,7 +269,7 @@ export function installKilldozerGameplay(
       button.type = "button";
       button.className = "kd-mobile-button";
       button.textContent = label;
-      button.setAttribute("aria-label", label === "DOZER" ? "Enter or exit Killdozer" : "Lower bulldozer blade");
+      button.setAttribute("aria-label", action === "dozer" ? "Enter or exit Killdozer" : action === "deal" ? "Sell contraband" : "Lower bulldozer blade");
       mobileActions.appendChild(button);
       mobileButtons.push(button);
       if (action === "dozer") {
@@ -541,7 +541,7 @@ export function installKilldozerGameplay(
   updateHud();
   notify("A rival distribution depot has been marked on the outskirts. The Killdozer is parked nearby.");
   return {
-    getState: () => ({ driving, speed, cash, product, heat, demolished, totalBlocks: blocks.length, claimed }),
+    getState: () => ({ driving, speed, cash, product, heat, demolished, totalBlocks: blocks.length, claimed, guardAlive, guardLoaded }),
     dispose: () => {
       scene.onBeforeRenderObservable.remove(observer);
       window.removeEventListener("keydown", onKeyDown);

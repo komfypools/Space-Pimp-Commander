@@ -264,12 +264,51 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   }
 
   rebuild();
+
+  // Right-click (or long-press on touch) resolves the actual voxel under the
+  // pointer and reports its live material, durability and structural role.
+  const inspectPanel = document.createElement("aside");
+  inspectPanel.setAttribute("aria-live", "polite");
+  Object.assign(inspectPanel.style, {
+    position: "fixed", right: "18px", bottom: "18px", zIndex: "40",
+    minWidth: "220px", maxWidth: "min(320px, calc(100vw - 36px))",
+    padding: "11px 13px", display: "none", pointerEvents: "none",
+    border: "1px solid rgba(220,174,112,.65)", borderRadius: "7px",
+    background: "rgba(25,20,24,.94)", color: "#f5e4ca",
+    font: "11px/1.55 ui-monospace,monospace", whiteSpace: "pre-line",
+    boxShadow: "0 8px 28px rgba(0,0,0,.4)",
+  });
+  document.body.appendChild(inspectPanel);
+  const canvas = scene.getEngine().getRenderingCanvas();
+  const inspectVoxel = (event: MouseEvent) => {
+    event.preventDefault();
+    const pick = scene.pick(scene.pointerX, scene.pointerY, (mesh) => staticMeshes.includes(mesh));
+    if (!pick?.hit || !pick.pickedPoint) return;
+    const normal = pick.getNormal(true) ?? Vector3.Zero();
+    const point = pick.pickedPoint.subtract(normal.scale(0.025));
+    const x = Math.floor((point.x - center.x) / pitch + width / 2);
+    const y = Math.floor(point.y / pitch);
+    const z = Math.floor((point.z - center.z) / pitch + depth / 2);
+    const cell = cells.get(key(x, y, z));
+    inspectPanel.style.display = "block";
+    inspectPanel.textContent = cell
+      ? `PIMPALA / BOOTY BAY
+VOXEL ${x}, ${y}, ${z}
+MATERIAL  ${cell.material.toUpperCase()}
+DURABILITY  ${cell.hp.toFixed(1)}
+ROLE  ${cell.y === 0 ? "FOUNDATION / FLOOR" : cell.material === "steel" ? "LOAD-BEARING SUPPORT" : cell.material === "roof" ? "ROOF SKIN" : "MASONRY WALL"}
+OWNER  RIVAL DISTRIBUTION
+ID  depot.cell:${x},${y},${z}`
+      : "PIMPALA / BOOTY BAY\nSurface hit; voxel cell no longer present.";
+  };
+  canvas?.addEventListener("contextmenu", inspectVoxel);
+
   return {
     damageFront,
     update,
     getState: () => ({ remainingCells: cells.size, fallingAssemblies: falling.length, voxelPitch: pitch }),
     dispose() {
-      for (const mesh of staticMeshes) mesh.dispose();
+      canvas?.removeEventListener("contextmenu", inspectVoxel);\n      inspectPanel.remove();\n      for (const mesh of staticMeshes) mesh.dispose();
       for (const item of falling) item.mesh.dispose();
       for (const material of materials.values()) material.dispose();
       rubbleMaterial.dispose();

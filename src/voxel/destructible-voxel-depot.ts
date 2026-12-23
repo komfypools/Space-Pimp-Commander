@@ -413,7 +413,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   });
   document.body.appendChild(inspectPanel);
   const canvas = scene.getEngine().getRenderingCanvas();
-  const inspectVoxel = (event: MouseEvent) => {
+  const inspectVoxel = (event: MouseEvent | PointerEvent) => {
     event.preventDefault();
     const pick = scene.pick(scene.pointerX, scene.pointerY, (mesh) => mesh instanceof Mesh && staticMeshes.includes(mesh));
     if (!pick?.hit || !pick.pickedPoint) return;
@@ -434,7 +434,28 @@ OWNER  RIVAL DISTRIBUTION
 ID  depot.cell:${x},${y},${z}`
       : "PIMPALA / BOOTY BAY\nSurface hit; voxel cell no longer present.";
   };
+  let touchInspectTimer: number | undefined;
+  let touchInspectStart: { x: number; y: number } | undefined;
+  const cancelTouchInspect = () => {
+    if (touchInspectTimer !== undefined) window.clearTimeout(touchInspectTimer);
+    touchInspectTimer = undefined;
+    touchInspectStart = undefined;
+  };
+  const onTouchInspectDown = (event: PointerEvent) => {
+    if (event.pointerType !== "touch") return;
+    cancelTouchInspect();
+    touchInspectStart = { x: event.clientX, y: event.clientY };
+    touchInspectTimer = window.setTimeout(() => inspectVoxel(event), 560);
+  };
+  const onTouchInspectMove = (event: PointerEvent) => {
+    if (!touchInspectStart) return;
+    if (Math.hypot(event.clientX - touchInspectStart.x, event.clientY - touchInspectStart.y) > 12) cancelTouchInspect();
+  };
   canvas?.addEventListener("contextmenu", inspectVoxel);
+  canvas?.addEventListener("pointerdown", onTouchInspectDown);
+  canvas?.addEventListener("pointermove", onTouchInspectMove);
+  canvas?.addEventListener("pointerup", cancelTouchInspect);
+  canvas?.addEventListener("pointercancel", cancelTouchInspect);
 
   return {
     damageFront,
@@ -443,6 +464,11 @@ ID  depot.cell:${x},${y},${z}`
     getState: () => ({ remainingCells: cells.size, fallingAssemblies: falling.length, voxelPitch: pitch }),
     dispose() {
       canvas?.removeEventListener("contextmenu", inspectVoxel);
+      canvas?.removeEventListener("pointerdown", onTouchInspectDown);
+      canvas?.removeEventListener("pointermove", onTouchInspectMove);
+      canvas?.removeEventListener("pointerup", cancelTouchInspect);
+      canvas?.removeEventListener("pointercancel", cancelTouchInspect);
+      cancelTouchInspect();
       inspectPanel.remove();
       for (const mesh of staticMeshes) mesh.dispose();
       for (const item of falling) item.mesh.dispose();

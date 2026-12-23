@@ -284,7 +284,7 @@ terrainMaterial.roughness = 1;
 ground.material = terrainMaterial;
 // Replace the flat plane with actual 0.5m voxel columns and exposed cliff faces.
 ground.isVisible = false;
-const frontierVoxelTerrain = createFrontierVoxelTerrain(scene, terrainMaterial);
+const frontierVoxelTerrain = createFrontierVoxelTerrain(scene, terrainMaterial, isE2E ? { pitch: 1, extent: 60 } : {});
 console.info("Volumetric frontier voxel terrain:", frontierVoxelTerrain.cells, "cells,", frontierVoxelTerrain.exposedFaces, "faces,", frontierVoxelTerrain.chunks.length, "chunks");
 // The imported modular main-street kit supplies its own street and boardwalk.
 
@@ -376,10 +376,10 @@ const mountainRanges = [
 console.info("Procedural mountain ranges generated:", mountainRanges.length, "heightfield meshes");
 for (const range of mountainRanges) range.setEnabled(false);
 const voxelMountainRanges = [
-  createVoxelMountainRange(scene,"Copperback",0,81,112,42,.03,101),
-  createVoxelMountainRange(scene,"Redglass",-5,-83,118,44,-.06,209),
-  createVoxelMountainRange(scene,"Cinderwall",-82,1,106,42,Math.PI/2+.04,317),
-  createVoxelMountainRange(scene,"Sunspine",84,4,110,43,Math.PI/2-.05,431),
+  createVoxelMountainRange(scene,"Copperback",0,81,112,42,.03,101,isE2E ? 2.5 : 1.25),
+  createVoxelMountainRange(scene,"Redglass",-5,-83,118,44,-.06,209,isE2E ? 2.5 : 1.25),
+  createVoxelMountainRange(scene,"Cinderwall",-82,1,106,42,Math.PI/2+.04,317,isE2E ? 2.5 : 1.25),
+  createVoxelMountainRange(scene,"Sunspine",84,4,110,43,Math.PI/2-.05,431,isE2E ? 2.5 : 1.25),
 ];
 console.info("Voxel mountain ranges generated:",voxelMountainRanges.length,"chunked voxel meshes");
 const moonMat = mat("bustoria pale moon", "#d7b99b", 1);

@@ -121,20 +121,43 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
         const d = face.n;
         if (localSet.has(key(cell.x + d[0], cell.y + d[1], cell.z + d[2]))) continue;
         const start = positions.length / 3;
+        const bevelWidth = 0.14;
+        const bevelDepth = pitch * 0.10;
+        const faceCenter = [0, 1, 2].map((axis) =>
+          base.asArray()[axis] + face.v.reduce((sum, vertex) => sum + vertex[axis], 0) * pitch / 4 - pitch / 2
+        );
         for (const v of face.v) {
-          positions.push(base.x + v[0] * pitch - pitch / 2, base.y + v[1] * pitch - pitch / 2, base.z + v[2] * pitch - pitch / 2);
-          normals.push(d[0], d[1], d[2]);
+          const outer = [
+            base.x + v[0] * pitch - pitch / 2,
+            base.y + v[1] * pitch - pitch / 2,
+            base.z + v[2] * pitch - pitch / 2,
+          ];
+          const inner = outer.map((value, axis) =>
+            value + (faceCenter[axis] - value) * bevelWidth - d[axis] * bevelDepth
+          );
+          positions.push(...outer, ...inner);
           if (vertexColors) {
             const c = colors[cell.material];
-            colorData.push(c.r, c.g, c.b, 1);
+            colorData.push(c.r, c.g, c.b, 1, c.r, c.g, c.b, 1);
           }
         }
-        indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+        // A recessed centre and triangulated chamfer ring give each exposed
+        // voxel a bevelled masonry edge instead of a raw Minecraft cube.
+        indices.push(start + 1, start + 3, start + 5, start + 1, start + 5, start + 7);
+        for (let edge = 0; edge < 4; edge++) {
+          const next = (edge + 1) % 4;
+          const outerA = start + edge * 2;
+          const innerA = outerA + 1;
+          const outerB = start + next * 2;
+          const innerB = outerB + 1;
+          indices.push(outerA, outerB, innerB, outerA, innerB, innerA);
+        }
       }
     }
     const data = new VertexData();
     data.positions = positions;
     data.indices = indices;
+    VertexData.ComputeNormals(positions, indices, normals);
     data.normals = normals;
     if (vertexColors) data.colors = colorData;
     return data;

@@ -616,6 +616,7 @@ async function loadMarlowCharacter() {
   marlowModelMeshes = imported.meshes.filter((mesh) => mesh.getTotalVertices() > 0);
   for (const mesh of marlowModelMeshes) {
     mesh.checkCollisions = false;
+    if (isE2E) mesh.isVisible = false;
     mesh.isPickable = true;
     mesh.metadata = {
       ...(mesh.metadata ?? {}),

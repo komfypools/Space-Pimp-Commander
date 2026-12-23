@@ -7,7 +7,7 @@ import {
   VertexData,
 } from "@babylonjs/core";
 
-type MaterialKey = "foundation" | "masonry" | "masonryAlt" | "steel" | "roof";
+type MaterialKey = "foundation" | "masonry" | "masonryAlt" | "steel" | "roof" | "cargo" | "timber" | "glass";
 type Cell = { x: number; y: number; z: number; hp: number; material: MaterialKey };
 type FallingChunk = { mesh: Mesh; velocity: Vector3; spin: Vector3; life: number };
 
@@ -33,6 +33,9 @@ const colors: Record<MaterialKey, Color3> = {
   masonryAlt: new Color3(0.48, 0.25, 0.19),
   steel: new Color3(0.29, 0.31, 0.31),
   roof: new Color3(0.19, 0.20, 0.21),
+  cargo: new Color3(0.48, 0.25, 0.13),
+  timber: new Color3(0.36, 0.22, 0.13),
+  glass: new Color3(0.22, 0.43, 0.48),
 };
 
 export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
@@ -51,12 +54,14 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   const materialEntries: Array<[MaterialKey, Color3]> = [
     ["foundation", colors.foundation], ["masonry", colors.masonry],
     ["masonryAlt", colors.masonryAlt], ["steel", colors.steel], ["roof", colors.roof],
+    ["cargo", colors.cargo], ["timber", colors.timber], ["glass", colors.glass],
   ];
   for (const [name, color] of materialEntries) {
     const material = new StandardMaterial(`voxel-depot-${name}`, scene);
-    material.diffuseColor = color;
+    material.diffuseColor = Color3.White();
     material.specularColor = new Color3(0.12, 0.11, 0.1);
-    material.specularPower = 24;
+    material.specularPower = name === "glass" ? 96 : 24;
+    if (name === "glass") { material.alpha = 0.42; material.backFaceCulling = false; }
     materials.set(name, material);
   }
   const rubbleMaterial = new StandardMaterial("voxel-depot-rubble", scene);
@@ -83,7 +88,8 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
         const frontDoor = z === 0 && x >= 15 && x <= 29 && y <= 14;
         const frontWindow = z === 0 && x >= 6 && x <= 12 && y >= 9 && y <= 12;
         const sideWindow = x === width - 1 && z >= 14 && z <= 21 && y >= 9 && y <= 12;
-        if (frontDoor || frontWindow || sideWindow) continue;
+        if (frontDoor) continue;
+        if (frontWindow || sideWindow) { add(x, y, z, "glass", 0.7); continue; }
 
         const pier = (x <= 1 || x >= width - 2) && (z <= 1 || z >= depth - 2);
         const innerPier = ((x === 14 || x === 30) && z <= 1) || ((x === 22 || x === 23) && z >= depth - 2);
@@ -93,6 +99,40 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
       }
     }
   }
+  // Interior stock racks, pallet stacks and a small dispatch cage make the
+  // warehouse a place to explore, not a hollow destructible shell.
+  for (const rackZ of [7, 17, 27]) {
+    for (const rackX of [4, 34]) {
+      for (let y = 1; y <= 10; y++) {
+        for (const dx of [0, 7]) for (const dz of [0, 2]) add(rackX + dx, y, rackZ + dz, "steel", 2.4);
+      }
+      for (const shelfY of [4, 8]) {
+        for (let x = rackX; x <= rackX + 7; x++) for (let z = rackZ; z <= rackZ + 2; z++) add(x, shelfY, z, "steel", 2.1);
+      }
+      for (let x = rackX + 1; x <= rackX + 3; x++) {
+        for (let y = 1; y <= 3; y++) for (let z = rackZ; z <= rackZ + 1; z++) add(x, y, z, "cargo", 0.9);
+      }
+      for (let x = rackX + 4; x <= rackX + 6; x++) {
+        for (let y = 5; y <= 7; y++) for (let z = rackZ + 1; z <= rackZ + 2; z++) add(x, y, z, "cargo", 0.9);
+      }
+      for (let x = rackX + 1; x <= rackX + 6; x++) add(x, 1, rackZ + 1, "timber", 1.4);
+    }
+  }
+  // Dispatch cage at the rear: a walk-through opening, voxel desk and stacked
+  // records. Its thin partitions can be broken independently of the shell.
+  for (let y = 1; y <= 11; y++) {
+    for (let x = 17; x <= 27; x++) {
+      if (x === 21 || x === 22) continue;
+      add(x, y, 31, "timber", 1.5);
+    }
+    for (let z = 31; z <= 35; z++) {
+      add(17, y, z, "timber", 1.5);
+      add(27, y, z, "timber", 1.5);
+    }
+  }
+  for (let x = 19; x <= 25; x++) for (let z = 32; z <= 34; z++) add(x, 1, z, "timber", 1.3);
+  for (let x = 20; x <= 24; x++) for (let y = 2; y <= 4; y++) add(x, y, 33, "cargo", 0.8);
+
   // Roof joists on a regular 1.2 m spacing, then a thin voxel roof skin.
   for (let x = 0; x < width; x++) {
     for (let z = 0; z < depth; z++) {
@@ -138,7 +178,8 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
           positions.push(...outer, ...inner);
           if (vertexColors) {
             const c = colors[cell.material];
-            colorData.push(c.r, c.g, c.b, 1, c.r, c.g, c.b, 1);
+            const variation = 0.88 + (((cell.x * 17 + cell.y * 13 + cell.z * 7) % 13) / 12) * 0.18;
+            colorData.push(c.r * variation, c.g * variation, c.b * variation, 1, c.r * variation, c.g * variation, c.b * variation, 1);
           }
         }
         // A recessed centre and triangulated chamfer ring give each exposed
@@ -166,12 +207,13 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   function rebuild() {
     for (const mesh of staticMeshes) mesh.dispose();
     staticMeshes.length = 0;
-    for (const materialKey of ["foundation", "masonry", "masonryAlt", "steel", "roof"] as MaterialKey[]) {
+    for (const materialKey of ["foundation", "masonry", "masonryAlt", "steel", "roof", "cargo", "timber", "glass"] as MaterialKey[]) {
       const group = [...cells.values()].filter((cell) => cell.material === materialKey);
       if (!group.length) continue;
       const mesh = new Mesh(`voxel-depot-chunk-${materialKey}`, scene);
-      geometryFor(group).applyToMesh(mesh, true);
+      geometryFor(group, Vector3.Zero(), true).applyToMesh(mesh, true);
       mesh.material = materials.get(materialKey)!;
+      mesh.useVertexColors = true;
       mesh.isPickable = true;
       mesh.checkCollisions = true;
       mesh.metadata = {
@@ -188,28 +230,65 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   }
 
   function components() {
-    const visited = new Set<string>();
-    const result: Cell[][] = [];
-    for (const [id, start] of cells) {
-      if (start.y === 0 || visited.has(id)) continue;
-      const queue = [start];
-      const group: Cell[] = [];
-      visited.add(id);
-      let anchored = false;
-      for (let i = 0; i < queue.length; i++) {
-        const cell = queue[i];
-        group.push(cell);
-        if (cell.y === 1 && cell.material === "steel") anchored = true;
+    // Load is carried upward through vertical columns. Steel beams can bridge
+    // laterally, but masonry cannot magically transfer load across a severed
+    // base course. This lets a cut section of wall and its roof bay fall while
+    // adjacent supported bays remain standing.
+    const supported = new Set<string>();
+    const queue: Cell[] = [];
+    for (const cell of cells.values()) {
+      if (cell.y !== 1) continue;
+      const below = key(cell.x, 0, cell.z);
+      if (!cells.has(below)) continue;
+      const id = key(cell.x, cell.y, cell.z);
+      supported.add(id);
+      queue.push(cell);
+    }
+    for (let i = 0; i < queue.length; i++) {
+      const cell = queue[i];
+      const aboveId = key(cell.x, cell.y + 1, cell.z);
+      const above = cells.get(aboveId);
+      if (above && !supported.has(aboveId)) {
+        supported.add(aboveId);
+        queue.push(above);
+      }
+      if (cell.material === "steel") {
         for (const d of directions) {
-          const nextId = key(cell.x + d.x, cell.y + d.y, cell.z + d.z);
+          if (d.y !== 0) continue;
+          const nextId = key(cell.x + d.x, cell.y, cell.z + d.z);
           const next = cells.get(nextId);
-          if (next && next.y > 0 && !visited.has(nextId)) {
-            visited.add(nextId);
+          if (next?.material === "steel" && !supported.has(nextId)) {
+            supported.add(nextId);
             queue.push(next);
           }
         }
       }
-      if (!anchored) result.push(group);
+    }
+
+    const unsupported = new Set<string>();
+    for (const [id, cell] of cells) if (cell.y > 0 && !supported.has(id)) unsupported.add(id);
+    const visited = new Set<string>();
+    const result: Cell[][] = [];
+    for (const id of unsupported) {
+      if (visited.has(id)) continue;
+      const first = cells.get(id);
+      if (!first) continue;
+      const queueCells = [first];
+      const group: Cell[] = [];
+      visited.add(id);
+      for (let i = 0; i < queueCells.length; i++) {
+        const cell = queueCells[i];
+        group.push(cell);
+        for (const d of directions) {
+          const nextId = key(cell.x + d.x, cell.y + d.y, cell.z + d.z);
+          if (!unsupported.has(nextId) || visited.has(nextId)) continue;
+          const next = cells.get(nextId);
+          if (!next) continue;
+          visited.add(nextId);
+          queueCells.push(next);
+        }
+      }
+      result.push(group);
     }
     return result;
   }
@@ -218,7 +297,12 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
     const unsupported = components();
     let collapsed = 0;
     for (const group of unsupported) {
-      if (group.length < 4) continue;
+      if (group.length < 4) {
+        for (const cell of group) cells.delete(key(cell.x, cell.y, cell.z));
+        collapsed += group.length;
+        continue;
+      }
+      if (falling.length >= 24) { falling[0].mesh.dispose(); falling.shift(); }
       const origin = worldPosition(group[0]);
       const mesh = new Mesh("falling voxel structure", scene);
       geometryFor(group, origin, true).applyToMesh(mesh, true);
@@ -252,7 +336,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
     }).filter((entry) =>
       entry.ahead > 1.55 && entry.ahead < range &&
       entry.lateral < halfWidth &&
-      entry.position.y > 0.12 && entry.position.y < 4.7
+      entry.position.y > 0.12 && entry.position.y < 1.85
     ).sort((a, b) => a.distance - b.distance).slice(0, 14);
 
     let removed = 0;

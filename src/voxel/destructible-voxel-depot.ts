@@ -87,7 +87,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
         const innerPier = ((x === 14 || x === 30) && z <= 1) || ((x === 22 || x === 23) && z >= depth - 2);
         const variedBrick = ((x * 17 + y * 13 + z * 7) % 11) === 0;
         const material: MaterialKey = pier || innerPier ? "steel" : y <= 2 ? "foundation" : variedBrick ? "masonryAlt" : "masonry";
-        add(x, y, z, material, material === "steel" ? 4 : material === "foundation" ? 3 : 2);
+        add(x, y, z, material, material === "steel" ? 3.2 : material === "foundation" ? 3 : 2);
       }
     }
   }
@@ -230,7 +230,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
 
     let removed = 0;
     for (const { cell } of candidates) {
-      cell.hp -= cell.material === "steel" ? 0.45 : 1;
+      cell.hp -= cell.material === "steel" ? 0.8 : 1;
       if (cell.hp <= 0) {
         cells.delete(key(cell.x, cell.y, cell.z));
         removed++;

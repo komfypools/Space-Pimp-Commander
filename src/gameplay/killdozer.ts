@@ -73,6 +73,7 @@ export function installKilldozerGameplay(
     .kd-controls{margin-top:9px;font-size:7px;line-height:1.6;color:#d7c1a6}.kd-meter{height:4px;margin-top:9px;background:#5a4235}.kd-meter i{display:block;width:0;height:100%;background:#e5a653;transition:width .2s}
     body:not(.frontier-started) #killdozer-hud{opacity:.3}
     @media(max-width:760px){#killdozer-hud{top:91px;left:12px;width:220px;padding:8px 9px}.kd-stats{margin:8px 0}.kd-stats strong{font-size:14px}.kd-objective strong{font-size:13px}.kd-controls{font-size:6px}}
+    @media(max-width:760px){#mobile-controls .mobile-actions{max-width:190px;flex-wrap:wrap;justify-content:flex-end;gap:6px}.kd-mobile-button{width:48px!important;height:48px!important}}
     #mobile-controls .kd-mobile-button{border:1px solid rgba(245,210,164,.8);border-radius:50%;width:54px;height:54px;background:rgba(35,27,37,.86);color:#ffedcf;font:800 9px 'DM Mono';touch-action:none}
     #mobile-controls .kd-mobile-button.active{background:#d89b55;color:#241b25}
   `;

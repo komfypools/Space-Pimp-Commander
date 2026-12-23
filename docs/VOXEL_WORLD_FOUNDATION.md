@@ -23,7 +23,7 @@ The project's current README documents:
 - Runtime voxel placement/erasure, ray picking, templates and selections.
 - Sector streaming and pluggable storage, with binary and JSON region/template export.
 
-This maps unusually closely to SPC's needs and is a much better starting point than writing a chunk mesher, voxel model format and worker pipeline from scratch. It is still a candidate, not a blind dependency adoption: prototype it on this branch and verify the exact installed package versions, license, Babylon compatibility, mobile browser behavior, memory use and live editing before making it the production foundation.
+This maps unusually closely to SPC's needs and is a much better starting point than writing a chunk mesher, voxel model format and worker pipeline from scratch. The repository identifies the engine as MIT-licensed (the repository's asset/demo content may have separate terms, so check those individually). Its current package metadata references Babylon 9.15, which aligns with SPC's previously selected engine direction. It is still a candidate, not a blind dependency adoption: prototype it on this branch and verify exact published package versions, package-level license files, runtime compatibility, mobile browser behavior, memory use and live editing before making it the production foundation.
 
 ## Geometry and data architecture
 

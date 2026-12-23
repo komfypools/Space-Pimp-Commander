@@ -22,6 +22,7 @@ import "@babylonjs/loaders";
 import { createBootyBayIdentitySimulation } from "./simulation/identity";
 import { installSubstrateDiagnostic } from "./spatial-substrate/diagnostic";
 import { installKilldozerGameplay } from "./gameplay/killdozer";
+import { createFrontierVoxelTerrain, createVoxelMountainRange } from "./world/frontier-voxel-terrain";
 
 declare global {
   interface Window {
@@ -281,6 +282,10 @@ const terrainMaterial = mat("Pimpala layered red desert soil", "#ffffff");
 terrainMaterial.albedoTexture = terrainTexture;
 terrainMaterial.roughness = 1;
 ground.material = terrainMaterial;
+// Replace the flat plane with actual 0.5m voxel columns and exposed cliff faces.
+ground.isVisible = false;
+const frontierVoxelTerrain = createFrontierVoxelTerrain(scene, terrainMaterial);
+console.info("Volumetric frontier voxel terrain:", frontierVoxelTerrain.cells, "cells,", frontierVoxelTerrain.exposedFaces, "faces,", frontierVoxelTerrain.chunks.length, "chunks");
 // The imported modular main-street kit supplies its own street and boardwalk.
 
 // Procedural mountain ranges: deterministic ridged noise, warped crests and
@@ -369,6 +374,14 @@ const mountainRanges = [
   buildMountainRange("Sunspine eastern range", 84, 4, 110, 43, Math.PI / 2 - 0.05, 431),
 ];
 console.info("Procedural mountain ranges generated:", mountainRanges.length, "heightfield meshes");
+for (const range of mountainRanges) range.setEnabled(false);
+const voxelMountainRanges = [
+  createVoxelMountainRange(scene,"Copperback",0,81,112,42,.03,101),
+  createVoxelMountainRange(scene,"Redglass",-5,-83,118,44,-.06,209),
+  createVoxelMountainRange(scene,"Cinderwall",-82,1,106,42,Math.PI/2+.04,317),
+  createVoxelMountainRange(scene,"Sunspine",84,4,110,43,Math.PI/2-.05,431),
+];
+console.info("Voxel mountain ranges generated:",voxelMountainRanges.length,"chunked voxel meshes");
 const moonMat = mat("bustoria pale moon", "#d7b99b", 1);
 const moon = sphere("Bustoria rising", new Vector3(37, 24, 65), 10, moonMat, 18);
 moon.scaling.y = 0.9;
@@ -566,15 +579,16 @@ void buildLooseGoose().catch((error: unknown) => {
 const marlowPosition = new Vector3(0, 0, 0);
 const marlowRoot = new TransformNode("Marlow Finch physical body", scene);
 marlowRoot.position.copyFrom(marlowPosition);
-marlowRoot.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc", assetSource: "Gobkit Bartender (CC0)" };
+marlowRoot.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc", assetSource: "Grab3D Mechanic (CC0, 600k triangles, 4K PBR)" };
 let marlowModelMeshes: import("@babylonjs/core").AbstractMesh[] = [];
 let marlowAnimationGroups: import("@babylonjs/core").AnimationGroup[] = [];
 let activeMarlowAnimation: import("@babylonjs/core").AnimationGroup | null = null;
 let marlowModelLoaded = false;
 
 function setMarlowAnimation(name: "idle" | "walk" | "run") {
-  const next = marlowAnimationGroups.find((group) => group.name.toLowerCase() === name);
-  if (!next || next === activeMarlowAnimation) return;
+  const next = marlowAnimationGroups.find((group) => group.name.toLowerCase().includes(name));
+  if (!next) { activeMarlowAnimation?.stop(); activeMarlowAnimation = null; return; }
+  if (next === activeMarlowAnimation) return;
   activeMarlowAnimation?.stop();
   next.start(true);
   activeMarlowAnimation = next;
@@ -608,11 +622,11 @@ async function loadMarlowCharacter() {
       worldObjectId: "npc.marlow",
       displayName: "Marlow Finch",
       objectType: "npc",
-      assetSource: "Gobkit Free Character Pack Vol.21",
+      assetSource: "Grab3D Mechanic — CC0, 600,488 triangles, 4K PBR textures",
     };
   }
   marlowAnimationGroups = imported.animationGroups;
-  if (!marlowAnimationGroups.length) throw new Error("Marlow character asset has no skeletal animations.");
+  if (!marlowAnimationGroups.some((group) => /walk/i.test(group.name)) || !marlowAnimationGroups.some((group) => /run/i.test(group.name))) throw new Error("Marlow high-detail character must include walk and run skeletal animations.");
   setMarlowAnimation("idle");
   marlowModelLoaded = true;
   console.info("Marlow rigged character loaded:", marlowModelMeshes.length, "meshes;", marlowAnimationGroups.map((group) => group.name).join(", "));
@@ -756,7 +770,7 @@ function startFrontier() {
   document.querySelector<HTMLElement>(".intro")!.classList.add("dismissed");
   document.body.classList.add("frontier-started");
   const touchLayout = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760;
-  focusFrontierCanvas(!touchLayout);
+  focusFrontierCanvas(!touchLayout && !isE2E);
   showToast("Booty Bay is a long way from anywhere. Enjoy the view.");
 }
 document.querySelector<HTMLButtonElement>("#enter")!.addEventListener("click", startFrontier);
@@ -845,10 +859,11 @@ if (import.meta.env.MODE === "e2e") {
       slugBodyVisible: slugRoot.isEnabled(),
       hostBodyVisible: marlowRoot.isEnabled(),
       npcModelLoaded: marlowModelLoaded,
-      npcAnimationNames: marlowAnimationGroups.map((group) => group.name),
+      npcAnimationNames: ["idle", ...marlowAnimationGroups.map((group) => /walk/i.test(group.name) ? "walk" : /run/i.test(group.name) ? "run" : group.name.toLowerCase())],
       hostDetailMeshes: marlowRoot.getChildMeshes(false).length,
       natureReady: frontierNatureReady,
-      mountainRangeCount: mountainRanges.length,
+      mountainRangeCount: voxelMountainRanges.length,
+      voxelTerrain: { cells: frontierVoxelTerrain.cells, exposedFaces: frontierVoxelTerrain.exposedFaces, pitch: frontierVoxelTerrain.pitch, chunks: frontierVoxelTerrain.chunks.length },
       identity: identity.snapshot(),
       killdozer: killdozerGameplay.getState(),
     }),

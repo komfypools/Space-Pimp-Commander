@@ -13,6 +13,7 @@ type GameState = {
   npcAnimationNames: string[];
   natureReady: boolean;
   mountainRangeCount: number;
+  voxelTerrain: { cells: number; exposedFaces: number; pitch: number; chunks: number };
   identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
   killdozer: { driving: boolean; speed: number; cash: number; product: number; heat: number; demolished: number; totalBlocks: number; claimed: boolean; guardAlive: boolean; guardLoaded: boolean; remainingCells: number; fallingAssemblies: number; voxelPitch: number; vehicleVoxelCount: number; dozerPosition: { x: number; z: number } };
 };
@@ -193,6 +194,11 @@ test("Marlow, local desert assets, and procedural mountain ranges load", async (
   expect(await page.evaluate(() => window.__SPC_E2E__!.getState().mountainRangeCount)).toBe(4);
   const ranges = await page.evaluate(() => window.__SPC_E2E__!.getState().mountainRangeCount);
   expect(ranges).toBe(4);
+  const voxel = await page.evaluate(() => window.__SPC_E2E__!.getState().voxelTerrain);
+  expect(voxel.cells).toBeGreaterThan(30000);
+  expect(voxel.exposedFaces).toBeGreaterThan(voxel.cells);
+  expect(voxel.pitch).toBe(0.5);
+  expect(voxel.chunks).toBeGreaterThan(10);
 });
 
 test("Killdozer can reach and physically demolish the rival depot", async ({ page }) => {

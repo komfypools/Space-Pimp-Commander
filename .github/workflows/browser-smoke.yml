@@ -3,7 +3,7 @@ name: Browser gameplay smoke tests
 # Browser checks are manual-on-demand; build/deploy validation runs on each relevant push.
 on:
   push:
-    branches: [voxel-world-foundation]
+    branches: [voxel-frontier-visible-upgrade]
   workflow_dispatch:
 
 concurrency:
@@ -21,7 +21,7 @@ jobs:
       - name: Check out feature branch
         uses: actions/checkout@v4
         with:
-          ref: voxel-world-foundation
+          ref: ${{ github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:

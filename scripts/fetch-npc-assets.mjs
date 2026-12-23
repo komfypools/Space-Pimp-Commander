@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const assets = [
-  { file: "marlow-bartender.glb", url: "https://gobkit.com/freebies/human021/Bartender.glb", source: "Gobkit Free Character Pack Vol.21 — Bartender" },
+  { file: "marlow-bartender.glb", url: "https://grab3d.com/dl/mechanic-rigged/mechanic-rigged.glb", source: "Grab3D Mechanic — 600,488-triangle high-detail CC0 rigged character with walk/run animations" },
   { file: "frontier-shepherd.glb", url: "https://gobkit.com/freebies/human017/Shepherd.glb", source: "Gobkit Free Character Pack Vol.17 — Shepherd" },
   { file: "frontier-goat.glb", url: "https://gobkit.com/freebies/animalB/Goat.glb", source: "Gobkit Free Animal Pack — Goat" },
   { file: "archon-minion-a01.glb", url: "https://gobkit.com/freebies/minion/minion-a01.glb", source: "Gobkit Free Minions — Minion A-1" },
@@ -34,10 +34,10 @@ for (const asset of assets) {
   console.log(`Imported ${asset.file}: ${bytes.length} bytes`);
 }
 
-const license = `Gobkit Free Assets — CC0 1.0 Universal
+const license = `NPC asset licenses and provenance\n\nMarlow Finch replacement:\n- Grab3D Mechanic, high-detail rigged GLB (600,488 triangles, 4K PBR textures, walk/run clips).\n- Source: https://grab3d.com/models/characters/mechanic/\n- Direct GLB: https://grab3d.com/dl/mechanic-rigged/mechanic-rigged.glb\n- License: CC0 1.0 Universal; commercial use and modification permitted, no attribution required.\n\nOther included NPC assets: Gobkit Free Assets — CC0 1.0 Universal
 
 Downloaded into this game by scripts/fetch-npc-assets.mjs:
-- marlow-bartender.glb — Gobkit Free Character Pack Vol.21, Bartender
+- marlow-bartender.glb — Grab3D Mechanic, 600k-triangle high-detail rigged character
 - frontier-shepherd.glb — Gobkit Free Character Pack Vol.17, Shepherd
 - frontier-goat.glb — Gobkit Free Animal Pack, Goat
 - archon-minion-a01.glb — Gobkit Free Minions, Minion A-1

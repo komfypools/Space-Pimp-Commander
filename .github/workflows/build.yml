@@ -2,7 +2,7 @@ name: Build game
 
 on:
   push:
-    branches: [main]
+    branches: [main, voxel-frontier-visible-upgrade]
     paths:
       - "src/**"
       - "scripts/**"
@@ -20,8 +20,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out main
+      - name: Check out feature branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:

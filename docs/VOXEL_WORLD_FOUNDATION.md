@@ -99,7 +99,7 @@ The warehouse now contains:
 - Directional support propagation: vertical load paths plus steel-only lateral beam transfer. Unsupported connected sections detach as falling assemblies.
 - Desktop right-click and mobile long-press voxel inspection.
 
-The Killdozer breach is deliberately aligned to the central loading entrance. Its blade attacks the lower wall courses; removing a load path should detach the unsupported upper wall/roof bay instead of deleting the entire building at an arbitrary percentage.
+The Killdozer itself is a single batched 12 cm voxel mesh with a cast chassis, engine deck, glazed cab, hydraulic blade frame, individually raised track grousers, rollers, grille and lights. The vehicle uses the same visible voxel-cell scale family as the depot, while keeping its moving transform separate from world geometry.\n\nThe Killdozer breach is deliberately aligned to the central loading entrance. Its blade attacks the lower wall courses; removing a load path should detach the unsupported upper wall/roof bay instead of deleting the entire building at an arbitrary percentage.
 
 ### Slice verification gate
 

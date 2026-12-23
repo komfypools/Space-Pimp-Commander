@@ -10,6 +10,7 @@ import {
   UniversalCamera,
   Vector3,
 } from "@babylonjs/core";
+import { createDestructibleVoxelDepot } from "../voxel/destructible-voxel-depot";
 
 export function installKilldozerGameplay(
   scene: Scene,
@@ -207,7 +208,6 @@ export function installKilldozerGameplay(
     crates.push(crate);
   }
 
-  const debris: Debris[] = [];
   let cash = 2500;
   let product = 0;
   let heat = 0;

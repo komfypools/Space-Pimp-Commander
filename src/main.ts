@@ -22,6 +22,7 @@ import "@babylonjs/loaders";
 import { createBootyBayIdentitySimulation } from "./simulation/identity";
 import { installSubstrateDiagnostic } from "./spatial-substrate/diagnostic";
 import { installKilldozerGameplay } from "./gameplay/killdozer";
+import { createVoxelTerrain } from "./world/voxel-terrain";
 
 declare global {
   interface Window {
@@ -281,6 +282,12 @@ const terrainMaterial = mat("Pimpala layered red desert soil", "#ffffff");
 terrainMaterial.albedoTexture = terrainTexture;
 terrainMaterial.roughness = 1;
 ground.material = terrainMaterial;
+// Replace the broad flat ground with a 0.5m voxel-surface field. Each cell has
+// stable grid identity and material metadata; chunk meshes keep rebuild costs local.
+ground.isVisible = false;
+ground.checkCollisions = false;
+const voxelTerrain = createVoxelTerrain(scene, terrainMaterial, { extent: 190, pitch: 0.5, chunkCells: 32, seed: 73129 });
+console.info("Voxel terrain generated:", voxelTerrain.cellCount, "surface cells in", voxelTerrain.chunks.length, "chunks at", voxelTerrain.pitch, "m pitch.");
 // The imported modular main-street kit supplies its own street and boardwalk.
 
 // Procedural mountain ranges: deterministic ridged noise, warped crests and
@@ -310,7 +317,7 @@ function mountainFbm(x: number, z: number, seed: number, octaves = 5) {
   return sum / total;
 }
 function buildMountainRange(name: string, centerX: number, centerZ: number, width: number, depth: number, rotation: number, seed: number) {
-  const columns = 112, rows = 36;
+  const columns = 448, rows = 144;
   const positions: number[] = [], indices: number[] = [], colors: number[] = [];
   for (let row = 0; row <= rows; row++) {
     const v = row / rows * 2 - 1;
@@ -368,7 +375,7 @@ const mountainRanges = [
   buildMountainRange("Cinderwall western range", -82, 1, 106, 42, Math.PI / 2 + 0.04, 317),
   buildMountainRange("Sunspine eastern range", 84, 4, 110, 43, Math.PI / 2 - 0.05, 431),
 ];
-console.info("Procedural mountain ranges generated:", mountainRanges.length, "heightfield meshes");
+console.info("Procedural mountain ranges generated:", mountainRanges.length, "4x-detail heightfield meshes");
 const moonMat = mat("bustoria pale moon", "#d7b99b", 1);
 const moon = sphere("Bustoria rising", new Vector3(37, 24, 65), 10, moonMat, 18);
 moon.scaling.y = 0.9;
@@ -849,6 +856,7 @@ if (import.meta.env.MODE === "e2e") {
       hostDetailMeshes: marlowRoot.getChildMeshes(false).length,
       natureReady: frontierNatureReady,
       mountainRangeCount: mountainRanges.length,
+      voxelTerrain: { cellCount: voxelTerrain.cellCount, chunkCount: voxelTerrain.chunks.length, pitch: voxelTerrain.pitch },
       identity: identity.snapshot(),
       killdozer: killdozerGameplay.getState(),
     }),

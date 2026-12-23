@@ -4,6 +4,7 @@ import {
   Mesh,
   MeshBuilder,
   Scene,
+  SceneLoader,
   StandardMaterial,
   TransformNode,
   UniversalCamera,
@@ -192,6 +193,51 @@ export function installKilldozerGameplay(
   fenceSign.material = palette.neon;
   fenceSign.parent = fence;
 
+  // Rival protection is represented by a real rigged CC0 character asset.
+  const guardRoot = new TransformNode("Rival depot enforcer", scene);
+  guardRoot.position.set(-10.2, 0, 12.5);
+  let guardAlive = true;
+  let guardLoaded = false;
+  let guardAnimations: import("@babylonjs/core").AnimationGroup[] = [];
+  let guardActiveAnimation: import("@babylonjs/core").AnimationGroup | null = null;
+  let guardWaypoint = 0;
+  const guardWaypoints = [new Vector3(-10.2, 0, 12.5), new Vector3(-10.2, 0, 16.2), new Vector3(-8.7, 0, 16.2), new Vector3(-8.7, 0, 12.5)];
+  let guardNoticeCooldown = 0;
+  function setGuardAnimation(name: "idle" | "walk" | "run") {
+    const next = guardAnimations.find((group) => group.name.toLowerCase().includes(name));
+    if (!next || next === guardActiveAnimation) return;
+    guardActiveAnimation?.stop();
+    next.start(true);
+    guardActiveAnimation = next;
+  }
+  async function loadRivalGuard() {
+    const imported = await SceneLoader.ImportMeshAsync("", import.meta.env.BASE_URL + "assets/npc/", "frontier-shepherd.glb", scene);
+    const modelRoot = imported.meshes[0];
+    if (!modelRoot) throw new Error("Rival enforcer GLB contains no root mesh.");
+    modelRoot.parent = guardRoot;
+    modelRoot.position.set(0, 0, 0);
+    modelRoot.computeWorldMatrix(true);
+    const bounds = modelRoot.getHierarchyBoundingVectors(true);
+    const sourceHeight = bounds.max.y - bounds.min.y;
+    if (!Number.isFinite(sourceHeight) || sourceHeight <= 0) throw new Error("Rival enforcer GLB has invalid bounds.");
+    const scale = 2.05 / sourceHeight;
+    modelRoot.scaling.scaleInPlace(scale);
+    modelRoot.position.y = -bounds.min.y * scale;
+    for (const mesh of imported.meshes) {
+      mesh.checkCollisions = false;
+      mesh.isPickable = true;
+      mesh.metadata = { ...(mesh.metadata ?? {}), worldObjectId: "pimpala.booty-bay.rival-enforcer", objectType: "npc", faction: "Rival Distribution" };
+    }
+    guardAnimations = imported.animationGroups;
+    setGuardAnimation("idle");
+    guardLoaded = true;
+    notify("A rival enforcer is guarding the depot. Pay him off or bring the blade.");
+  }
+  void loadRivalGuard().catch((error: unknown) => {
+    console.error("Rival enforcer asset could not load:", error);
+    notify("The rival enforcer couldn't make it to the depot.");
+  });
+
   const crates: Mesh[] = [];
   for (let i = 0; i < 4; i++) {
     const crate = MeshBuilder.CreateBox(`contraband crate ${i + 1}`, { size: 0.9 }, scene);
@@ -360,6 +406,21 @@ export function installKilldozerGameplay(
       bladeDown = true;
     }
     if (key === "g" && !event.repeat) sellProduct();
+    if (key === "e" && !driving && guardAlive && Vector3.Distance(camera.position, guardRoot.position.add(new Vector3(0, 1, 0))) < 3.6) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (cash >= 500) {
+        cash -= 500;
+        heat = Math.max(0, heat - 28);
+        guardRoot.setEnabled(false);
+        guardAlive = false;
+        notify("You paid off the rival enforcer. He takes the money and disappears. Heat drops.");
+      } else {
+        notify("Rival enforcer: five hundred credits, or this gets ugly.");
+      }
+      updateHud();
+      return;
+    }
     if (driving && ["w", "a", "s", "d", " "].includes(key)) event.preventDefault();
     keys.add(key);
   };
@@ -374,6 +435,35 @@ export function installKilldozerGameplay(
   const observer = scene.onBeforeRenderObservable.add(() => {
     const dt = Math.min(scene.getEngine().getDeltaTime() / 1000, 0.05);
     hitCooldown = Math.max(0, hitCooldown - dt);
+    if (guardAlive && guardLoaded) {
+      const guardTarget = guardWaypoints[guardWaypoint];
+      const gx = guardTarget.x - guardRoot.position.x;
+      const gz = guardTarget.z - guardRoot.position.z;
+      const guardDistance = Math.hypot(gx, gz);
+      if (guardDistance < 0.16) {
+        guardWaypoint = (guardWaypoint + 1) % guardWaypoints.length;
+        setGuardAnimation("idle");
+      } else {
+        const step = Math.min(guardDistance, 1.0 * dt);
+        guardRoot.position.x += (gx / guardDistance) * step;
+        guardRoot.position.z += (gz / guardDistance) * step;
+        guardRoot.rotation.y = Math.atan2(gx, gz);
+        setGuardAnimation("walk");
+      }
+      guardNoticeCooldown = Math.max(0, guardNoticeCooldown - dt);
+      const playerDistance = Vector3.Distance(camera.position, guardRoot.position);
+      if (!driving && playerDistance < 5 && guardNoticeCooldown <= 0) {
+        notify("Rival enforcer: this depot belongs to somebody. Press E to settle up.");
+        guardNoticeCooldown = 8;
+      }
+      if (driving && Vector3.Distance(dozer.position, guardRoot.position) < 2.25) {
+        guardAlive = false;
+        guardRoot.setEnabled(false);
+        product += 8;
+        heat = Math.min(100, heat + 15);
+        notify("RIVAL ENFORCER RUN OVER. His stash is yours: +8 units. Heat is rising.");
+      }
+    }
     if (driving) {
       // Mouse/touch look rotates the vehicle heading; A/D supplies an additional steering input.
       const mouseSteer = camera.rotation.y - dozer.rotation.y;

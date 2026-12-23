@@ -121,7 +121,7 @@ export function createVoxelMountainRange(scene:Scene,name:string,cx:number,cz:nu
   const mesh=new Mesh("voxel-"+name,scene),data=new VertexData();
   data.positions=p;data.indices=indices;data.colors=colors;
   const normals:number[]=[];VertexData.ComputeNormals(p,indices,normals);data.normals=normals;
-  data.applyToMesh(mesh,false);mesh.material=materialForVoxelMountains(scene);
+  data.applyToMesh(mesh,false);mesh.material=materialForVoxelMountains(scene);mesh.useVertexColors=true;
   mesh.isPickable=false;mesh.checkCollisions=false;mesh.receiveShadows=true;
   mesh.metadata={worldObjectId:"pimpala.voxel-mountain."+name,objectType:"voxel-mountain",voxelPitch:pitch,voxelColumns:nx*nz};
   return mesh;

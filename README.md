@@ -2,11 +2,17 @@
 
 A persistent, strange, multiplayer frontier civilization sandbox set on Pimpala.
 
+## World technology direction
+
+The intended explorable world is voxel-native: terrain, buildings, interiors, vegetation, props and destruction share a detailed geometric voxel foundation. Voxel cells can use triangulated, non-cubic models; NPCs may remain rigged models. See [Voxel World Foundation](./docs/VOXEL_WORLD_FOUNDATION.md) for the engine candidate, asset/resource research, inspection system and prototype acceptance gates.
+
 ## Current build
 
 The first browser-playable foundation is a Pimpala frontier scene built with Babylon.js and TypeScript. The Booty Bay blockout loads a modular Wild West main-street GLB (six storefront facades, boardwalks, saloon interior, jail, church, water tower and props) from its CC0 source CDN. The older procedural storefronts remain as a fallback if the asset host is unavailable. Walk with WASD, look with the mouse, hold Shift to run, and press E to interact.
 
-The first criminal-frontier gameplay slice is now wired into Booty Bay: a drivable Killdozer, a breakable rival distribution depot made from individual masonry cells, a patrolling rigged enforcer, a contraband stash, a fence buyer, territory capture and a cash/heat loop. Hold the blade against the depot to break its walls; unsupported masonry falls, and the roof gives way as the structure is damaged. Bribe the enforcer on foot or run him off with the dozer. This is a playable systems slice, not a claim that the full game is finished.\n\nThis is still an early environment integration, not the finished art direction or final asset library. Copperbluff Main Street is the preferred candidate for the long-term modular town kit; the current imported scene remains a rapid blockout. The Loose Goose loads a saloon facade with a bar, mirrored back-bar, card tables, chairs, piano, stove and spittoon. Its batwing doors animate and respond to E when approached. See [ASSET_PIPELINE.md](./ASSET_PIPELINE.md) and [ASSET_COMPARISON.md](./docs/ASSET_COMPARISON.md).
+The first criminal-frontier gameplay slice is now wired into Booty Bay: a drivable Killdozer, a breakable rival distribution depot made from individual masonry cells, a patrolling rigged enforcer, a contraband stash, a fence buyer, territory capture and a cash/heat loop. Hold the blade against the depot to break its walls; unsupported masonry falls, and the roof gives way as the structure is damaged. Bribe the enforcer on foot or run him off with the dozer. This is a playable systems slice, not a claim that the full game is finished.
+
+This is still an early environment integration, not the finished art direction or final asset library. Copperbluff Main Street is the preferred candidate for the long-term modular town kit; the current imported scene remains a rapid blockout. The Loose Goose loads a saloon facade with a bar, mirrored back-bar, card tables, chairs, piano, stove and spittoon. Its batwing doors animate and respond to E when approached. See [ASSET_PIPELINE.md](./ASSET_PIPELINE.md) and [ASSET_COMPARISON.md](./docs/ASSET_COMPARISON.md).
 
 ## Run locally
 

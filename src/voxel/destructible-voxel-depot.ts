@@ -75,7 +75,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
         const boundary = x === 0 || x === width - 1 || z === 0 || z === depth - 1;
         if (!boundary) continue;
         // Wide loading door and two high windows make the building traversable.
-        const frontDoor = z === 0 && x >= 19 && x <= 25 && y <= 5;
+        const frontDoor = z === 0 && x >= 15 && x <= 29 && y <= 14;
         const frontWindow = z === 0 && x >= 6 && x <= 12 && y >= 9 && y <= 12;
         const sideWindow = x === width - 1 && z >= 14 && z <= 21 && y >= 9 && y <= 12;
         if (frontDoor || frontWindow || sideWindow) continue;

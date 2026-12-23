@@ -78,7 +78,7 @@ export function installKilldozerGameplay(
   const dozer = new TransformNode("Pimpala Killdozer", scene);
   dozer.position.set(-5, 0, -15);
   dozer.rotation.y = 0;
-  createVoxelKilldozer(scene, dozer);
+  const voxelDozerMesh = createVoxelKilldozer(scene, dozer);
   dozer.setEnabled(true);
 
   // The target is a 24 cm voxel assembly with chunk-batched rendering
@@ -415,7 +415,7 @@ export function installKilldozerGameplay(
   updateHud();
   notify("A rival distribution depot has been marked on the outskirts. The Killdozer is parked nearby.");
   return {
-    getState: () => ({ driving, speed, cash, product, heat, demolished, totalBlocks: initialVoxelCells, claimed, guardAlive, guardLoaded, ...voxelDepot.getState() }),
+    getState: () => ({ driving, speed, cash, product, heat, demolished, totalBlocks: initialVoxelCells, claimed, guardAlive, guardLoaded, vehicleVoxelCount: voxelDozerMesh.metadata?.voxelCount ?? 0, ...voxelDepot.getState() }),
     dispose: () => {
       scene.onBeforeRenderObservable.remove(observer);
       window.removeEventListener("keydown", onKeyDown);

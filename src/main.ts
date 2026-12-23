@@ -587,7 +587,8 @@ let marlowModelLoaded = false;
 
 function setMarlowAnimation(name: "idle" | "walk" | "run") {
   const next = marlowAnimationGroups.find((group) => group.name.toLowerCase().includes(name));
-  if (!next || next === activeMarlowAnimation) return;
+  if (!next) { activeMarlowAnimation?.stop(); activeMarlowAnimation = null; return; }
+  if (next === activeMarlowAnimation) return;
   activeMarlowAnimation?.stop();
   next.start(true);
   activeMarlowAnimation = next;

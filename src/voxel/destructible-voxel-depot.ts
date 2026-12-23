@@ -218,7 +218,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
     }).filter((entry) =>
       entry.ahead > 1.55 && entry.ahead < range &&
       entry.lateral < halfWidth &&
-      entry.position.y > 0.25 && entry.position.y < 4.7
+      entry.position.y > 0.12 && entry.position.y < 4.7
     ).sort((a, b) => a.distance - b.distance).slice(0, 14);
 
     let removed = 0;

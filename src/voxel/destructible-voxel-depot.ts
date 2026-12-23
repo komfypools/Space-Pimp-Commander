@@ -477,3 +477,99 @@ ID  depot.cell:${x},${y},${z}`
     },
   };
 }
+
+type VehicleMaterial = "orange" | "yellow" | "track" | "steel" | "glass" | "dark";
+const vehicleColors: Record<VehicleMaterial, Color3> = {
+  orange: new Color3(0.79, 0.31, 0.10),
+  yellow: new Color3(0.98, 0.63, 0.12),
+  track: new Color3(0.075, 0.08, 0.085),
+  steel: new Color3(0.42, 0.46, 0.46),
+  glass: new Color3(0.12, 0.31, 0.37),
+  dark: new Color3(0.12, 0.13, 0.15),
+};
+
+/** A single batched, high-detail voxel mesh for the player's Killdozer. */
+export function createVoxelKilldozer(scene: Scene, parent: import("@babylonjs/core").TransformNode) {
+  const pitch = 0.12;
+  const cells = new Map<string, { x: number; y: number; z: number; material: VehicleMaterial }>();
+  const fillBox = (cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, material: VehicleMaterial) => {
+    const minX = Math.floor((cx - sx / 2) / pitch), maxX = Math.ceil((cx + sx / 2) / pitch);
+    const minY = Math.floor((cy - sy / 2) / pitch), maxY = Math.ceil((cy + sy / 2) / pitch);
+    const minZ = Math.floor((cz - sz / 2) / pitch), maxZ = Math.ceil((cz + sz / 2) / pitch);
+    for (let x = minX; x < maxX; x++) for (let y = minY; y < maxY; y++) for (let z = minZ; z < maxZ; z++) {
+      cells.set(key(x, y, z), { x, y, z, material });
+    }
+  };
+
+  // Main cast chassis, raised engine deck, enclosed operator cab and blade frame.
+  fillBox(0, 1.0, -0.05, 2.7, 0.8, 3.25, "orange");
+  fillBox(0, 1.55, 0.85, 2.35, 0.9, 1.65, "yellow");
+  fillBox(-0.82, 2.08, -0.82, 0.16, 1.55, 0.16, "yellow");
+  fillBox(0.82, 2.08, -0.82, 0.16, 1.55, 0.16, "yellow");
+  fillBox(0, 2.05, -1.52, 1.65, 1.45, 0.14, "orange");
+  fillBox(0, 2.25, -0.105, 1.42, 0.88, 0.045, "glass");
+  fillBox(0, 1.55, -0.12, 1.55, 0.22, 0.48, "dark");
+  fillBox(0, 2.94, -0.85, 2.05, 0.16, 1.65, "yellow");
+  fillBox(-1.18, 0.95, 1.75, 0.2, 0.22, 1.75, "steel");
+  fillBox(1.18, 0.95, 1.75, 0.2, 0.22, 1.75, "steel");
+  fillBox(0, 0.72, 2.45, 4.0, 1.15, 0.28, "steel");
+  fillBox(0, 0.15, 2.47, 4.06, 0.13, 0.34, "dark");
+
+  // Heavy continuous tracks with individually raised grousers and exposed rollers.
+  for (const side of [-1, 1]) {
+    fillBox(side * 1.53, 0.82, 0, 0.56, 1.15, 3.85, "track");
+    for (let tread = 0; tread < 12; tread++) {
+      const z = -1.72 + tread * 0.313;
+      fillBox(side * 1.55, 0.31, z, 0.64, 0.105, 0.19, "steel");
+      fillBox(side * 1.55, 1.33, z, 0.64, 0.105, 0.19, "steel");
+    }
+    for (let roller = 0; roller < 5; roller++) {
+      fillBox(side * 1.55, 0.82, -1.35 + roller * 0.67, 0.08, 0.52, 0.48, "dark");
+    }
+    fillBox(side * 0.72, 2.1, 0.72, 0.18, 0.7, 0.18, "dark");
+    fillBox(side * 0.62, 1.78, 1.48, 0.24, 0.16, 0.32, "steel");
+  }
+  // Cab trim, lights, radiator grille, hydraulic rams and blade edge.
+  for (let slat = 0; slat < 9; slat++) fillBox(-0.72 + slat * 0.18, 1.42, 1.69, 0.075, 0.42, 0.045, "dark");
+  for (const side of [-1, 1]) {
+    fillBox(side * 0.94, 1.85, 1.73, 0.18, 0.22, 0.12, "yellow");
+    fillBox(side * 1.12, 1.0, 2.1, 0.12, 0.12, 0.78, "steel");
+  }
+  fillBox(0, 2.98, -0.85, 1.72, 0.07, 1.34, "orange");
+  fillBox(0, 2.32, -0.06, 1.25, 0.08, 0.06, "dark");
+
+  const positions: number[] = [], normals: number[] = [], indices: number[] = [], vertexColors: number[] = [];
+  for (const cell of cells.values()) {
+    for (const face of faces) {
+      const [dx, dy, dz] = face.n;
+      if (cells.has(key(cell.x + dx, cell.y + dy, cell.z + dz))) continue;
+      const start = positions.length / 3;
+      const color = vehicleColors[cell.material];
+      const tint = 0.9 + (((cell.x * 19 + cell.y * 11 + cell.z * 5) % 9) / 8) * 0.16;
+      for (const vertex of face.v) {
+        positions.push((cell.x + vertex[0]) * pitch, (cell.y + vertex[1]) * pitch, (cell.z + vertex[2]) * pitch);
+        vertexColors.push(color.r * tint, color.g * tint, color.b * tint, 1);
+      }
+      indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+    }
+  }
+  VertexData.ComputeNormals(positions, indices, normals);
+  const data = new VertexData();
+  data.positions = positions;
+  data.indices = indices;
+  data.normals = normals;
+  data.colors = vertexColors;
+  const mesh = new Mesh("12cm voxel Killdozer", scene);
+  data.applyToMesh(mesh, true);
+  const material = new StandardMaterial("voxel Killdozer enamel and steel", scene);
+  material.diffuseColor = Color3.White();
+  material.specularColor = new Color3(0.24, 0.22, 0.18);
+  material.specularPower = 48;
+  mesh.material = material;
+  mesh.useVertexColors = true;
+  mesh.parent = parent;
+  mesh.isPickable = false;
+  mesh.checkCollisions = false;
+  mesh.metadata = { worldObjectId: "pimpala.booty-bay.killdozer", objectType: "voxel-vehicle", voxelPitch: pitch, voxelCount: cells.size };
+  return mesh;
+}

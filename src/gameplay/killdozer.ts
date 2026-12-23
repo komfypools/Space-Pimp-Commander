@@ -204,7 +204,7 @@ export function installKilldozerGameplay(
   const guardWaypoints = [new Vector3(-10.2, 0, 12.5), new Vector3(-10.2, 0, 16.2), new Vector3(-8.7, 0, 16.2), new Vector3(-8.7, 0, 12.5)];
   let guardNoticeCooldown = 0;
   function setGuardAnimation(name: "idle" | "walk" | "run") {
-    const next = guardAnimations.find((group) => group.name.toLowerCase().includes(name));
+    const next = guardAnimations.find((group) => group.name.toLowerCase().includes(name)) ?? (name === "idle" ? guardAnimations[0] : undefined);
     if (!next || next === guardActiveAnimation) return;
     guardActiveAnimation?.stop();
     next.start(true);
@@ -429,8 +429,8 @@ export function installKilldozerGameplay(
     keys.delete(key);
     if (key === " ") bladeDown = false;
   };
-  document.addEventListener("keydown", onKeyDown);
-  document.addEventListener("keyup", onKeyUp);
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
 
   const observer = scene.onBeforeRenderObservable.add(() => {
     const dt = Math.min(scene.getEngine().getDeltaTime() / 1000, 0.05);
@@ -544,8 +544,8 @@ export function installKilldozerGameplay(
     getState: () => ({ driving, speed, cash, product, heat, demolished, totalBlocks: blocks.length, claimed }),
     dispose: () => {
       scene.onBeforeRenderObservable.remove(observer);
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
       hud.remove();
       style.remove();
       dozer.dispose(false, true);

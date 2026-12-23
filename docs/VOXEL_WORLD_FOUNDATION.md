@@ -52,6 +52,19 @@ The important optimization is not making the world visually crude. It is avoidin
 - [ThreeNative procedural vegetation](https://threenative.com/docs/packages/procedural-vegetation) — MIT-licensed Arbor/forest-kit procedural generators documented by its package page; investigate as an offline source for tree silhouettes/branch layouts, then voxelize or use the results to seed voxel assemblies. This is Three.js-oriented, so do not assume direct Babylon integration.
 - [Duke Maps community levels](https://www.dukemaps.net/) and [Mapster32 / EDuke32](https://www.eduke32.com/) — use as level-design research: room sequencing, secrets, vertical routes, ambush spaces, readable landmarks, breakable set pieces and interactive architecture. Community maps are not automatically free assets. Do not redistribute map files, textures, sprites, sounds or other copyrighted game content without permission. Build original SPC spaces inspired by their design ideas; investigate a map parser/converter only if it can legally operate on user-provided files and extract layout semantics without bundling protected content.
 
+## First playable voxel proof
+
+The feature branch now contains an initial playable implementation in `src/voxel/destructible-voxel-depot.ts`, wired into the existing Killdozer loop:
+
+- The depot uses a 16-way refinement of the 2.5 m spatial lattice (`2.5 / 16 = 0.15625 m) cells), with stable integer cell coordinates.
+- Cells are grouped into a small number of material meshes. Exposed faces are triangulated with recessed chamfer rings; this is not one draw call or one physics body per voxel.
+- Foundation, masonry, steel supports and roof have separate material/durability data. Removing cells rebuilds visible geometry and collision.
+- The structural graph uses six face-adjacent links. Steel support piers anchor the upper assembly; severing the remaining load paths detaches unsupported wall/roof components, which fall as voxel geometry. The floor slab remains.
+- Right-click or touch long-press inspects the actual hit cell and displays its coordinates, stable ID, material, durability, role and owner.
+- The existing Killdozer, NPC, contraband, fence-sale and territory loop remains in place.
+
+This is a vertical-slice proof, not yet a conversion of the entire Booty Bay environment. The surrounding terrain, town kit, vehicle and loose props still use the previous scene assets. Keep the branch isolated until the build and desktop/mobile gameplay are verified; do not replace the full scene or merge to `main` based only on this first structure.
+
 ## Prototype gates before replacing the current game scene
 
 1. Install the Vlox packages on this branch and compile against the selected Babylon version (the prior engine direction is Babylon 9.15; do not silently remain on Babylon 8).

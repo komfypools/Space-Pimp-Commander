@@ -761,7 +761,7 @@ function startFrontier() {
   document.querySelector<HTMLElement>(".intro")!.classList.add("dismissed");
   document.body.classList.add("frontier-started");
   const touchLayout = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760;
-  focusFrontierCanvas(!touchLayout);
+  focusFrontierCanvas(!touchLayout && !isE2E);
   showToast("Booty Bay is a long way from anywhere. Enjoy the view.");
 }
 document.querySelector<HTMLButtonElement>("#enter")!.addEventListener("click", startFrontier);

@@ -37,6 +37,7 @@ declare global {
         npcModelLoaded: boolean;
         npcAnimationNames: string[];
         identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
+        killdozer: { driving: boolean; speed: number; cash: number; product: number; heat: number; demolished: number; totalBlocks: number; claimed: boolean; guardAlive: boolean; guardLoaded: boolean };
       };
       teleportToSaloon: () => void;
       teleportToHost: () => void;
@@ -849,6 +850,7 @@ if (import.meta.env.MODE === "e2e") {
       natureReady: frontierNatureReady,
       mountainRangeCount: mountainRanges.length,
       identity: identity.snapshot(),
+      killdozer: killdozerGameplay.getState(),
     }),
     teleportToSaloon: () => {
       camera.position.copyFrom(new Vector3(saloonEntrance.x, 1.8, saloonEntrance.z - 1.5));

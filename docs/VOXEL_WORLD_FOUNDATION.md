@@ -111,3 +111,12 @@ The Killdozer itself is a single batched 12 cm voxel mesh with a cast chassis, e
 - [ ] Sustained mobile frame time and thermal behavior are measured before choosing the final renderer/voxel pitch.
 
 The feature branch is not the live Pages build. Do not merge into `main` until the browser gate passes and the mobile performance gate has been exercised.
+
+
+## Browser verification notes
+
+The focused Chromium demolition test now passes: the dozer can be entered, driven toward the depot with the blade engaged, and it removes voxel cells while producing structural debris. The test also checks the 0.15625 m depot voxel pitch and the voxel-built vehicle count.
+
+The browser CI runner uses SwiftShader software rendering and runs the full scene at a much lower frame rate than a hardware GPU. In E2E mode only, the Killdozer simulation therefore uses a bounded 250 ms update cap so the automated playthrough advances in real time; normal builds retain the 100 ms cap. The vehicle uses a third-person chase camera, avoiding the previous opaque windshield view.
+
+The focused demolition test is green on the feature branch. The complete gameplay/mobile smoke suite is the next CI gate; physical Android GPU/thermal performance still requires an actual device run.

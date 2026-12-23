@@ -234,11 +234,23 @@ export function installKilldozerGameplay(
       : "B ENTER KILLDOZER · E EXPLORE · F INHABIT · G SELL AT FENCE";
   }
 
+  function updateDozerCamera() {
+    const forward = new Vector3(Math.sin(dozer.rotation.y), 0, Math.cos(dozer.rotation.y));
+    // Third-person chase camera: stay behind the blade and above the cab.
+    // The previous in-cab camera sat inside opaque voxel glass and hid the world.
+    camera.position.set(
+      dozer.position.x - forward.x * 7.2,
+      dozer.position.y + 4.15,
+      dozer.position.z - forward.z * 7.2,
+    );
+    camera.rotation.y = dozer.rotation.y;
+  }
+
   function toggleDriving() {
     driving = !driving;
     if (driving) {
-      camera.position.copyFrom(dozer.position.add(new Vector3(0, 2.35, -0.45)));
-      camera.rotation.set(0, dozer.rotation.y, 0);
+      updateDozerCamera();
+      camera.rotation.x = 0.24;
       camera.speed = 0;
       camera.checkCollisions = false;
       notify("KILLDOZER ONLINE. Drive to the rival depot. Hold SPACE to lower the blade.");
@@ -390,8 +402,7 @@ export function installKilldozerGameplay(
       next.x = Math.max(-34, Math.min(34, next.x));
       next.z = Math.max(-30, Math.min(60, next.z));
       dozer.position.copyFrom(next);
-      camera.position.set(dozer.position.x, dozer.position.y + 2.35, dozer.position.z - 0.45);
-      camera.rotation.y = dozer.rotation.y;
+      updateDozerCamera();
       camera.rotation.x = Math.max(-0.8, Math.min(0.8, camera.rotation.x));
       if (bladeDown && Math.abs(speed) > 0.7 && hitCooldown <= 0) {
         damageDepot();

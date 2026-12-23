@@ -152,7 +152,7 @@ export function installKilldozerGameplay(
   // Large painted sign makes the target legible from the approach road.
   const signTexture = new DynamicTexture("rival depot sign texture", { width: 768, height: 256 }, scene, false);
   signTexture.hasAlpha = true;
-  const signCtx = signTexture.getContext();
+  const signCtx = signTexture.getContext() as unknown as CanvasRenderingContext2D;
   signCtx.fillStyle = "#241d1c";
   signCtx.fillRect(0, 0, 768, 256);
   signCtx.strokeStyle = "#e4a14f";
@@ -170,6 +170,7 @@ export function installKilldozerGameplay(
   signMat.emissiveColor = new Color3(0.24, 0.12, 0.04);
   const sign = MeshBuilder.CreatePlane("rival depot sign", { width: 7.6, height: 2.4 }, scene);
   sign.position.set(depotCenter.x, 5.95, depotCenter.z - 3.68);
+  sign.rotation.y = Math.PI;
   sign.material = signMat;
   sign.parent = depotRoot;
   sign.isPickable = false;
@@ -183,6 +184,7 @@ export function installKilldozerGameplay(
   fencePost.parent = fence;
   const fenceSign = MeshBuilder.CreatePlane("fence buyer sign", { width: 2.0, height: 0.65 }, scene);
   fenceSign.position.set(0, 2.15, -0.62);
+  fenceSign.rotation.y = Math.PI;
   fenceSign.material = palette.neon;
   fenceSign.parent = fence;
 
@@ -212,7 +214,7 @@ export function installKilldozerGameplay(
   const mobileActions = document.querySelector<HTMLElement>(".mobile-actions");
   const mobileButtons: HTMLButtonElement[] = [];
   if (mobileActions) {
-    for (const [label, action] of [["DOZER", "dozer"], ["BLADE", "blade"]] as const) {
+    for (const [label, action] of [["DOZER", "dozer"], ["BLADE", "blade"], ["DEAL", "deal"]] as const) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "kd-mobile-button";
@@ -222,6 +224,8 @@ export function installKilldozerGameplay(
       mobileButtons.push(button);
       if (action === "dozer") {
         button.addEventListener("click", () => toggleDriving());
+      } else if (action === "deal") {
+        button.addEventListener("click", () => sellProduct());
       } else {
         button.addEventListener("pointerdown", (event) => { event.preventDefault(); bladeDown = true; button.classList.add("active"); });
         const release = () => { bladeDown = false; button.classList.remove("active"); };
@@ -397,6 +401,7 @@ export function installKilldozerGameplay(
       if (!block.mesh.isEnabled()) continue;
       if (!block.falling && block.gy > 0 && !blockMap.has(keyOf(block.gx, block.gy - 1, block.gz))) {
         block.falling = true;
+        blockMap.delete(keyOf(block.gx, block.gy, block.gz));
       }
       if (block.falling) {
         block.fallSpeed += 15 * dt;

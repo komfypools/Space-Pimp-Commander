@@ -85,7 +85,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
         const boundary = x === 0 || x === width - 1 || z === 0 || z === depth - 1;
         if (!boundary) continue;
         // Wide loading door and two high windows make the building traversable.
-        const frontDoor = z === 0 && x >= 15 && x <= 29 && y <= 14;
+        const frontDoor = z === 0 && x >= 19 && x <= 25 && y <= 14;
         const frontWindow = z === 0 && x >= 6 && x <= 12 && y >= 9 && y <= 12;
         const sideWindow = x === width - 1 && z >= 14 && z <= 21 && y >= 9 && y <= 12;
         if (frontDoor) continue;
@@ -323,6 +323,24 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
     return collapsed;
   }
 
+  function damageSphere(origin: Vector3, radius = 2.4, strength = 2.8) {
+    let removed = 0;
+    for (const cell of [...cells.values()]) {
+      if (cell.y === 0) continue;
+      const distance = Vector3.Distance(worldPosition(cell), origin);
+      if (distance >= radius) continue;
+      cell.hp -= strength * (1 - distance / radius);
+      if (cell.hp <= 0) {
+        cells.delete(key(cell.x, cell.y, cell.z));
+        removed++;
+      }
+    }
+    if (!removed) return { removed: 0, collapsed: 0 };
+    const collapsed = detachUnsupported();
+    rebuild();
+    return { removed, collapsed };
+  }
+
   function damageFront(origin: Vector3, forward: Vector3, range = 4.8, halfWidth = 2.1) {
     const direction = forward.clone();
     direction.y = 0;
@@ -420,6 +438,7 @@ ID  depot.cell:${x},${y},${z}`
 
   return {
     damageFront,
+    damageSphere,
     update,
     getState: () => ({ remainingCells: cells.size, fallingAssemblies: falling.length, voxelPitch: pitch }),
     dispose() {

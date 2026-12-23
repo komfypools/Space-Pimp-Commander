@@ -433,7 +433,7 @@ export function installKilldozerGameplay(
   window.addEventListener("keyup", onKeyUp);
 
   const observer = scene.onBeforeRenderObservable.add(() => {
-    const dt = Math.min(scene.getEngine().getDeltaTime() / 1000, 0.05);
+    const dt = Math.min(scene.getEngine().getDeltaTime() / 1000, 0.1);
     hitCooldown = Math.max(0, hitCooldown - dt);
     if (guardAlive && guardLoaded) {
       const guardTarget = guardWaypoints[guardWaypoint];

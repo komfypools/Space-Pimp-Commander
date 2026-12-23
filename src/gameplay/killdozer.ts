@@ -190,8 +190,7 @@ export function installKilldozerGameplay(
   fencePost.material = palette.dark;
   fencePost.parent = fence;
   const fenceSign = MeshBuilder.CreatePlane("fence buyer sign", { width: 2.0, height: 0.65 }, scene);
-  fenceSign.position.set(0, 2.15, -0.62);
-  fenceSign.rotation.y = Math.PI;
+  fenceSign.position.set(0, 2.15, 0.62);
   fenceSign.material = palette.neon;
   fenceSign.parent = fence;
 

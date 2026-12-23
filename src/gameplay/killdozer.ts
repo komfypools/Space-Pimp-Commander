@@ -147,8 +147,8 @@ export function installKilldozerGameplay(
   const signMat = new StandardMaterial("rival depot sign material", scene);
   signMat.diffuseTexture = signTexture;
   signMat.emissiveColor = new Color3(0.24, 0.12, 0.04);
-  const sign = MeshBuilder.CreatePlane("rival depot sign", { width: 7.6, height: 2.4 }, scene);
-  sign.position.set(depotCenter.x, 5.95, depotCenter.z - 3.68);
+  const sign = MeshBuilder.CreatePlane("rival depot sign", { width: 6.4, height: 1.25 }, scene);
+  sign.position.set(depotCenter.x, 4.85, depotCenter.z - 3.12);
   sign.rotation.y = Math.PI;
   sign.material = signMat;
   sign.parent = depotRoot;

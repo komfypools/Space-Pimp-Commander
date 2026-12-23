@@ -14,6 +14,7 @@ type GameState = {
   natureReady: boolean;
   mountainRangeCount: number;
   identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
+  killdozer: { driving: boolean; speed: number; cash: number; product: number; heat: number; demolished: number; totalBlocks: number; claimed: boolean; guardAlive: boolean; guardLoaded: boolean };
 };
 
 declare global {
@@ -192,6 +193,26 @@ test("Marlow, local desert assets, and procedural mountain ranges load", async (
   expect(await page.evaluate(() => window.__SPC_E2E__!.getState().mountainRangeCount)).toBe(4);
   const ranges = await page.evaluate(() => window.__SPC_E2E__!.getState().mountainRangeCount);
   expect(ranges).toBe(4);
+});
+
+test("Killdozer can reach and physically demolish the rival depot", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.goto("/");
+  await page.getByRole("button", { name: /enter the frontier/i }).click();
+  await page.keyboard.press("b");
+  await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().killdozer.driving)).toBe(true);
+
+  await page.keyboard.down("w");
+  await page.keyboard.down("Space");
+  await page.waitForTimeout(5200);
+  await page.keyboard.up("Space");
+  await page.keyboard.up("w");
+
+  const result = await page.evaluate(() => window.__SPC_E2E__!.getState().killdozer);
+  expect(result.demolished, "blade should remove actual depot masonry cells").toBeGreaterThan(0);
+  expect(result.totalBlocks).toBeGreaterThan(40);
+  expect(pageErrors, "uncaught browser errors during demolition").toEqual([]);
 });
 
 test("the universal spatial substrate diagnostic reveals the live node lattice", async ({ page }) => {

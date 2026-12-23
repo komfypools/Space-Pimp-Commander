@@ -415,7 +415,7 @@ export function installKilldozerGameplay(
   updateHud();
   notify("A rival distribution depot has been marked on the outskirts. The Killdozer is parked nearby.");
   return {
-    getState: () => ({ driving, speed, cash, product, heat, demolished, totalBlocks: initialVoxelCells, claimed, guardAlive, guardLoaded, vehicleVoxelCount: voxelDozerMesh.metadata?.voxelCount ?? 0, ...voxelDepot.getState() }),
+    getState: () => ({ driving, speed, cash, product, heat, demolished, totalBlocks: initialVoxelCells, claimed, guardAlive, guardLoaded, vehicleVoxelCount: voxelDozerMesh.metadata?.voxelCount ?? 0, dozerPosition: { x: dozer.position.x, z: dozer.position.z }, ...voxelDepot.getState() }),
     dispose: () => {
       scene.onBeforeRenderObservable.remove(observer);
       window.removeEventListener("keydown", onKeyDown);

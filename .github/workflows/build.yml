@@ -2,7 +2,7 @@ name: Build game
 
 on:
   push:
-    branches: [main]
+    branches: [main, voxel-world-detail-pass]
     paths:
       - "src/**"
       - "scripts/**"

@@ -442,7 +442,8 @@ export function installKilldozerGameplay(
         if (depotDistance < 6.2 && !bladeDown) speed *= 0.68;
       }
     }
-    voxelDepot.update(dt);\n    collectCrates();
+    voxelDepot.update(dt);
+    collectCrates();
     if (heat > 0) heat = Math.max(0, heat - dt * 0.06);
     hudTimer += dt;
     if (hudTimer > 0.2) {
@@ -462,7 +463,8 @@ export function installKilldozerGameplay(
       hud.remove();
       style.remove();
       dozer.dispose(false, true);
-      depotRoot.dispose(false, true);\n      voxelDepot.dispose();
+      depotRoot.dispose(false, true);
+      voxelDepot.dispose();
       fence.dispose(false, true);
       mobileButtons.forEach((button) => button.remove());
     },

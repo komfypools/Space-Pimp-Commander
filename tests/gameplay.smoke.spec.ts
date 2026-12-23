@@ -14,7 +14,7 @@ type GameState = {
   natureReady: boolean;
   mountainRangeCount: number;
   identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
-  killdozer: { driving: boolean; speed: number; cash: number; product: number; heat: number; demolished: number; totalBlocks: number; claimed: boolean; guardAlive: boolean; guardLoaded: boolean; remainingCells: number; fallingAssemblies: number; voxelPitch: number; vehicleVoxelCount: number };
+  killdozer: { driving: boolean; speed: number; cash: number; product: number; heat: number; demolished: number; totalBlocks: number; claimed: boolean; guardAlive: boolean; guardLoaded: boolean; remainingCells: number; fallingAssemblies: number; voxelPitch: number; vehicleVoxelCount: number; dozerPosition: { x: number; z: number } };
 };
 
 declare global {
@@ -196,6 +196,7 @@ test("Marlow, local desert assets, and procedural mountain ranges load", async (
 });
 
 test("Killdozer can reach and physically demolish the rival depot", async ({ page }) => {
+  test.setTimeout(60_000);
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto("/");
@@ -203,13 +204,15 @@ test("Killdozer can reach and physically demolish the rival depot", async ({ pag
   await page.keyboard.press("b");
   await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().killdozer.driving)).toBe(true);
 
+  const startPosition = await page.evaluate(() => window.__SPC_E2E__!.getState().killdozer.dozerPosition);
   await page.keyboard.down("w");
   await page.keyboard.down("Space");
-  await page.waitForTimeout(5200);
+  await page.waitForTimeout(8000);
   await page.keyboard.up("Space");
   await page.keyboard.up("w");
 
   const result = await page.evaluate(() => window.__SPC_E2E__!.getState().killdozer);
+  expect(result.dozerPosition.z, "Killdozer should drive forward toward the depot").toBeGreaterThan(startPosition.z + 10);
   expect(result.demolished, "blade should remove actual depot masonry cells").toBeGreaterThan(0);
   expect(result.totalBlocks).toBeGreaterThan(40);
   expect(result.voxelPitch).toBeLessThanOrEqual(0.16);

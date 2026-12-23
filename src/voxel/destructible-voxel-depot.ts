@@ -46,7 +46,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   const falling: FallingChunk[] = [];
   const materials = new Map<MaterialKey, StandardMaterial>();
 
-  for (const [name, color] of Object.entries(colors) as [MaterialKey, Color3][]) {
+  const materialEntries: Array<[MaterialKey, Color3]> = [\n    ["foundation", colors.foundation], ["masonry", colors.masonry],\n    ["masonryAlt", colors.masonryAlt], ["steel", colors.steel], ["roof", colors.roof],\n  ];\n  for (const [name, color] of materialEntries) {
     const material = new StandardMaterial(`voxel-depot-${name}`, scene);
     material.diffuseColor = color;
     material.specularColor = new Color3(0.12, 0.11, 0.1);
@@ -282,7 +282,7 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   const canvas = scene.getEngine().getRenderingCanvas();
   const inspectVoxel = (event: MouseEvent) => {
     event.preventDefault();
-    const pick = scene.pick(scene.pointerX, scene.pointerY, (mesh) => staticMeshes.includes(mesh));
+    const pick = scene.pick(scene.pointerX, scene.pointerY, (mesh) => mesh instanceof Mesh && staticMeshes.includes(mesh));
     if (!pick?.hit || !pick.pickedPoint) return;
     const normal = pick.getNormal(true) ?? Vector3.Zero();
     const point = pick.pickedPoint.subtract(normal.scale(0.025));

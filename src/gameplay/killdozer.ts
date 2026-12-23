@@ -41,6 +41,7 @@ export function installKilldozerGameplay(
     wood: material("contraband-crate", new Color3(0.38, 0.22, 0.12)),
     neon: material("fence-neon", new Color3(0.38, 0.9, 0.55), true),
   };
+  palette.glass.alpha = 0.28;
   function material(name: string, color: Color3, emissive = false) {
     const result = new StandardMaterial(name, scene);
     result.diffuseColor = color;
@@ -97,8 +98,11 @@ export function installKilldozerGameplay(
   };
   part("dozer lower chassis", new Vector3(2.7, 0.8, 3.25), new Vector3(0, 1.0, -0.05), palette.chassis);
   part("dozer engine hood", new Vector3(2.35, 0.9, 1.65), new Vector3(0, 1.55, 0.85), palette.yellow);
-  part("dozer cab", new Vector3(1.8, 1.65, 1.45), new Vector3(0, 2.05, -0.85), palette.chassis);
-  part("dozer windshield", new Vector3(1.42, 0.88, 0.045), new Vector3(0, 2.25, -0.105), palette.glass);
+  part("cab left pillar", new Vector3(0.16, 1.55, 0.16), new Vector3(-0.82, 2.08, -0.82), palette.yellow);
+  part("cab right pillar", new Vector3(0.16, 1.55, 0.16), new Vector3(0.82, 2.08, -0.82), palette.yellow);
+  part("cab rear bulkhead", new Vector3(1.65, 1.45, 0.14), new Vector3(0, 2.05, -1.52), palette.chassis);
+  part("cab windshield", new Vector3(1.42, 0.88, 0.045), new Vector3(0, 2.25, -0.105), palette.glass);
+  part("cab dashboard", new Vector3(1.55, 0.22, 0.48), new Vector3(0, 1.55, -0.12), palette.dark);
   part("dozer roof", new Vector3(2.05, 0.16, 1.65), new Vector3(0, 2.94, -0.85), palette.yellow);
   part("dozer blade arms", new Vector3(0.2, 0.22, 1.75), new Vector3(-1.18, 0.95, 1.75), palette.steel);
   part("dozer blade arm right", new Vector3(0.2, 0.22, 1.75), new Vector3(1.18, 0.95, 1.75), palette.steel);

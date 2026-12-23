@@ -46,7 +46,11 @@ export function createDestructibleVoxelDepot(scene: Scene, center: Vector3) {
   const falling: FallingChunk[] = [];
   const materials = new Map<MaterialKey, StandardMaterial>();
 
-  const materialEntries: Array<[MaterialKey, Color3]> = [\n    ["foundation", colors.foundation], ["masonry", colors.masonry],\n    ["masonryAlt", colors.masonryAlt], ["steel", colors.steel], ["roof", colors.roof],\n  ];\n  for (const [name, color] of materialEntries) {
+  const materialEntries: Array<[MaterialKey, Color3]> = [
+    ["foundation", colors.foundation], ["masonry", colors.masonry],
+    ["masonryAlt", colors.masonryAlt], ["steel", colors.steel], ["roof", colors.roof],
+  ];
+  for (const [name, color] of materialEntries) {
     const material = new StandardMaterial(`voxel-depot-${name}`, scene);
     material.diffuseColor = color;
     material.specularColor = new Color3(0.12, 0.11, 0.1);

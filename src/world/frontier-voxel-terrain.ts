@@ -76,8 +76,8 @@ export function createFrontierVoxelTerrain(scene:Scene,material:PBRMaterial,opti
   return {chunks,cells:cellsPerAxis*cellsPerAxis,exposedFaces,pitch};
 }
 
-export function createVoxelMountainRange(scene:Scene,name:string,cx:number,cz:number,width:number,depth:number,rotation:number,seed:number):Mesh {
-  const pitch=1.25, nx=Math.ceil(width/pitch), nz=Math.ceil(depth/pitch), heights=new Float32Array(nx*nz);
+export function createVoxelMountainRange(scene:Scene,name:string,cx:number,cz:number,width:number,depth:number,rotation:number,seed:number,pitch=1.25):Mesh {
+  const nx=Math.ceil(width/pitch), nz=Math.ceil(depth/pitch), heights=new Float32Array(nx*nz);
   const cos=Math.cos(rotation), sin=Math.sin(rotation);
   const hAt=(x:number,z:number)=>{
     const u=x/nx*2-1,v=z/nz*2-1;

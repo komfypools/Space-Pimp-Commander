@@ -22,7 +22,7 @@ import "@babylonjs/loaders";
 import { createBootyBayIdentitySimulation } from "./simulation/identity";
 import { installSubstrateDiagnostic } from "./spatial-substrate/diagnostic";
 import { installKilldozerGameplay } from "./gameplay/killdozer";
-import { createFrontierVoxelTerrain } from "./world/frontier-voxel-terrain";
+import { createFrontierVoxelTerrain, createVoxelMountainRange } from "./world/frontier-voxel-terrain";
 
 declare global {
   interface Window {
@@ -374,6 +374,14 @@ const mountainRanges = [
   buildMountainRange("Sunspine eastern range", 84, 4, 110, 43, Math.PI / 2 - 0.05, 431),
 ];
 console.info("Procedural mountain ranges generated:", mountainRanges.length, "heightfield meshes");
+for (const range of mountainRanges) range.setEnabled(false);
+const voxelMountainRanges = [
+  createVoxelMountainRange(scene,"Copperback",0,81,112,42,.03,101),
+  createVoxelMountainRange(scene,"Redglass",-5,-83,118,44,-.06,209),
+  createVoxelMountainRange(scene,"Cinderwall",-82,1,106,42,Math.PI/2+.04,317),
+  createVoxelMountainRange(scene,"Sunspine",84,4,110,43,Math.PI/2-.05,431),
+];
+console.info("Voxel mountain ranges generated:",voxelMountainRanges.length,"chunked voxel meshes");
 const moonMat = mat("bustoria pale moon", "#d7b99b", 1);
 const moon = sphere("Bustoria rising", new Vector3(37, 24, 65), 10, moonMat, 18);
 moon.scaling.y = 0.9;
@@ -853,7 +861,7 @@ if (import.meta.env.MODE === "e2e") {
       npcAnimationNames: marlowAnimationGroups.map((group) => group.name),
       hostDetailMeshes: marlowRoot.getChildMeshes(false).length,
       natureReady: frontierNatureReady,
-      mountainRangeCount: mountainRanges.length,
+      mountainRangeCount: voxelMountainRanges.length,
       voxelTerrain: { cells: frontierVoxelTerrain.cells, exposedFaces: frontierVoxelTerrain.exposedFaces, pitch: frontierVoxelTerrain.pitch, chunks: frontierVoxelTerrain.chunks.length },
       identity: identity.snapshot(),
       killdozer: killdozerGameplay.getState(),

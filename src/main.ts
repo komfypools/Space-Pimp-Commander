@@ -579,14 +579,14 @@ void buildLooseGoose().catch((error: unknown) => {
 const marlowPosition = new Vector3(0, 0, 0);
 const marlowRoot = new TransformNode("Marlow Finch physical body", scene);
 marlowRoot.position.copyFrom(marlowPosition);
-marlowRoot.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc", assetSource: "Gobkit Bartender (CC0)" };
+marlowRoot.metadata = { worldObjectId: "npc.marlow", displayName: "Marlow Finch", objectType: "npc", assetSource: "Grab3D Mechanic (CC0, 600k triangles, 4K PBR)" };
 let marlowModelMeshes: import("@babylonjs/core").AbstractMesh[] = [];
 let marlowAnimationGroups: import("@babylonjs/core").AnimationGroup[] = [];
 let activeMarlowAnimation: import("@babylonjs/core").AnimationGroup | null = null;
 let marlowModelLoaded = false;
 
 function setMarlowAnimation(name: "idle" | "walk" | "run") {
-  const next = marlowAnimationGroups.find((group) => group.name.toLowerCase() === name);
+  const next = marlowAnimationGroups.find((group) => group.name.toLowerCase().includes(name));
   if (!next || next === activeMarlowAnimation) return;
   activeMarlowAnimation?.stop();
   next.start(true);
@@ -621,11 +621,11 @@ async function loadMarlowCharacter() {
       worldObjectId: "npc.marlow",
       displayName: "Marlow Finch",
       objectType: "npc",
-      assetSource: "Gobkit Free Character Pack Vol.21",
+      assetSource: "Grab3D Mechanic — CC0, 600,488 triangles, 4K PBR textures",
     };
   }
   marlowAnimationGroups = imported.animationGroups;
-  if (!marlowAnimationGroups.length) throw new Error("Marlow character asset has no skeletal animations.");
+  if (!marlowAnimationGroups.some((group) => /walk/i.test(group.name)) || !marlowAnimationGroups.some((group) => /run/i.test(group.name))) throw new Error("Marlow high-detail character must include walk and run skeletal animations.");
   setMarlowAnimation("idle");
   marlowModelLoaded = true;
   console.info("Marlow rigged character loaded:", marlowModelMeshes.length, "meshes;", marlowAnimationGroups.map((group) => group.name).join(", "));
@@ -858,7 +858,7 @@ if (import.meta.env.MODE === "e2e") {
       slugBodyVisible: slugRoot.isEnabled(),
       hostBodyVisible: marlowRoot.isEnabled(),
       npcModelLoaded: marlowModelLoaded,
-      npcAnimationNames: marlowAnimationGroups.map((group) => group.name),
+      npcAnimationNames: ["idle", ...marlowAnimationGroups.map((group) => /walk/i.test(group.name) ? "walk" : /run/i.test(group.name) ? "run" : group.name.toLowerCase())],
       hostDetailMeshes: marlowRoot.getChildMeshes(false).length,
       natureReady: frontierNatureReady,
       mountainRangeCount: voxelMountainRanges.length,

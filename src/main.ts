@@ -37,7 +37,7 @@ declare global {
         npcModelLoaded: boolean;
         npcAnimationNames: string[];
         identity: { activeHostId: string | null; hosts: Array<{ id: string; name: string; memories: string[]; inventory: string[]; inhabited: boolean; inhabitationCount: number }> };
-        killdozer: { driving: boolean; speed: number; cash: number; product: number; heat: number; demolished: number; totalBlocks: number; claimed: boolean; guardAlive: boolean; guardLoaded: boolean; remainingCells: number; fallingAssemblies: number; voxelPitch: number; vehicleVoxelCount: number };
+        killdozer: { driving: boolean; speed: number; cash: number; product: number; heat: number; demolished: number; totalBlocks: number; claimed: boolean; guardAlive: boolean; guardLoaded: boolean; remainingCells: number; fallingAssemblies: number; voxelPitch: number; vehicleVoxelCount: number; dozerPosition: { x: number; z: number } };
       };
       teleportToSaloon: () => void;
       teleportToHost: () => void;

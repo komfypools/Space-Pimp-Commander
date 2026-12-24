@@ -32,6 +32,8 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run gameplay and automated benchmark tests
+        env:
+          SPC_DEEP_BENCHMARK: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         run: npm run test:e2e -- --retries=0
       - name: Publish benchmark summary
         if: always()

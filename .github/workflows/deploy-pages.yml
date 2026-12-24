@@ -8,6 +8,7 @@ on:
       - "public/**"
       - "scripts/**"
       - "index.html"
+      - "benchmark.html"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"

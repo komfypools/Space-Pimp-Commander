@@ -106,7 +106,7 @@ test.skip(!process.env.SPC_DEEP_BENCHMARK, "deep tier/effects matrix runs nightl
       expect(report.fps_avg, report.pass || "average FPS missing").toBeGreaterThan(0);
       expect(report.frame_time_p95_ms, report.pass || "p95 frame time missing").toBeGreaterThan(0);
       expect(report.errors, report.pass || "benchmark reported errors").toEqual([]);
-      results.push({ tier: report.features?.tier || "unknown", profile: report.run_history?.at(-1)?.profile || "unknown", report });
+      const history = report.run_history as Array<{ profile?: string }>;\n      results.push({ tier: report.features?.tier || "unknown", profile: history.at(-1)?.profile || "unknown", report });
     };
     const startButton = async (selector: string) => {
       const previous = await page.locator("#report").textContent();

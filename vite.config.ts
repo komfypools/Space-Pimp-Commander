@@ -10,6 +10,7 @@ export default defineConfig({
         benchmark: resolve(process.cwd(), "benchmark.html"),
         voxelVolume: resolve(process.cwd(), "voxel-volume.html"),
         graphicsFrontier: resolve(process.cwd(), "graphics-frontier.html"),
+        combinedFrontier: resolve(process.cwd(), "combined-frontier.html"),
       },
     },
   },

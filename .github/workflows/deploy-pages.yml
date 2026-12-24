@@ -19,6 +19,7 @@ on:
       - "tsconfig.json"
       - "vite.config.ts"
       - ".github/workflows/deploy-pages.yml"
+      - ".github/workflows/deploy-voxel-slice.yml"
   workflow_dispatch:
 
 permissions:

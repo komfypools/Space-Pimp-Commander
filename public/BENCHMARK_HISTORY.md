@@ -35,4 +35,19 @@ These Babylon.js runs use a voxel-style heightfield/surface mesh, not a full 3D 
 The separate voxel-volume.html test is designed to measure occupied/empty XYZ cells, a carved cave, an overhang arch, greedy meshing, spherical destructive edits and remeshing. It records build/edit/remesh time, occupancy, visible quads/triangles and sustained FPS. Start at 24³ or 32³ on mobile; 48³ and 64³ are deliberate stress tests.
 
 ## 3D volume test runs
-_No user-run 3D volume result recorded yet._
+### Android Chrome 159 / WebGPU — 64³ stress run
+- Device report: Android 10 UA, 4 hardware threads, 4 GB browser-reported device memory.
+- Chunk: 64 × 64 × 64 = 262,144 possible cells; voxel pitch 0.25 m; volume extent 16 m.
+- Initial occupancy: 79,489 voxels (30.32%); after edit: 68,437 (26.11%).
+- Destructive edit removed 11,052 voxels (13.90% of initially occupied cells).
+- Greedy output: 2,267 quads / 4,534 triangles; 1 draw mesh.
+- Initial build: 156.3 ms; destruction operation: 0 ms reported; remesh: 15 ms.
+- 60-second FPS capture: 59 samples; average 75.35 FPS; median 72.98 FPS; minimum 57.60 FPS; maximum 105 FPS. 57/59 samples were at least 60 FPS.
+- Errors: 0.
+
+### Interpretation
+- This is the first recorded true 3D editable-volume result, and the first 64³ stress run.
+- The volume contains 262,144 possible cells, but only 2,267 greedy surface quads were sent to the renderer. This demonstrates why exposed-face merging is important: raw voxel count is not the same as rendered polygon count.
+- A single draw mesh and 15 ms remesh after removing 11,052 occupied cells are promising for destructible terrain. The reported 0 ms destruction time likely reflects timer granularity or the edit operation being cheaper than the remesh; retain it as reported rather than treating it as a measured zero-cost operation.
+- Sustained performance is near 60 FPS at the low end, with a 75.35 FPS mean. The two samples below 60 FPS are 57.78 and 57.60.
+- This is one chunk and one device/browser configuration, not proof of unlimited world scale. Next priorities: multi-chunk seams, edits crossing chunk boundaries, asynchronous/worker meshing, streaming, and memory pressure at larger concurrent chunk counts.

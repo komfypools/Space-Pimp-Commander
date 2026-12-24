@@ -26,3 +26,10 @@ Status: first browser prototype implemented; candidate production architecture n
 ## Acceptance scope for this first slice
 
 A passing browser test means the sample GLB can load, be inspected, converted into a material-grouped voxel preview, and exported with a semantic sidecar. It does not mean the output is production-ready or that functional buildings have been generated.
+
+
+## Repository asset-library integration
+
+The workbench reads `public/assets/copperbluff/asset-manifest.json` and builds its model picker from the actual runtime GLBs in `public/assets/copperbluff/models/`. The source kit contains 46 CC0 GLBs (17 building modules, 7 assembled buildings, 22 street/interior props; 21,732 manifest triangles). Every listed model can be loaded and voxelized from the workbench. Demo-reference models are no longer the default test source.
+
+The browser tests explicitly load a repository prop (`town_barrel.glb`) and an assembled building (`town_saloon.glb`).

@@ -3,10 +3,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import "./lab.css";
 
+const BASE = import.meta.env.BASE_URL;
 const ASSETS = {
-  rock: { url: "/assets/copperbluff/demo-reference/demo_rock.glb", name: "demo_rock.glb", source: "Copperbluff Main Street Kit", license: "CC0-1.0" },
-  saloon: { url: "/assets/copperbluff/demo-reference/demo_saloon.glb", name: "demo_saloon.glb", source: "Copperbluff Main Street Kit", license: "CC0-1.0" },
-  door: { url: "/assets/copperbluff/demo-reference/demo_batwing_doors_leaf_0.glb", name: "demo_batwing_doors_leaf_0.glb", source: "Copperbluff Main Street Kit", license: "CC0-1.0" }
+  rock: { url: BASE + "assets/copperbluff/demo-reference/demo_rock.glb", name: "demo_rock.glb", source: "Copperbluff Main Street Kit", license: "CC0-1.0" },
+  saloon: { url: BASE + "assets/copperbluff/demo-reference/demo_saloon.glb", name: "demo_saloon.glb", source: "Copperbluff Main Street Kit", license: "CC0-1.0" },
+  door: { url: BASE + "assets/copperbluff/demo-reference/demo_batwing_doors_leaf_0.glb", name: "demo_batwing_doors_leaf_0.glb", source: "Copperbluff Main Street Kit", license: "CC0-1.0" }
 };
 const $ = id => document.getElementById(id);
 const loader = new GLTFLoader();

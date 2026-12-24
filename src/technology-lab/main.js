@@ -4,11 +4,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import "./lab.css";
 
 const BASE = import.meta.env.BASE_URL;
-const ASSETS = {
-  rock: { url: BASE + "assets/copperbluff/demo-reference/demo_rock.glb", name: "demo_rock.glb", source: "Copperbluff Main Street Kit", license: "CC0-1.0" },
-  saloon: { url: BASE + "assets/copperbluff/demo-reference/demo_saloon.glb", name: "demo_saloon.glb", source: "Copperbluff Main Street Kit", license: "CC0-1.0" },
-  door: { url: BASE + "assets/copperbluff/demo-reference/demo_batwing_doors_leaf_0.glb", name: "demo_batwing_doors_leaf_0.glb", source: "Copperbluff Main Street Kit", license: "CC0-1.0" }
-};
+let ASSETS = {};
+let manifest = null;
 const $ = id => document.getElementById(id);
 const loader = new GLTFLoader();
 let sourceScene = null, sourceInfo = null, voxelData = null;
@@ -59,7 +56,7 @@ function inspect(root, asset) {
   const size = bounds.getSize(new THREE.Vector3());
   let meshes = 0, triangles = 0, materials = new Set(), vertices = 0;
   root.traverse(node => { if (!node.isMesh) return; meshes++; triangles += countTriangles(node); vertices += node.geometry.attributes.position?.count || 0; for (const m of (Array.isArray(node.material) ? node.material : [node.material])) if (m) materials.add(m); });
-  return { id: asset.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase(), file: asset.name, source: asset.source, license: asset.license, bounds: { min: bounds.min.toArray(), max: bounds.max.toArray(), size: size.toArray() }, meshes, triangles, vertices, materials: [...materials].map((m, i) => ({ index: i, name: m.name || "material-" + i, color: m.color?.getHexString() || "ffffff", metalness: m.metalness ?? 0, roughness: m.roughness ?? 1 })) };
+  return { id: asset.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase(), file: asset.name, source: asset.source, license: asset.license, family: asset.family, description: asset.description, manifest_triangles: asset.triangles_manifest, bounds: { min: bounds.min.toArray(), max: bounds.max.toArray(), size: size.toArray() }, meshes, triangles, vertices, materials: [...materials].map((m, i) => ({ index: i, name: m.name || "material-" + i, color: m.color?.getHexString() || "ffffff", metalness: m.metalness ?? 0, roughness: m.roughness ?? 1 })) };
 }
 function cloneForSource(root) {
   const clone = root.clone(true);
@@ -68,6 +65,7 @@ function cloneForSource(root) {
 }
 function loadAsset() {
   const asset = ASSETS[$("model").value];
+  if (!asset) return;
   $("sourceState").textContent = "Loading…"; $("load").disabled = true; $("convert").disabled = true; $("export").disabled = true;
   $("sourceStats").textContent = "Fetching and parsing GLB…";
   loader.load(asset.url, gltf => {
@@ -168,13 +166,36 @@ function exportBundle() {
   const url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = url; a.download = (bundle.asset.id || "spc-voxel-asset") + ".json"; a.click(); URL.revokeObjectURL(url);
 }
-function start() {
+async function start() {
   initViewers();
+  $("sourceState").textContent = "Reading asset manifest…";
+  try {
+    const response = await fetch(BASE + "assets/copperbluff/asset-manifest.json");
+    if (!response.ok) throw new Error("Asset manifest HTTP " + response.status);
+    manifest = await response.json();
+    ASSETS = Object.fromEntries(manifest.assets.map(asset => {
+      const filename = asset.glb.split("/").pop();
+      return [asset.name, { url: BASE + "assets/copperbluff/models/" + filename, name: filename, source: manifest.title, license: manifest.license, family: asset.family, description: asset.description, triangles_manifest: asset.triangles }];
+    }));
+    const select = $("model");
+    select.replaceChildren();
+    const groups = new Map();
+    for (const asset of manifest.assets) {
+      if (!groups.has(asset.family)) { const group = document.createElement("optgroup"); group.label = asset.family; groups.set(asset.family, group); select.append(group); }
+      const option = document.createElement("option"); option.value = asset.name; option.textContent = asset.name.replace(/^town_/, "").replaceAll("_", " ") + " · " + asset.triangles.toLocaleString() + " tris";
+      groups.get(asset.family).append(option);
+    }
+    $("sourceState").textContent = manifest.asset_count + " repository assets indexed";
+  } catch (error) {
+    $("sourceState").textContent = "Manifest load failed"; $("sourceStats").textContent = String(error); $("report").textContent = String(error); $("load").disabled = true; return;
+  }
   $("load").addEventListener("click", loadAsset);
   $("convert").addEventListener("click", convertModel);
   $("export").addEventListener("click", exportBundle);
   $("model").addEventListener("change", () => { sourceViewer.scene.clear(); sourceViewer.scene.add(new THREE.HemisphereLight(0xd9efff, 0x34404a, 2)); const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5,8,6); sourceViewer.scene.add(key); voxelGroup.clear(); voxelData = null; $("voxelState").textContent = "Not converted"; $("voxelStats").textContent = "No voxel data."; $("export").disabled = true; });
   $("pitch").addEventListener("input", () => $("pitchValue").value = Number($("pitch").value).toFixed(2) + " m");
+  const preferred = ASSETS.town_barrel ? "town_barrel" : Object.keys(ASSETS)[0];
+  $("model").value = preferred;
   loadAsset();
 }
 start();

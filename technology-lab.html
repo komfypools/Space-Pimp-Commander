@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101820" />
+  <title>SPC Technology Lab — GLB to Voxel</title>
+</head>
+<body>
+  <main class="lab-shell">
+    <header class="topbar">
+      <div><div class="eyebrow">SPACE PIMP COMMANDER / REWRITE R&amp;D</div><h1>GLB → voxel workbench</h1><p>Independent asset-conversion prototype. Nothing here boots or modifies the game.</p></div>
+      <div class="lab-tag">TECHNOLOGY LAB · SLICE 01</div>
+    </header>
+    <section class="toolbar" aria-label="Conversion controls">
+      <label>Source model<select id="model"><option value="rock">Loading repository assets…</option></select></label>
+      <label>Voxel pitch <output id="pitchValue">0.12 m</output><input id="pitch" type="range" min="0.04" max="0.32" step="0.02" value="0.12" /></label>
+      <label>Sampling<select id="sampling"><option value="surface">Surface voxels</option><option value="solid">Solid fill (closed meshes)</option></select></label>
+      <button id="load" class="secondary">Load GLB</button>
+      <button id="convert" disabled>Convert to voxels</button>
+      <button id="export" class="secondary" disabled>Export bundle</button>
+    </section>
+    <section class="view-grid">
+      <article class="view-panel"><div class="panel-heading"><span>01 / SOURCE GLB</span><span id="sourceState">Waiting for model</span></div><div id="sourceView" class="viewport"><div class="empty">Load a source asset to inspect it.</div></div><div id="sourceStats" class="stats">No source loaded.</div></article>
+      <article class="view-panel"><div class="panel-heading"><span>02 / VOXEL OUTPUT</span><span id="voxelState">Not converted</span></div><div id="voxelView" class="viewport"><div class="empty">Voxel output will appear here.</div></div><div id="voxelStats" class="stats">No voxel data.</div></article>
+    </section>
+    <section class="report-grid">
+      <article class="report-card"><h2>Conversion report</h2><pre id="report" aria-live="polite">Load a GLB to begin.</pre></article>
+      <article class="report-card"><h2>Semantic sidecar</h2><p class="muted">Geometry does not prove function. This editable sidecar keeps game meaning separate from voxel occupancy.</p>
+        <label>Asset role<select id="role"><option value="unclassified">Unclassified</option><option value="prop">Prop</option><option value="wall">Wall</option><option value="floor">Floor</option><option value="roof">Roof</option><option value="door">Door</option><option value="window">Window</option><option value="furniture">Furniture</option><option value="decoration">Decoration</option></select></label>
+        <label>Stable asset ID<input id="assetId" value="spc.asset.saloon-demo" /></label>
+        <label>Notes<textarea id="notes" rows="3" placeholder="Known openings, support role, interaction, source metadata…"></textarea></label>
+      </article>
+    </section>
+    <footer>Source assets: Copperbluff Main Street Kit · CC0 1.0 · BennyTheHeal. Conversion is a prototype, not yet a production voxel format.</footer>
+  </main>
+  <script type="module" src="./src/technology-lab/main.js"></script>
+</body>
+</html>

@@ -114,12 +114,29 @@ test("deep matrix automatically benchmarks every world tier and rendering profil
     await waitForPass(previousId);
   };
 
-  // Baseline scaling at all four tiers.
-  for (const selector of ["#high", "#ultra", "#extreme", "#max"]) await startButton(selector);
+  // True baseline first, then scaling at all four tiers.
+  await startButton("#profileBase");
+  for (const selector of ["#ultra", "#extreme", "#max"]) await startButton(selector);
 
   // Isolate each rendering effect at HIGH.
   await startButton("#high");
   for (const selector of ["#profileShadows", "#profileLights", "#profileVls", "#profileFull"]) await startButton(selector);
+
+  // Separately measure PBR-off and particles-only configurations.
+  await page.locator("#profileBase").click();
+  await expect.poll(async () => {
+    try { return JSON.parse(await page.locator("#report").textContent() || "{}").measurement_complete === true; }
+    catch { return false; }
+  }, { timeout: 90_000 }).toBe(true);
+  await page.locator("#fxPbr").uncheck();
+  await startButton("#high");
+  await page.locator("#profileBase").click();
+  await expect.poll(async () => {
+    try { return JSON.parse(await page.locator("#report").textContent() || "{}").measurement_complete === true; }
+    catch { return false; }
+  }, { timeout: 90_000 }).toBe(true);
+  await page.locator("#fxParticles").check();
+  await startButton("#high");
 
   // Full-effects scaling at every tier.
   await startButton("#high");
@@ -138,6 +155,6 @@ test("deep matrix automatically benchmarks every world tier and rendering profil
     results,
     page_errors: pageErrors,
   }, null, 2));
-  expect(results.length).toBeGreaterThanOrEqual(10);
+  expect(results.length).toBeGreaterThanOrEqual(13);
   expect(pageErrors, "uncaught browser errors during deep matrix").toEqual([]);
 });

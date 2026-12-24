@@ -51,10 +51,12 @@ test("one-touch complete campaign runs all nine stages, verifies destruction, an
   await expect(campaignButton).toBeEnabled();
   await campaignButton.click();
 
-  await expect(page.locator("#status")).toContainText(/COMPLETE CAMPAIGN FINISHED/i, {
+  await expect(page.locator("#status")).toContainText(/COMPLETE CAMPAIGN (FINISHED|FAILED)/i, {
     timeout: 7 * 60_000,
     useInnerText: true,
   });
+  const finalStatus = await page.locator("#status").innerText();
+  if (/COMPLETE CAMPAIGN FAILED/i.test(finalStatus)) throw new Error(finalStatus);
 
   const raw = await page.locator("#report").textContent();
   if (!raw) throw new Error("The completed campaign did not produce a report.");

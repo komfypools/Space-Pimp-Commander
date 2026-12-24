@@ -9,6 +9,7 @@ export default defineConfig({
         game: resolve(process.cwd(), "index.html"),
         benchmark: resolve(process.cwd(), "benchmark.html"),
         voxelVolume: resolve(process.cwd(), "voxel-volume.html"),
+        graphicsFrontier: resolve(process.cwd(), "graphics-frontier.html"),
       },
     },
   },

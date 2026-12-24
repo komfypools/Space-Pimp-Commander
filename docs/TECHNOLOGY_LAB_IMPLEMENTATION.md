@@ -33,3 +33,12 @@ A passing browser test means the sample GLB can load, be inspected, converted in
 The workbench reads `public/assets/copperbluff/asset-manifest.json` and builds its model picker from the actual runtime GLBs in `public/assets/copperbluff/models/`. The source kit contains 46 CC0 GLBs (17 building modules, 7 assembled buildings, 22 street/interior props; 21,732 manifest triangles). Every listed model can be loaded and voxelized from the workbench. Demo-reference models are no longer the default test source.
 
 The browser tests explicitly load a repository prop (`town_barrel.glb`) and an assembled building (`town_saloon.glb`).
+
+
+## Vlox runtime benchmark
+
+A separate `vlox-lab.html` page is being added as a real integration benchmark using the documented Vlox 0.0.86 core and Babylon renderer 0.0.65. It initializes world, generator and mesher workers and uses `useSharedMemory: false` because GitHub Pages does not provide the cross-origin isolation headers required for SharedArrayBuffer.
+
+This benchmark measures Vlox as a world/runtime engine: worker startup, world generation, rendering and sustained FPS. It is deliberately not presented as a GLB voxelizer. Current Vlox documentation describes a JSON voxel-model system and runtime world APIs, but does not document an arbitrary GLB-to-voxel import path. The GLB conversion stage remains a separate adapter responsibility.
+
+The official project lists the Three.js and WebGPU renderers as development packages; the benchmark therefore uses the supported Babylon renderer first. Do not select Vlox for SPC until Android browser performance, worker compatibility, import/export interoperability and edit/remesh behavior have been measured.

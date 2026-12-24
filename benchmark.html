@@ -50,11 +50,11 @@ function terrainMesh(n,step){
 }
 function addChunkProps(worldExtent){
  const mat=(name,color,rough=.8)=>{const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=color;m.specularColor=new BABYLON.Color3(.12,.12,.12);return m;};
- const rock=mat('basalt',new BABYLON.Color3(.24,.29,.3)),metal=mat('oxidized-metal',new BABYLON.Color3(.18,.42,.38)),sand=mat('sandstone',new BABYLON.Color3(.55,.29,.16)),leaf=mat('alien-canopy',new BABYLON.Color3(.22,.42,.24));
+ const scale=Math.max(.25,worldExtent/24);const rock=mat('basalt',new BABYLON.Color3(.24,.29,.3)),metal=mat('oxidized-metal',new BABYLON.Color3(.18,.42,.38)),sand=mat('sandstone',new BABYLON.Color3(.55,.29,.16)),leaf=mat('alien-canopy',new BABYLON.Color3(.22,.42,.24));
  const box=(name,x,y,z,sx,sy,sz,m)=>{const o=BABYLON.MeshBuilder.CreateBox(name,{width:sx,height:sy,depth:sz},scene);o.position.set(x,y,z);o.material=m;return o;};
- for(let i=0;i<12;i++){const x=(i%4-1.5)*13,z=(Math.floor(i/4)-1)*13;box('voxel-structure-'+i,x,3,z,7,6,7,sand);box('roof-'+i,x,6.3,z,8,1,8,metal);box('door-'+i,x,1.5,z+3.52,1.4,3,.15,rock);}
- for(let i=0;i<160;i++){const x=(Math.random()-.5)*worldExtent*.9,z=(Math.random()-.5)*worldExtent*.9;const trunk=box('tree-trunk',x,1.4,z,.45,2.8,.45,rock);const crown=BABYLON.MeshBuilder.CreateSphere('canopy',{diameter:3.2,segments:8},scene);crown.position.set(x,3.5,z);crown.scaling.y=1.25;crown.material=leaf;}
- for(let i=0;i<100;i++){const x=(Math.random()-.5)*worldExtent*.9,z=(Math.random()-.5)*worldExtent*.9;const r=BABYLON.MeshBuilder.CreateSphere('boulder',{diameter:1.1+Math.random()*2,segments:6},scene);r.position.set(x,.7,z);r.scaling.y=.55;r.material=rock;}
+ for(let i=0;i<12;i++){const x=(i%4-1.5)*worldExtent*.18,z=(Math.floor(i/4)-1)*worldExtent*.22;box('voxel-structure-'+i,x,3*scale,z,7*scale,6*scale,7*scale,sand);box('roof-'+i,x,6.3*scale,z,8*scale,scale,8*scale,metal);box('door-'+i,x,1.5*scale,z+3.52*scale,1.4*scale,3*scale,.15*scale,rock);}
+ for(let i=0;i<160;i++){const x=(Math.random()-.5)*worldExtent*.9,z=(Math.random()-.5)*worldExtent*.9;const trunk=box('tree-trunk',x,1.4*scale,z,.45*scale,2.8*scale,.45*scale,rock);const crown=BABYLON.MeshBuilder.CreateSphere('canopy',{diameter:3.2,segments:8},scene);crown.position.set(x,3.5*scale,z);crown.scaling.setAll(scale);crown.scaling.y*=1.25;crown.material=leaf;}
+ for(let i=0;i<100;i++){const x=(Math.random()-.5)*worldExtent*.9,z=(Math.random()-.5)*worldExtent*.9;const r=BABYLON.MeshBuilder.CreateSphere('boulder',{diameter:1.1+Math.random()*2,segments:6},scene);r.position.set(x,.7*scale,z);r.scaling.setAll(scale);r.scaling.y*=.55;r.material=rock;}
 }
 async function run(mode){
  $('start').disabled=true;$('extreme').disabled=true;$('fine').disabled=true;$('ultra').disabled=true;$('stop').disabled=false;

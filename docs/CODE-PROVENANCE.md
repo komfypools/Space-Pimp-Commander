@@ -61,10 +61,10 @@ These corrections repair known test and reporting defects. The latest browser ex
 
 ## Volumetric-lighting disposal defect
 
-On 2026-12-24, ChatGPT traced the Android r4 campaign failure to the VLS constructor in `combined-frontier.html`:
+On 2026-12-24, ChatGPT traced the Android r4 campaign failure to the VLS lifecycle in `combined-frontier.html`:
 
-- The code passed the scene's directional `sun` light as the `lightSourceMesh` argument to `BABYLON.VolumetricLightScatteringPostProcess`.
-- Babylon's API expects a mesh in that argument (or `null` to create its default source mesh). Passing a Light object caused VLS cleanup to call mesh operations on an object without the required mesh scene interface; the observed failure surfaced at `vls.dispose()` during campaign stage 2 cleanup.
-- Commit `d440bdadb89efe4a8b84a6bde4b7af23df5c075b` now passes `null`, then positions and scales the generated default mesh at the directional light's position.
+- The stack points to `vls.dispose()` inside `clear()`. Babylon's VLS API declares `dispose(camera: Camera)`; the benchmark omitted the required camera argument. Cleanup now calls `vls.dispose(camera)` and records a cleanup warning rather than aborting the entire stage if disposal itself still fails.
+- The VLS constructor also incorrectly supplied the directional `sun` light as its `lightSourceMesh` argument. Babylon expects a mesh (or `null` to create its default source mesh). It now passes `null`, then positions/scales the generated default mesh at the directional light's position.
+- The constructor correction was committed as `d440bdadb89efe4a8b84a6bde4b7af23df5c075b`; the explicit camera-disposal correction was committed as `79b8cb7c75241c557db49ed1f3a846d213accee4`.
 
-This is a targeted correction based on the runtime stack and Babylon API contract. It is not considered fixed until the deployed nine-stage campaign completes and Playwright validates the campaign transition.
+These are targeted corrections based on the runtime stack and Babylon API contract. They are not considered fixed until the deployed nine-stage campaign completes and Playwright validates the campaign transition.

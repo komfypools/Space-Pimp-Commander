@@ -1,9 +1,10 @@
-name: Browser gameplay smoke tests
+name: Browser gameplay and benchmark validation
 
-# Browser checks are manual-on-demand; build/deploy validation runs on each relevant push.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 8 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -16,9 +17,9 @@ permissions:
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
-      - name: Check out feature branch
+      - name: Check out main
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
@@ -26,19 +27,47 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Run browser gameplay smoke tests
+      - name: Run gameplay and automated benchmark tests
         run: npm run test:e2e -- --retries=0
-      - name: Upload failure diagnostics
-        if: failure()
+      - name: Publish benchmark summary
+        if: always()
+        run: |
+          REPORT="test-results/combined-frontier-benchmark.json"
+          if [ -f "$REPORT" ]; then
+            echo "## Combined Frontier automated benchmark" >> "$GITHUB_STEP_SUMMARY"
+            jq -r '
+              .report as $r |
+              "| Metric | Result |",
+              "|---|---:|",
+              "| Build | ($r.build_id) |",
+              "| Complete | ($r.measurement_complete) |",
+              "| Tier / pass | ($r.pass) |",
+              "| Chunks | ($r.chunk_count) |",
+              "| Voxel cells | ($r.voxel_cells) |",
+              "| Removed voxels | ($r.features.lastFiveCraterEdits.removedVoxels // 0) |",
+              "| Average FPS (CI runner only) | ($r.fps_avg) |",
+              "| p95 frame time | ($r.frame_time_p95_ms) ms |",
+              "| Build time | ($r.build_ms) ms |",
+              "| Local remesh | ($r.remesh_ms) ms |"
+            ' "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "CI browser performance is not a substitute for Android-device measurements." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Combined Frontier benchmark" >> "$GITHUB_STEP_SUMMARY"
+            echo "No benchmark JSON was produced. Inspect the failed test and trace artifacts." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload test and benchmark artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-smoke-test-results
+          name: gameplay-and-benchmark-results
           path: |
             test-results/
             playwright-report/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 30

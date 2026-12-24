@@ -28,3 +28,14 @@ Changes introduced after ChatGPT's known commit `b83afa64ab97b0a6fe3e2f36b631642
 ## Working rule
 
 When a change is not authored or independently understood by ChatGPT, identify it here as unreviewed rather than silently treating it as known code. Update this record as those sections are reviewed or changed.
+
+## ChatGPT-authored benchmark changes
+
+On 2026-12-24, ChatGPT updated `combined-frontier.html` in commit `78c48e99304b65e112e3f7edd0508adb38cbbae2`:
+
+- Bumped the benchmark build ID to `combined-frontier-2026-12-24-r4`.
+- Replaced non-deterministic scene placement with a fixed-seed PRNG so repeated runs and the HIGH-tier effect comparisons use repeatable prop placement.
+- Made the PBR checkbox select actual `BABYLON.PBRMaterial` or `BABYLON.StandardMaterial` instances rather than only recording a checkbox value.
+- Added a HIGH / STANDARD MATERIALS campaign stage and a manual STANDARD MATERIALS profile.
+
+These changes cover only the listed benchmark behavior. They do **not** constitute a full audit of the older Grok-authored campaign, rendering, or source-rewriting changes in this file. The remaining mixed-provenance sections above stay marked unreviewed.

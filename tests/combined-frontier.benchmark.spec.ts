@@ -75,3 +75,76 @@ test("automated combined-frontier benchmark completes, destroys terrain, and emi
   expect(report.errors).toEqual([]);
   expect(pageErrors, "uncaught browser errors during benchmark").toEqual([]);
 });
+
+test.skip(!process.env.SPC_DEEP_BENCHMARK, "deep tier/effects matrix runs nightly and on manual dispatch")(
+  "deep matrix automatically benchmarks every world tier and rendering profile",
+  async ({ page }) => {
+    test.setTimeout(12 * 60_000);
+    const pageErrors: string[] = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto("/combined-frontier.html");
+    await expect(page.locator("#status")).toContainText(/Renderer ready/, { timeout: 30_000 });
+
+    const results: Array<{ tier: string; profile: string; report: BenchmarkReport }> = [];
+    const waitForPass = async (previousRunId: string | null) => {
+      await expect.poll(async () => {
+        const raw = await page.locator("#report").textContent();
+        if (!raw) return false;
+        try {
+          const r = JSON.parse(raw);
+          return !!r.run_id && r.run_id !== previousRunId;
+        } catch { return false; }
+      }, { timeout: 120_000, intervals: [500, 1000, 2000] }).toBe(true);
+      await expect.poll(async () => {
+        const raw = await page.locator("#report").textContent();
+        try { return JSON.parse(raw || "{}").measurement_complete === true; }
+        catch { return false; }
+      }, { timeout: 90_000, intervals: [500, 1000, 2000] }).toBe(true);
+      const raw = await page.locator("#report").textContent();
+      if (!raw) throw new Error("Benchmark report missing after completed pass.");
+      const report = JSON.parse(raw) as BenchmarkReport;
+      expect(report.fps_avg, report.pass || "average FPS missing").toBeGreaterThan(0);
+      expect(report.frame_time_p95_ms, report.pass || "p95 frame time missing").toBeGreaterThan(0);
+      expect(report.errors, report.pass || "benchmark reported errors").toEqual([]);
+      results.push({ tier: report.features?.tier || "unknown", profile: report.run_history?.at(-1)?.profile || "unknown", report });
+    };
+    const startButton = async (selector: string) => {
+      const previous = await page.locator("#report").textContent();
+      let previousId: string | null = null;
+      try { previousId = JSON.parse(previous || "{}").run_id || null; } catch {}
+      await page.locator(selector).click();
+      await waitForPass(previousId);
+    };
+
+    // Baseline at every tier: measures scaling independently of optional effects.
+    for (const selector of ["#high", "#ultra", "#extreme", "#max"]) {
+      await startButton(selector);
+    }
+
+    // Isolate each optional effect at HIGH, then exercise the full combination.
+    await startButton("#high");
+    for (const selector of ["#profileShadows", "#profileLights", "#profileVls", "#profileFull"]) {
+      await startButton(selector);
+    }
+
+    // Full-effects scaling at all tiers, including MAX.
+    await startButton("#high");
+    for (const selector of ["#ultra", "#extreme", "#max"]) {
+      await startButton(selector);
+      await startButton("#profileFull");
+    }
+
+    const artifactDir = resolve(process.cwd(), "test-results");
+    mkdirSync(artifactDir, { recursive: true });
+    writeFileSync(resolve(artifactDir, "combined-frontier-deep-matrix.json"), JSON.stringify({
+      captured_at: new Date().toISOString(),
+      runner: "GitHub Actions Chromium",
+      device_specific_mobile_performance: false,
+      pass_count: results.length,
+      results,
+      page_errors: pageErrors,
+    }, null, 2));
+    expect(results.length).toBeGreaterThanOrEqual(10);
+    expect(pageErrors, "uncaught browser errors during deep matrix").toEqual([]);
+  },
+);

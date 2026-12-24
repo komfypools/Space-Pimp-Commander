@@ -8,7 +8,7 @@ on:
       - "public/**"
       - "scripts/**"
       - "index.html"
-      - "benchmark.html"
+      - "benchmark.html"\n      - "voxel-volume.html"\n      - "graphics-frontier.html"\n      - "README.md"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"

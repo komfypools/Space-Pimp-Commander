@@ -38,9 +38,9 @@ jobs:
       - name: Publish benchmark summary
         if: always()
         run: |
-          REPORT="test-results/combined-frontier-benchmark.json"
+          REPORT="test-results/combined-frontier-campaign.json"
           if [ -f "$REPORT" ]; then
-            echo "## Combined Frontier automated benchmark" >> "$GITHUB_STEP_SUMMARY"
+            echo "## Combined Frontier one-touch campaign" >> "$GITHUB_STEP_SUMMARY"
             jq -r '
               .report as $r |
               "| Metric | Result |",

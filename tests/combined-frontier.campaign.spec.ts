@@ -9,7 +9,7 @@ test("combined-frontier campaign button starts stage 1 without page errors", asy
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
-  await page.goto("/combined-frontier.html");
+  await page.goto("combined-frontier.html");
   await expect(page.locator("#status")).toContainText(/Renderer ready/, { timeout: 30_000 });
   await expect(page.locator("#campaign")).toBeEnabled();
 

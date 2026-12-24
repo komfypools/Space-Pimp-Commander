@@ -1,4 +1,5 @@
 name: Deploy playable preview
+# Trigger a fresh Pages build for the Graphics Frontier benchmark update.
 
 on:
   push:

@@ -18,7 +18,7 @@ These Babylon.js runs use a voxel-style heightfield/surface mesh, not a full 3D 
 | extreme | 3.125 cm | 24 m × 24 m | 589,824 | 1,363,570 | 457 | 902.6 | 69.62 | 13.55 | 0 |
 | detail | 1.5625 cm | 12 m × 12 m | 589,824 | 1,362,128 | 457 | 744.8 | 71.29 | 14.97 | 0 |
 | ultra | 7.8125 mm | 6 m × 6 m | 589,824 | 1,363,570 | 457 | 808.6 | 83.67 | 32.6 | 0 |
-| micro | 3.90625 mm | 3 m × 3 m | 589,824 | 1,364,006* | 457* | not retained | not retained | not retained | not retained |
+| micro | 3.90625 mm | 3 m × 3 m | 589,824 | not retained | not retained | not retained | not retained | not retained | not retained |
 | nano | 1.953125 mm | 1.5 m × 1.5 m | 589,824 | 1,364,006 | 457 | 687.8 | 93.58 | 34.99 | 0 |
 | sub-mm | 0.9765625 mm | 0.75 m × 0.75 m | 589,824 | 1,364,026 | 457 | 725.4 | 86.88 | 10.41 | 0 |
 

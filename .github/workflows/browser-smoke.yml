@@ -9,7 +9,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -50,7 +50,7 @@ jobs:
               "| Tier / pass | ($r.pass) |",
               "| Chunks | ($r.chunk_count) |",
               "| Voxel cells | ($r.voxel_cells) |",
-              "| Removed voxels | ($r.features.lastFiveCraterEdits.removedVoxels // 0) |",
+              "| Removed voxels | ($r.features.campaignDestruction.removedVoxels // 0) |",
               "| Average FPS (CI runner only) | ($r.fps_avg) |",
               "| p95 frame time | ($r.frame_time_p95_ms) ms |",
               "| Build time | ($r.build_ms) ms |",

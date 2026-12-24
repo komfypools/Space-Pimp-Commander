@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><title>SPC // MAX DETAIL LAB</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#101820;color:#eaf2ef}*{box-sizing:border-box}body{margin:0;overflow:hidden}#renderCanvas{width:100vw;height:100dvh;display:block;touch-action:none}#panel{position:fixed;z-index:2;top:14px;left:14px;width:min(390px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#111c22ed;border:1px solid #52706b;border-radius:14px;padding:16px;backdrop-filter:blur(12px);box-shadow:0 12px 40px #0008}h1{font-size:18px;letter-spacing:.08em;margin:0 0 4px}p{font-size:12px;color:#a9bfba;line-height:1.45;margin:7px 0 13px}.tag{font-size:10px;color:#8ed5b6;letter-spacing:.15em}button{border:1px solid #6ab99c;background:#174b3d;color:#fff;padding:11px 13px;border-radius:8px;font-weight:700;margin:3px 4px 3px 0;cursor:pointer}button.secondary{background:#26343b;border-color:#56666c}button:disabled{opacity:.4}#status{font-size:12px;color:#9ce1be;margin:10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.metric{padding:8px;background:#1a292f;border-radius:7px}.metric small{display:block;color:#93aaa5;font-size:10px}.metric b{font-size:17px;font-variant-numeric:tabular-nums}.note{font-size:10px;color:#91a6a2}#report{white-space:pre-wrap;font:10px/1.4 ui-monospace,monospace;max-height:150px;overflow:auto;color:#b6c9c5}a{color:#8ed5b6}
+</style></head>
+<body><canvas id="renderCanvas"></canvas><section id="panel"><div class="tag">SPACE PIMP COMMANDER / HARDWARE LAB</div><h1>MAX DETAIL VOXEL STRESS TEST</h1><p>Independent benchmark scene. It does not modify or load the main game. Start a pass, leave it running for the full test, and copy the report.</p>
+<div><button id="start">RUN 6.25 CM PASS</button><button id="extreme" class="secondary">RUN 3.125 CM EXTREME</button></div><div><button id="stop" class="secondary" disabled>STOP</button><button id="copy" class="secondary">COPY REPORT</button></div>
+<div id="status">Ready. Initializing renderer…</div><div class="grid">
+<div class="metric"><small>BACKEND</small><b id="backend">—</b></div><div class="metric"><small>LIVE FPS</small><b id="fps">—</b></div>
+<div class="metric"><small>FRAME TIME</small><b id="frame">—</b></div><div class="metric"><small>VOXEL PITCH</small><b id="pitch">—</b></div>
+<div class="metric"><small>GRID CELLS</small><b id="cells">—</b></div><div class="metric"><small>TRIANGLES</small><b id="tris">—</b></div>
+<div class="metric"><small>DRAW MESHES</small><b id="meshes">—</b></div><div class="metric"><small>BUILD TIME</small><b id="build">—</b></div>
+</div><p class="note">FPS is measured from actual rendered frames. GPU memory is not exposed reliably by browsers, so no fabricated VRAM figure is shown. This scene stresses voxel-surface geometry, materials, draw calls, and sustained rendering; it is not a complete game-world simulation.</p><pre id="report">No run yet.</pre><p class="note"><a href="./">Return to game</a></p></section>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('renderCanvas');
+let engine=null,scene=null,running=false,frames=0,last=performance.now(),fpsAt=last,frameMs=0,rafStats=0,buildMs=0,cellCount=0,triCount=0,meshCount=0,passName='none',pitch=0.0625,runStart=0;
+const report={device:navigator.userAgent,hardwareConcurrency:navigator.hardwareConcurrency||null,deviceMemory:navigator.deviceMemory||null,webgpu:navigator.gpu?'available':'unavailable',backend:'',pass:'',pitch_m:0,cells:0,triangles:0,meshes:0,build_ms:0,fps_samples:[],errors:[]};
+function setStatus(s){$('status').textContent=s}
+async function init(){
+ if(engine)return;
+ if(navigator.gpu&&BABYLON.WebGPUEngine){try{const e=new BABYLON.WebGPUEngine(canvas,{adaptToDeviceRatio:true,antialias:true});await e.initAsync();engine=e;report.backend='WebGPU';}catch(err){report.errors.push('WebGPU init: '+err.message);}}
+ if(!engine){engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,disableWebGL2Support:false});report.backend='WebGL2/WebGL';}
+ $('backend').textContent=report.backend;
+ scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.31,.48,.55,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.003;scene.fogColor=new BABYLON.Color3(.39,.53,.56);
+ const camera=new BABYLON.ArcRotateCamera('lab-camera',-Math.PI/2,1.12,75,new BABYLON.Vector3(0,4,0),scene);camera.attachControl(canvas,true);camera.lowerRadiusLimit=15;camera.upperRadiusLimit=180;camera.wheelPrecision=35;
+ const hemi=new BABYLON.HemisphericLight('sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.85;
+ const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.5,-1,.4),scene);sun.position=new BABYLON.Vector3(40,80,-30);sun.intensity=2.1;
+ engine.runRenderLoop(()=>{if(!scene)return;scene.render();frames++;const now=performance.now();frameMs=now-last;last=now;if(now-fpsAt>=1000){const fps=frames*1000/(now-fpsAt);$('fps').textContent=fps.toFixed(1);$('frame').textContent=(1000/fps).toFixed(1)+' ms';if(running)report.fps_samples.push(Number(fps.toFixed(2)));frames=0;fpsAt=now;}});
+ window.addEventListener('resize',()=>engine.resize());
+}
+function terrainMesh(n,step){
+ const positions=[],normals=[],colors=[],indices=[];let v=0;
+ const height=(x,z)=>{const h=2.3+Math.sin(x*.047)*2.1+Math.cos(z*.039)*1.8+Math.sin((x+z)*.023)*1.2;return Math.max(0,Math.round(h/step)*step);};
+ const vertex=(x,y,z,c)=>{positions.push(x,y,z);normals.push(0,1,0);colors.push(c[0],c[1],c[2],1);return v++;};
+ for(let z=0;z<n;z++)for(let x=0;x<n;x++){
+  const wx=(x-n/2)*step,wz=(z-n/2)*step,h=height(wx,wz),c=[.52+(h%3)*.025,.25+(h%2)*.02,.13];
+  const a=vertex(wx,h,wz,c),b=vertex(wx+step,h,wz,c),d=vertex(wx,h,wz+step,c),e=vertex(wx+step,h,wz+step,c);
+  indices.push(a,d,b,b,d,e);
+  if(x===0||height(wx-step,wz)<h){const lo=x===0?0:height(wx-step,wz);const p=vertex(wx,lo,wz,c),q=vertex(wx,h,wz,c),r=vertex(wx,lo,wz+step,c),s=vertex(wx,h,wz+step,c);indices.push(p,q,r,q,s,r);}
+  if(z===0||height(wx,wz-step)<h){const lo=z===0?0:height(wx,wz-step);const p=vertex(wx,lo,wz,c),q=vertex(wx,h,wz,c),r=vertex(wx+step,lo,wz,c),s=vertex(wx+step,h,wz,c);indices.push(p,r,q,q,r,s);}
+ }
+ const mesh=new BABYLON.Mesh('voxel-terrain-'+n,scene),vd=new BABYLON.VertexData();vd.positions=positions;vd.normals=normals;vd.colors=colors;vd.indices=indices;vd.applyToMesh(mesh,false);
+ const mat=new BABYLON.StandardMaterial('voxel-rock-'+n,scene);mat.diffuseColor=new BABYLON.Color3(1,1,1);mat.specularColor=new BABYLON.Color3(.08,.08,.08);mat.useVertexColors=true;mesh.material=mat;mesh.isPickable=false;
+ return {mesh,triangles:indices.length/3};
+}
+function addChunkProps(step){
+ const mat=(name,color,rough=.8)=>{const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=color;m.specularColor=new BABYLON.Color3(.12,.12,.12);return m;};
+ const rock=mat('basalt',new BABYLON.Color3(.24,.29,.3)),metal=mat('oxidized-metal',new BABYLON.Color3(.18,.42,.38)),sand=mat('sandstone',new BABYLON.Color3(.55,.29,.16)),leaf=mat('alien-canopy',new BABYLON.Color3(.22,.42,.24));
+ const box=(name,x,y,z,sx,sy,sz,m)=>{const o=BABYLON.MeshBuilder.CreateBox(name,{width:sx,height:sy,depth:sz},scene);o.position.set(x,y,z);o.material=m;return o;};
+ for(let i=0;i<12;i++){const x=(i%4-1.5)*13,z=(Math.floor(i/4)-1)*13;box('voxel-structure-'+i,x,3,z,7,6,7,sand);box('roof-'+i,x,6.3,z,8,1,8,metal);box('door-'+i,x,1.5,z+3.52,1.4,3,.15,rock);}
+ for(let i=0;i<160;i++){const x=(Math.random()-.5)*step*step*.8,z=(Math.random()-.5)*step*step*.8;const trunk=box('tree-trunk',x,1.4,z,.45,2.8,.45,rock);const crown=BABYLON.MeshBuilder.CreateSphere('canopy',{diameter:3.2,segments:8},scene);crown.position.set(x,3.5,z);crown.scaling.y=1.25;crown.material=leaf;}
+ for(let i=0;i<100;i++){const x=(Math.random()-.5)*step*step*.8,z=(Math.random()-.5)*step*step*.8;const r=BABYLON.MeshBuilder.CreateSphere('boulder',{diameter:1.1+Math.random()*2,segments:6},scene);r.position.set(x,.7,z);r.scaling.y=.55;r.material=rock;}
+}
+async function run(extreme){
+ $('start').disabled=true;$('extreme').disabled=true;$('stop').disabled=false;
+ try{
+  await init();scene.meshes.slice().forEach(m=>m.dispose());scene.materials.slice().filter(m=>m.name!=='').forEach(m=>m.dispose());
+  pitch=extreme?.03125:.0625;passName=extreme?'3.125 cm extreme':'6.25 cm max';const n=extreme?768:512;
+  $('pitch').textContent=(pitch*100).toFixed(3)+' cm';$('cells').textContent=(n*n).toLocaleString();setStatus('Building '+n+' × '+n+' voxel surface…');await new Promise(r=>setTimeout(r,50));
+  const t=performance.now(),terrain=terrainMesh(n,pitch);addChunkProps(pitch);buildMs=performance.now()-t;cellCount=n*n;triCount=terrain.triangles+scene.meshes.reduce((a,m)=>a+(m.getTotalVertices?Math.floor(m.getTotalVertices()/3):0),0);meshCount=scene.meshes.length;
+  $('tris').textContent=Math.round(triCount).toLocaleString();$('meshes').textContent=meshCount;$('build').textContent=buildMs.toFixed(0)+' ms';
+  report.pass=passName;report.pitch_m=pitch;report.cells=cellCount;report.triangles=terrain.triangles;report.meshes=meshCount;report.build_ms=Number(buildMs.toFixed(1));report.fps_samples=[];runStart=performance.now();running=true;
+  setStatus('RUNNING — keep this open for 60 seconds. Orbit the camera and watch frame rate.');$('report').textContent=JSON.stringify(report,null,2);
+  const end=performance.now()+60000;const timer=setInterval(()=>{if(!running||performance.now()>=end){clearInterval(timer);if(running){running=false;finish();}}},500);
+ }catch(err){report.errors.push(String(err.stack||err));setStatus('Benchmark error: '+err.message);$('report').textContent=JSON.stringify(report,null,2);$('start').disabled=false;$('extreme').disabled=false;$('stop').disabled=true;}
+}
+function finish(){report.duration_ms=Math.round(performance.now()-runStart);report.fps_avg=report.fps_samples.length?Number((report.fps_samples.reduce((a,b)=>a+b,0)/report.fps_samples.length).toFixed(2)):null;report.fps_min=report.fps_samples.length?Math.min(...report.fps_samples):null;$('report').textContent=JSON.stringify(report,null,2);setStatus('PASS COMPLETE — average '+(report.fps_avg??'n/a')+' FPS. Run the other pass to compare.');$('start').disabled=false;$('extreme').disabled=false;$('stop').disabled=true;}
+$('start').onclick=()=>run(false);$('extreme').onclick=()=>run(true);$('stop').onclick=()=>{running=false;finish();};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(report,null,2));setStatus('Report copied.')}catch(e){setStatus('Clipboard unavailable — select report text to copy.')}};
+init().then(()=>setStatus('Renderer ready. Choose a benchmark pass.')).catch(e=>setStatus('Renderer failed: '+e.message));
+})();
+</script></body></html>

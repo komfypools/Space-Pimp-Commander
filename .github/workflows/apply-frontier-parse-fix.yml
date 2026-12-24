@@ -1,0 +1,48 @@
+name: Apply combined-frontier parse fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace literal backslash-n sequences in campaign block
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          path = Path("combined-frontier.html")
+          text = path.read_text(encoding="utf-8")
+          replacements = [
+              ("}\\nconst campaignStages=", "}\nconst campaignStages="),
+              ("}];\\nfunction launchCampaignStage(", "}];\nfunction launchCampaignStage("),
+              (")}\\nfunction startCampaign(", ")}\nfunction startCampaign("),
+              (")}\\n$('campaign').onclick=startCampaign;\\nfunction applyProfile(", ")}\n$('campaign').onclick=startCampaign;\nfunction applyProfile("),
+          ]
+          new = text
+          for a, b in replacements:
+              if a not in new:
+                  raise SystemExit("missing pattern: " + repr(a[:50]))
+              new = new.replace(a, b)
+          path.write_text(new, encoding="utf-8")
+          print("fixed", path.stat().st_size)
+          PY
+      - name: Verify JS parses
+        run: |
+          python3 <<'PY'
+          import re, pathlib, subprocess
+          html = pathlib.Path("combined-frontier.html").read_text(encoding="utf-8")
+          assert "}\\nconst campaignStages" not in html
+          scripts = re.findall(r"<script(?![^>]*src=)[^>]*>([\s\S]*?)</script>", html, re.I)
+          pathlib.Path("/tmp/check.js").write_text(scripts[0], encoding="utf-8")
+          raise SystemExit(subprocess.run(["node", "--check", "/tmp/check.js"]).returncode)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add combined-frontier.html
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Fix combined-frontier campaign script parse (literal backslash-n)"
+          git push

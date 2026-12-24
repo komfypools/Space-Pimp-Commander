@@ -1,5 +1,5 @@
 name: Deploy playable preview
-# Trigger a fresh Pages build for the Graphics Frontier benchmark update.
+# Trigger a fresh Pages build for the graphics and voxel benchmark updates.
 
 on:
   push:
@@ -12,6 +12,7 @@ on:
       - "benchmark.html"
       - "voxel-volume.html"
       - "graphics-frontier.html"
+      - "combined-frontier.html"
       - "README.md"
       - "package.json"
       - "package-lock.json"

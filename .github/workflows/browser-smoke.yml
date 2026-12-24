@@ -17,7 +17,7 @@ permissions:
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -61,6 +61,18 @@ jobs:
           else
             echo "## Combined Frontier benchmark" >> "$GITHUB_STEP_SUMMARY"
             echo "No benchmark JSON was produced. Inspect the failed test and trace artifacts." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish deep matrix summary
+        if: always()
+        run: |
+          REPORT="test-results/combined-frontier-deep-matrix.json"
+          if [ -f "$REPORT" ]; then
+            echo "## Full tier and effects matrix" >> "$GITHUB_STEP_SUMMARY"
+            jq -r '
+              "| Tier | Profile | Avg FPS | p95 ms | Build ms | Remesh ms |",
+              "|---|---|---:|---:|---:|---:|",
+              (.results[] | "| \(.tier) | \(.profile) | \(.report.fps_avg) | \(.report.frame_time_p95_ms) | \(.report.build_ms) | \(.report.remesh_ms) |")
+            ' "$REPORT" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Upload test and benchmark artifacts
         if: always()

@@ -58,3 +58,13 @@ On 2026-12-24, ChatGPT audited the combined benchmark and existing Playwright wo
 **Browser automation replacement:** use the repository's existing Playwright + Chromium test suite in GitHub Actions. It runs against the local Vite preview on the hosted runner, needs no TinyFish wallet, and produces GitHub Actions logs/artifacts. TinyFish is not a dependency of this QA path.
 
 These corrections repair known test and reporting defects. The latest browser execution must still pass before runtime behavior is considered verified.
+
+## Volumetric-lighting disposal defect
+
+On 2026-12-24, ChatGPT traced the Android r4 campaign failure to the VLS constructor in `combined-frontier.html`:
+
+- The code passed the scene's directional `sun` light as the `lightSourceMesh` argument to `BABYLON.VolumetricLightScatteringPostProcess`.
+- Babylon's API expects a mesh in that argument (or `null` to create its default source mesh). Passing a Light object caused VLS cleanup to call mesh operations on an object without the required mesh scene interface; the observed failure surfaced at `vls.dispose()` during campaign stage 2 cleanup.
+- Commit `d440bdadb89efe4a8b84a6bde4b7af23df5c075b` now passes `null`, then positions and scales the generated default mesh at the directional light's position.
+
+This is a targeted correction based on the runtime stack and Babylon API contract. It is not considered fixed until the deployed nine-stage campaign completes and Playwright validates the campaign transition.

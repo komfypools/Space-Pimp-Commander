@@ -18,6 +18,7 @@ type BenchmarkReport = {
   duration_ms: number | null;
   run_history: unknown[];
   features: {
+    tier?: string;
     lastFiveCraterEdits?: {
       removedVoxels: number;
       chunkRemeshOperations: number;

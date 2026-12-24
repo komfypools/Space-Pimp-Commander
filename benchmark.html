@@ -7,7 +7,7 @@
 :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#101820;color:#eaf2ef}*{box-sizing:border-box}body{margin:0;overflow:hidden}#renderCanvas{width:100vw;height:100dvh;display:block;touch-action:none}#panel{position:fixed;z-index:2;top:14px;left:14px;width:min(390px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#111c22ed;border:1px solid #52706b;border-radius:14px;padding:16px;backdrop-filter:blur(12px);box-shadow:0 12px 40px #0008}h1{font-size:18px;letter-spacing:.08em;margin:0 0 4px}p{font-size:12px;color:#a9bfba;line-height:1.45;margin:7px 0 13px}.tag{font-size:10px;color:#8ed5b6;letter-spacing:.15em}button{border:1px solid #6ab99c;background:#174b3d;color:#fff;padding:11px 13px;border-radius:8px;font-weight:700;margin:3px 4px 3px 0;cursor:pointer}button.secondary{background:#26343b;border-color:#56666c}button:disabled{opacity:.4}#status{font-size:12px;color:#9ce1be;margin:10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.metric{padding:8px;background:#1a292f;border-radius:7px}.metric small{display:block;color:#93aaa5;font-size:10px}.metric b{font-size:17px;font-variant-numeric:tabular-nums}.note{font-size:10px;color:#91a6a2}#report{white-space:pre-wrap;font:10px/1.4 ui-monospace,monospace;max-height:150px;overflow:auto;color:#b6c9c5}a{color:#8ed5b6}
 </style></head>
 <body><canvas id="renderCanvas"></canvas><section id="panel"><div class="tag">SPACE PIMP COMMANDER / HARDWARE LAB</div><h1>MAX DETAIL VOXEL STRESS TEST</h1><p>Independent benchmark scene. It does not modify or load the main game. Start a pass, leave it running for the full test, and copy the report.</p>
-<div><button id="start">RUN 6.25 CM PASS</button><button id="extreme" class="secondary">RUN 3.125 CM EXTREME</button></div><div><button id="stop" class="secondary" disabled>STOP</button><button id="copy" class="secondary">COPY REPORT</button></div>
+<div><button id="start">RUN 6.25 CM PASS</button><button id="extreme" class="secondary">RUN 3.125 CM</button></div><div><button id="fine" class="secondary">RUN 1.5625 CM</button><button id="ultra" class="secondary">RUN 0.78125 CM ULTRA</button></div><div><button id="stop" class="secondary" disabled>STOP</button><button id="copy" class="secondary">COPY REPORT</button></div>
 <div id="status">Ready. Initializing renderer…</div><div class="grid">
 <div class="metric"><small>BACKEND</small><b id="backend">—</b></div><div class="metric"><small>LIVE FPS</small><b id="fps">—</b></div>
 <div class="metric"><small>FRAME TIME</small><b id="frame">—</b></div><div class="metric"><small>VOXEL PITCH</small><b id="pitch">—</b></div>
@@ -48,29 +48,29 @@ function terrainMesh(n,step){
  const mat=new BABYLON.StandardMaterial('voxel-rock-'+n,scene);mat.diffuseColor=new BABYLON.Color3(1,1,1);mat.specularColor=new BABYLON.Color3(.08,.08,.08);mat.useVertexColors=true;mesh.material=mat;mesh.isPickable=false;
  return {mesh,triangles:indices.length/3};
 }
-function addChunkProps(step){
+function addChunkProps(worldExtent){
  const mat=(name,color,rough=.8)=>{const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=color;m.specularColor=new BABYLON.Color3(.12,.12,.12);return m;};
  const rock=mat('basalt',new BABYLON.Color3(.24,.29,.3)),metal=mat('oxidized-metal',new BABYLON.Color3(.18,.42,.38)),sand=mat('sandstone',new BABYLON.Color3(.55,.29,.16)),leaf=mat('alien-canopy',new BABYLON.Color3(.22,.42,.24));
  const box=(name,x,y,z,sx,sy,sz,m)=>{const o=BABYLON.MeshBuilder.CreateBox(name,{width:sx,height:sy,depth:sz},scene);o.position.set(x,y,z);o.material=m;return o;};
  for(let i=0;i<12;i++){const x=(i%4-1.5)*13,z=(Math.floor(i/4)-1)*13;box('voxel-structure-'+i,x,3,z,7,6,7,sand);box('roof-'+i,x,6.3,z,8,1,8,metal);box('door-'+i,x,1.5,z+3.52,1.4,3,.15,rock);}
- for(let i=0;i<160;i++){const x=(Math.random()-.5)*step*step*.8,z=(Math.random()-.5)*step*step*.8;const trunk=box('tree-trunk',x,1.4,z,.45,2.8,.45,rock);const crown=BABYLON.MeshBuilder.CreateSphere('canopy',{diameter:3.2,segments:8},scene);crown.position.set(x,3.5,z);crown.scaling.y=1.25;crown.material=leaf;}
- for(let i=0;i<100;i++){const x=(Math.random()-.5)*step*step*.8,z=(Math.random()-.5)*step*step*.8;const r=BABYLON.MeshBuilder.CreateSphere('boulder',{diameter:1.1+Math.random()*2,segments:6},scene);r.position.set(x,.7,z);r.scaling.y=.55;r.material=rock;}
+ for(let i=0;i<160;i++){const x=(Math.random()-.5)*worldExtent*.9,z=(Math.random()-.5)*worldExtent*.9;const trunk=box('tree-trunk',x,1.4,z,.45,2.8,.45,rock);const crown=BABYLON.MeshBuilder.CreateSphere('canopy',{diameter:3.2,segments:8},scene);crown.position.set(x,3.5,z);crown.scaling.y=1.25;crown.material=leaf;}
+ for(let i=0;i<100;i++){const x=(Math.random()-.5)*worldExtent*.9,z=(Math.random()-.5)*worldExtent*.9;const r=BABYLON.MeshBuilder.CreateSphere('boulder',{diameter:1.1+Math.random()*2,segments:6},scene);r.position.set(x,.7,z);r.scaling.y=.55;r.material=rock;}
 }
-async function run(extreme){
- $('start').disabled=true;$('extreme').disabled=true;$('stop').disabled=false;
+async function run(mode){
+ $('start').disabled=true;$('extreme').disabled=true;$('fine').disabled=true;$('ultra').disabled=true;$('stop').disabled=false;
  try{
   await init();scene.meshes.slice().forEach(m=>m.dispose());scene.materials.slice().filter(m=>m.name!=='').forEach(m=>m.dispose());
-  pitch=extreme?.03125:.0625;passName=extreme?'3.125 cm extreme':'6.25 cm max';const n=extreme?768:512;
-  $('pitch').textContent=(pitch*100).toFixed(3)+' cm';$('cells').textContent=(n*n).toLocaleString();setStatus('Building '+n+' × '+n+' voxel surface…');await new Promise(r=>setTimeout(r,50));
-  const t=performance.now(),terrain=terrainMesh(n,pitch);addChunkProps(pitch);buildMs=performance.now()-t;cellCount=n*n;triCount=terrain.triangles+scene.meshes.reduce((a,m)=>a+(m.getTotalVertices?Math.floor(m.getTotalVertices()/3):0),0);meshCount=scene.meshes.length;
+  const configs={coarse:{pitch:.0625,n:512,label:'6.25 cm max'},high:{pitch:.03125,n:768,label:'3.125 cm extreme'},fine:{pitch:.015625,n:768,label:'1.5625 cm detail'},ultra:{pitch:.0078125,n:768,label:'0.78125 cm ultra'}};const cfg=configs[mode];pitch=cfg.pitch;passName=cfg.label;const n=cfg.n;const worldExtent=n*pitch;
+  $('pitch').textContent=(pitch*100).toFixed(3)+' cm';$('cells').textContent=(n*n).toLocaleString();setStatus('Building '+n+' × '+n+' voxel surface — '+worldExtent.toFixed(2)+' m test region…');await new Promise(r=>setTimeout(r,50));
+  const t=performance.now(),terrain=terrainMesh(n,pitch);addChunkProps(worldExtent);buildMs=performance.now()-t;cellCount=n*n;triCount=terrain.triangles+scene.meshes.reduce((a,m)=>a+(m.getTotalVertices?Math.floor(m.getTotalVertices()/3):0),0);meshCount=scene.meshes.length;
   $('tris').textContent=Math.round(triCount).toLocaleString();$('meshes').textContent=meshCount;$('build').textContent=buildMs.toFixed(0)+' ms';
   report.pass=passName;report.pitch_m=pitch;report.cells=cellCount;report.triangles=terrain.triangles;report.meshes=meshCount;report.build_ms=Number(buildMs.toFixed(1));report.fps_samples=[];runStart=performance.now();running=true;
   setStatus('RUNNING — keep this open for 60 seconds. Orbit the camera and watch frame rate.');$('report').textContent=JSON.stringify(report,null,2);
   const end=performance.now()+60000;const timer=setInterval(()=>{if(!running||performance.now()>=end){clearInterval(timer);if(running){running=false;finish();}}},500);
- }catch(err){report.errors.push(String(err.stack||err));setStatus('Benchmark error: '+err.message);$('report').textContent=JSON.stringify(report,null,2);$('start').disabled=false;$('extreme').disabled=false;$('stop').disabled=true;}
+ }catch(err){report.errors.push(String(err.stack||err));setStatus('Benchmark error: '+err.message);$('report').textContent=JSON.stringify(report,null,2);$('start').disabled=false;$('extreme').disabled=false;$('fine').disabled=false;$('ultra').disabled=false;$('stop').disabled=true;}
 }
 function finish(){report.duration_ms=Math.round(performance.now()-runStart);report.fps_avg=report.fps_samples.length?Number((report.fps_samples.reduce((a,b)=>a+b,0)/report.fps_samples.length).toFixed(2)):null;report.fps_min=report.fps_samples.length?Math.min(...report.fps_samples):null;$('report').textContent=JSON.stringify(report,null,2);setStatus('PASS COMPLETE — average '+(report.fps_avg??'n/a')+' FPS. Run the other pass to compare.');$('start').disabled=false;$('extreme').disabled=false;$('stop').disabled=true;}
-$('start').onclick=()=>run(false);$('extreme').onclick=()=>run(true);$('stop').onclick=()=>{running=false;finish();};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(report,null,2));setStatus('Report copied.')}catch(e){setStatus('Clipboard unavailable — select report text to copy.')}};
+$('start').onclick=()=>run('coarse');$('extreme').onclick=()=>run('high');$('fine').onclick=()=>run('fine');$('ultra').onclick=()=>run('ultra');$('stop').onclick=()=>{running=false;finish();};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(report,null,2));setStatus('Report copied.')}catch(e){setStatus('Clipboard unavailable — select report text to copy.')}};
 init().then(()=>setStatus('Renderer ready. Choose a benchmark pass.')).catch(e=>setStatus('Renderer failed: '+e.message));
 })();
 </script></body></html>

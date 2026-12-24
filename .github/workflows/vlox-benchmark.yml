@@ -1,0 +1,24 @@
+name: Technology Lab — Vlox runtime
+on:
+  push:
+    branches: [technology-lab/vlox-and-preview]
+    paths:
+      - "vlox-lab.html"
+      - "src/vlox-lab/**"
+      - "package.json"
+      - "vite.config.ts"
+      - ".github/workflows/vlox-benchmark.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vlox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx vite build

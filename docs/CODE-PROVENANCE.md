@@ -44,3 +44,17 @@ These changes cover only the listed benchmark behavior. They do **not** constitu
 ## Benchmark initialization correction
 
 The 2026-12-24-r4 edit initially introduced a malformed `runTier()` declaration, which caused a JavaScript parse error and prevented the entire page's button handlers from being installed. This was corrected in commit `b909d2ed97640d35ae20cd56937b16a1661f817c`. The complete inline script now passes JavaScript syntax compilation. This is a source-level syntax check only; runtime/browser behavior still requires verification.
+
+## Browser QA replacement and benchmark test corrections
+
+On 2026-12-24, ChatGPT audited the combined benchmark and existing Playwright workflow:
+
+- The combined benchmark's inline JavaScript passes syntax compilation, and a static audit found all 22 HTML buttons have corresponding click handlers. This is not a substitute for a browser run.
+- `tests/combined-frontier.campaign.spec.ts` used an origin-root URL (`/combined-frontier.html`) that bypassed the configured GitHub Pages project base path. It now navigates relatively to `combined-frontier.html`.
+- `tests/combined-frontier.benchmark.spec.ts` expected eight campaign stages, while the actual campaign intentionally contains nine, including HIGH / STANDARD MATERIALS. The expected stage count and ordered tier/profile assertions now match the implementation.
+- `.github/workflows/browser-smoke.yml` previously used `cancel-in-progress: true`, allowing a subsequent push to cancel an active browser test. It now queues newer runs instead.
+- The workflow summary previously read the wrong destruction-report property. It now reads `features.campaignDestruction.removedVoxels`.
+
+**Browser automation replacement:** use the repository's existing Playwright + Chromium test suite in GitHub Actions. It runs against the local Vite preview on the hosted runner, needs no TinyFish wallet, and produces GitHub Actions logs/artifacts. TinyFish is not a dependency of this QA path.
+
+These corrections repair known test and reporting defects. The latest browser execution must still pass before runtime behavior is considered verified.

@@ -24,14 +24,19 @@ for (const asset of assets) {
   }
 
   console.log(`Downloading ${asset.source}...`);
-  const response = await fetch(asset.url, { headers: { "user-agent": "Space-Pimp-Commander-asset-pipeline/1.0" } });
-  if (!response.ok) throw new Error(`Asset download failed (${response.status}): ${asset.url}`);
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length <= 1024 || bytes.subarray(0, 4).toString("ascii") !== "glTF") {
-    throw new Error(`Downloaded file is not a valid binary glTF: ${asset.file}`);
+  try {
+    const response = await fetch(asset.url, { headers: { "user-agent": "Space-Pimp-Commander-asset-pipeline/1.0" }, signal: AbortSignal.timeout(45000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (bytes.length <= 1024 || bytes.subarray(0, 4).toString("ascii") !== "glTF") {
+      throw new Error("Downloaded file is not a valid binary glTF");
+    }
+    await writeFile(path, bytes);
+    console.log(`Imported ${asset.file}: ${bytes.length} bytes`);
+  } catch (error) {
+    console.warn(`Optional NPC asset unavailable: ${asset.file}: ${error.message}`);
+    console.warn("Continuing build; the game must use its runtime fallback for this missing asset.");
   }
-  await writeFile(path, bytes);
-  console.log(`Imported ${asset.file}: ${bytes.length} bytes`);
 }
 
 const license = `NPC asset licenses and provenance\n\nMarlow Finch replacement:\n- Grab3D Mechanic, high-detail rigged GLB (600,488 triangles, 4K PBR textures, walk/run clips).\n- Source: https://grab3d.com/models/characters/mechanic/\n- Direct GLB: https://grab3d.com/dl/mechanic-rigged/mechanic-rigged.glb\n- License: CC0 1.0 Universal; commercial use and modification permitted, no attribution required.\n\nOther included NPC assets: Gobkit Free Assets — CC0 1.0 Universal

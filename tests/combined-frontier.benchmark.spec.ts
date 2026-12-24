@@ -36,7 +36,7 @@ type CampaignReport = {
   errors: string[];
 };
 
-test("one-touch complete campaign runs all eight stages, verifies destruction, and emits a report", async ({ page }) => {
+test("one-touch complete campaign runs all nine stages, verifies destruction, and emits a report", async ({ page }) => {
   // Eight 15-second measurements plus scene builds and localized terrain edits.
   test.setTimeout(8 * 60_000);
   const pageErrors: string[] = [];
@@ -88,7 +88,7 @@ test("one-touch complete campaign runs all eight stages, verifies destruction, a
 });
 
 test("deep matrix automatically benchmarks every world tier and rendering profile", async ({ page }) => {
-  test.skip(!process.env.SPC_DEEP_BENCHMARK, "deep tier/effects matrix runs nightly and on manual dispatch");
+  test.skip(process.env.SPC_DEEP_BENCHMARK !== "true", "deep tier/effects matrix runs nightly and on manual dispatch");
   test.setTimeout(12 * 60_000);
   const pageErrors: string[] = [];
   page.on("pageerror", error => pageErrors.push(error.message));

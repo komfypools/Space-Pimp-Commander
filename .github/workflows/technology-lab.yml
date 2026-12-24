@@ -2,7 +2,7 @@ name: Technology Lab — GLB voxel pipeline
 
 on:
   push:
-    branches: [technology-lab/glb-voxel-pipeline]
+    branches: [technology-lab/vlox-and-preview]
     paths:
       - "technology-lab.html"
       - "src/technology-lab/**"
@@ -10,6 +10,7 @@ on:
       - "playwright.technology-lab.config.ts"
       - "vite.config.ts"
       - "package.json"
+      - "vite.config.ts"
       - ".github/workflows/technology-lab.yml"
   workflow_dispatch:
 

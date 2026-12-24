@@ -39,3 +39,8 @@ On 2026-12-24, ChatGPT updated `combined-frontier.html` in commit `78c48e99304b6
 - Added a HIGH / STANDARD MATERIALS campaign stage and a manual STANDARD MATERIALS profile.
 
 These changes cover only the listed benchmark behavior. They do **not** constitute a full audit of the older Grok-authored campaign, rendering, or source-rewriting changes in this file. The remaining mixed-provenance sections above stay marked unreviewed.
+
+
+## Benchmark initialization correction
+
+The 2026-12-24-r4 edit initially introduced a malformed `runTier()` declaration, which caused a JavaScript parse error and prevented the entire page's button handlers from being installed. This was corrected in commit `b909d2ed97640d35ae20cd56937b16a1661f817c`. The complete inline script now passes JavaScript syntax compilation. This is a source-level syntax check only; runtime/browser behavior still requires verification.

@@ -1,5 +1,14 @@
 import { defineConfig } from "vite";
+import { resolve } from "node:path";
 
 export default defineConfig({
   base: "/Space-Pimp-Commander/",
+  build: {
+    rollupOptions: {
+      input: {
+        game: resolve(process.cwd(), "index.html"),
+        benchmark: resolve(process.cwd(), "benchmark.html"),
+      },
+    },
+  },
 });

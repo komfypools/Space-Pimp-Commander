@@ -34,7 +34,7 @@ test("architectural GLB can be loaded and voxelized", async ({ page }) => {
   await expect(page.locator("#sourceState")).toContainText("Loaded", { timeout: 30000 });
   const source = JSON.parse(await page.locator("#report").textContent() || "{}").source;
   expect(source.triangles).toBeGreaterThan(100);
-  await page.locator("#pitch").fill("0.2");
+  await page.locator("#pitch").evaluate((el: HTMLInputElement) => { el.value = "0.2"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.locator("#convert").click();
   const report = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
   expect(report.output_voxels).toBeGreaterThan(100);

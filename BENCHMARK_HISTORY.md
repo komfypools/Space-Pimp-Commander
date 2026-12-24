@@ -51,3 +51,25 @@ The separate voxel-volume.html test is designed to measure occupied/empty XYZ ce
 - A single draw mesh and 15 ms remesh after removing 11,052 occupied cells are promising for destructible terrain. The reported 0 ms destruction time likely reflects timer granularity or the edit operation being cheaper than the remesh; retain it as reported rather than treating it as a measured zero-cost operation.
 - Sustained performance is near 60 FPS at the low end, with a 75.35 FPS mean. The two samples below 60 FPS are 57.78 and 57.60.
 - This is one chunk and one device/browser configuration, not proof of unlimited world scale. Next priorities: multi-chunk seams, edits crossing chunk boundaries, asynchronous/worker meshing, streaming, and memory pressure at larger concurrent chunk counts.
+
+### Android Chrome 159 / WebGPU — 64³ repeat run
+- Same device/browser configuration and same reported workload as the first run: 64³ (262,144 possible cells), 0.25 m pitch, 16 m extent.
+- Initial occupancy: 79,489; remaining: 68,437; removed: 11,052.
+- Greedy output: 2,267 quads / 4,534 triangles; 1 draw mesh.
+- Initial build: 174.4 ms; destruction: 0.1 ms; remesh: 25.1 ms.
+- 60-second FPS capture: 59 samples; average 76.81 FPS; median 77.98 FPS; minimum 51.55 FPS; maximum 98.50 FPS. 57/59 samples were at least 60 FPS.
+- Errors: 0.
+
+### Repeat-run comparison
+| Metric | Run 1 | Run 2 |
+|---|---:|---:|
+| Initial build | 156.3 ms | 174.4 ms |
+| Destruction | 0 ms reported | 0.1 ms |
+| Remesh | 15.0 ms | 25.1 ms |
+| Average FPS | 75.35 | 76.81 |
+| Median FPS | 72.98 | 77.98 |
+| Minimum FPS | 57.60 | 51.55 |
+| Maximum FPS | 105.00 | 98.50 |
+| Errors | 0 | 0 |
+
+The two runs agree closely on occupancy and mesh output, as expected for the same deterministic scene. Average FPS differs by about 1.46 FPS (1.9%); the repeat run has a higher median but a lower minimum. Build and remesh times vary more than FPS, so more repeats are needed before treating those timings as stable. Both runs show 57 of 59 samples at or above 60 FPS, with occasional frame-time dips. This is evidence of repeatable performance for one isolated chunk, not yet multi-chunk scalability.

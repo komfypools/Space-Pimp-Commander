@@ -71,13 +71,13 @@ test("one-touch complete campaign runs all eight stages, verifies destruction, a
   }, null, 2));
 
   expect(report.measurement_complete).toBe(true);
-  expect(report.run_history).toHaveLength(8);
-  expect(report.campaign_summary).toHaveLength(8);
+  expect(report.run_history).toHaveLength(9);
+  expect(report.campaign_summary).toHaveLength(9);
   expect(report.run_history.map(stage => stage.tier)).toEqual([
-    "high", "high", "high", "high", "high", "ultra", "extreme", "max",
+    "high", "high", "high", "high", "high", "high", "ultra", "extreme", "max",
   ]);
   expect(report.run_history.map(stage => stage.profile)).toEqual([
-    "full", "baseline", "shadows", "lights", "volumetric", "full", "full", "full",
+    "full", "baseline", "standard", "shadows", "lights", "volumetric", "full", "full", "full",
   ]);
   expect(report.run_history.every(stage => (stage.avgFps ?? 0) > 0)).toBe(true);
   expect(report.run_history.every(stage => (stage.p95Ms ?? 0) > 0)).toBe(true);

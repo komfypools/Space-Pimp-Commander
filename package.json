@@ -15,7 +15,8 @@
     "@babylonjs/loaders": "^8.0.0",
     "@amodx/suite": "^0.0.1",
     "@divinevoxel/vlox": "^0.0.86",
-    "@divinevoxel/vlox-babylon": "^0.0.65"
+    "@divinevoxel/vlox-babylon": "^0.0.65",
+    "three": "^0.182.0"
   },
   "devDependencies": {
     "typescript": "^5.7.3",

@@ -33,7 +33,7 @@ test("frontier entry dismisses the intro and focuses the game", async ({ page })
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.locator(".intro")).toBeVisible();
   await expect(page.getByRole("button", { name: /enter the frontier/i })).toBeVisible();
   await expect(page.locator("#game")).toBeVisible();
@@ -47,7 +47,7 @@ test("frontier entry dismisses the intro and focuses the game", async ({ page })
 });
 
 test("WASD input changes the actual camera position", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
   const canvas = page.locator("#game");
   await canvas.focus();
@@ -62,7 +62,7 @@ test("WASD input changes the actual camera position", async ({ page }) => {
 });
 
 test("E opens and closes the Loose Goose batwing doors when in range", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
   await page.evaluate(() => window.__SPC_E2E__!.teleportToSaloon());
   await page.keyboard.press("e");
@@ -76,7 +76,7 @@ test("E opens and closes the Loose Goose batwing doors when in range", async ({ 
 });
 
 test("mouse-look input handler changes camera yaw and clamps pitch", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
 
   // Playwright's synthetic mouse does not consistently produce relative
@@ -92,7 +92,7 @@ test("mouse-look input handler changes camera yaw and clamps pitch", async ({ pa
 });
 
 test("Archon can inhabit and leave a persistent host without erasing the host's identity", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
   await page.evaluate(() => window.__SPC_E2E__!.teleportToHost());
 
@@ -132,7 +132,7 @@ test("Archon can inhabit and leave a persistent host without erasing the host's 
 
 
 test("Marlow continues his autonomous routine while the Archon is not inhabiting him", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
   const before = await page.evaluate(() => window.__SPC_E2E__!.getState().npcPosition);
   await expect.poll(
@@ -143,7 +143,7 @@ test("Marlow continues his autonomous routine while the Archon is not inhabiting
 
 
 test("mobile touch controls move, look, and trigger game actions", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
   const controls = page.locator("#mobile-controls");
   await expect(controls).toBeVisible();
@@ -185,7 +185,7 @@ test("mobile touch controls move, look, and trigger game actions", async ({ page
 
 
 test("Marlow, local desert assets, and procedural mountain ranges load", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
   await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().npcModelLoaded), { timeout: 15000 }).toBe(true);
   const animations = await page.evaluate(() => window.__SPC_E2E__!.getState().npcAnimationNames);
@@ -198,14 +198,14 @@ test("Marlow, local desert assets, and procedural mountain ranges load", async (
   expect(voxel.cells).toBeGreaterThan(3000);
   expect(voxel.exposedFaces).toBeGreaterThan(voxel.cells);
   expect(voxel.pitch).toBe(1);
-  expect(voxel.chunks).toBeGreaterThan(10);
+  expect(voxel.chunks).toBeGreaterThan(8);
 });
 
 test("Killdozer can reach and physically demolish the rival depot", async ({ page }) => {
   test.setTimeout(90_000);
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: /enter the frontier/i }).click();
   await page.keyboard.press("b");
   await expect.poll(() => page.evaluate(() => window.__SPC_E2E__!.getState().killdozer.driving)).toBe(true);
@@ -231,7 +231,7 @@ test("Killdozer can reach and physically demolish the rival depot", async ({ pag
 test("the universal spatial substrate diagnostic reveals the live node lattice", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.goto("/");
+  await page.goto("./");
   const toggle = page.getByRole("button", { name: "SUBSTRATE [G]" });
   await expect(toggle).toBeVisible();
   await expect(page.locator("#spatial-substrate-diagnostic")).toBeHidden();

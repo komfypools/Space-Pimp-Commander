@@ -71,3 +71,15 @@ These are targeted corrections based on the runtime stack and Babylon API contra
 ## Technology Lab plan
 
 On 2026-12-24, ChatGPT authored `docs/TECHNOLOGY_LAB.md` on branch `technology-lab/glb-voxel-pipeline`. It defines an architecture-independent benchmark and prototype track for the eventual SPC rewrite. It is a research/architecture plan only; it does not claim that Vlox, Havok, web-ifc, or any other candidate has been installed, integrated, or adopted.
+
+
+## Technology Lab GLB voxel prototype
+
+On 2026-12-24, ChatGPT added the independent GLB-to-voxel prototype on branch `technology-lab/glb-voxel-pipeline`:
+
+- `technology-lab.html`, `src/technology-lab/main.js`, and `src/technology-lab/lab.css` — standalone Three.js workbench for loading the CC0 Copperbluff sample GLBs, inspecting geometry/materials, sampling triangle surfaces into material-grouped voxel instances, and exporting a JSON bundle with a human-authored semantic sidecar.
+- `tests/technology-lab.voxel.spec.ts` and `playwright.technology-lab.config.ts` — focused browser tests for intake, conversion, export, and an architectural GLB.
+- `.github/workflows/technology-lab.yml` — isolated build and browser-test workflow for this branch.
+- `docs/TECHNOLOGY_LAB_IMPLEMENTATION.md` — explicit implementation scope and limitations.
+
+The converter is a baseline prototype, not a production voxelizer. Its surface sampling is approximate; optional solid fill is experimental and only uses a simplified X-axis parity scan. Texture baking, robust volume classification, collision, chunks, localized remeshing, semantic building extraction and structural behavior remain unimplemented. Three.js is used only in the lab prototype; it is not yet selected as the SPC production renderer.

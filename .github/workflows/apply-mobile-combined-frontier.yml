@@ -1,0 +1,47 @@
+name: Apply mobile combined-frontier defaults
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cap mobile FX defaults in combined-frontier
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          path = Path("combined-frontier.html")
+          text = path.read_text(encoding="utf-8")
+          if "mobileDefaultFxCap" in text:
+              print("already applied")
+              raise SystemExit(0)
+          old = "const mem=navigator.deviceMemory||4;const scale=mem<=4?1.25:mem<=6?1.12:1;engine.setHardwareScalingLevel(scale);report.rendering={hardwareScalingLevel:scale,internalResolutionScale:+(1/scale).toFixed(3),deviceAwareResolution:true,webgpuPreferred:true,staticGeometryFreeze:true,materialFreeze:true,thinInstanceBatching:true,selectiveShadows:true};"
+          if old not in text:
+              raise SystemExit("scale block missing")
+          new = (
+              "const mem=navigator.deviceMemory||4;"
+              "const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');"
+              "const scale=mobile?(mem<=4?1.75:mem<=6?1.55:1.4):(mem<=4?1.25:mem<=6?1.12:1);"
+              "engine.setHardwareScalingLevel(scale);"
+              "if(mobile){"
+              "$('fxParticles').checked=false;"
+              "$('fxLights').checked=false;"
+              "$('fxVls').checked=false;"
+              "$('fxShadows').checked=true;"
+              "$('fxPbr').checked=true;"
+              "}"
+              "report.rendering={hardwareScalingLevel:scale,internalResolutionScale:+(1/scale).toFixed(3),deviceAwareResolution:true,mobileDefaultFxCap:mobile,webgpuPreferred:true,staticGeometryFreeze:true,materialFreeze:true,thinInstanceBatching:true,selectiveShadows:true};"
+          )
+          path.write_text(text.replace(old, new, 1), encoding="utf-8")
+          print("combined-frontier updated", path.stat().st_size)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add combined-frontier.html
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Mobile FX caps and stronger scaling on combined-frontier"
+          git push

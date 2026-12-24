@@ -40,7 +40,6 @@ On 2026-12-24, ChatGPT updated `combined-frontier.html` in commit `78c48e99304b6
 
 These changes cover only the listed benchmark behavior. They do **not** constitute a full audit of the older Grok-authored campaign, rendering, or source-rewriting changes in this file. The remaining mixed-provenance sections above stay marked unreviewed.
 
-
 ## Benchmark initialization correction
 
 The 2026-12-24-r4 edit initially introduced a malformed `runTier()` declaration, which caused a JavaScript parse error and prevented the entire page's button handlers from being installed. This was corrected in commit `b909d2ed97640d35ae20cd56937b16a1661f817c`. The complete inline script now passes JavaScript syntax compilation. This is a source-level syntax check only; runtime/browser behavior still requires verification.
@@ -68,3 +67,7 @@ On 2026-12-24, ChatGPT traced the Android r4 campaign failure to the VLS lifecyc
 - The constructor correction was committed as `d440bdadb89efe4a8b84a6bde4b7af23df5c075b`; the explicit camera-disposal correction was committed as `79b8cb7c75241c557db49ed1f3a846d213accee4`.
 
 These are targeted corrections based on the runtime stack and Babylon API contract. They are not considered fixed until the deployed nine-stage campaign completes and Playwright validates the campaign transition.
+
+## Technology Lab plan
+
+On 2026-12-24, ChatGPT authored `docs/TECHNOLOGY_LAB.md` on branch `technology-lab/glb-voxel-pipeline`. It defines an architecture-independent benchmark and prototype track for the eventual SPC rewrite. It is a research/architecture plan only; it does not claim that Vlox, Havok, web-ifc, or any other candidate has been installed, integrated, or adopted.

@@ -9,6 +9,7 @@ test("Vlox starts against the repository Babylon.js 8 stack using module workers
   await page.goto("vlox-lab.html");
   await expect(page.locator("#vloxState")).toContainText(/Vlox runtime ready|Vlox startup failed/, { timeout: 90000 });
   const result = await page.evaluate(() => (window as any).__VLOX_TEST__);
+  console.log("VLOX_TEST_DIAGNOSTICS", JSON.stringify({ report: result?.report, console: consoleMessages, pageErrors, consoleErrors }));
   await testInfo.attach("vlox-runtime-report.json", { body: Buffer.from(JSON.stringify({ report: result?.report, console: consoleMessages }, null, 2)), contentType: "application/json" });
   expect(result?.ready).toBe(true);
   expect(result.report.result).toBe("ready");

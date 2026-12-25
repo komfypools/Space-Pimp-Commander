@@ -216,15 +216,38 @@ async function start() {
 
     const isVoxelMesh = (mesh) =>
       mesh.name?.toLowerCase() !== "skybox" && mesh.material?.name?.toLowerCase() !== "skybox";
-    const renderDeadline = performance.now() + 30000;
+    // Candidate radius profiles use a fixed observation window so their
+    // mesh counts are comparable. The first mesh can appear long before
+    // generation has finished, so do not sample candidates at first arrival.
+    const benchmarkProfile = profile.startsWith("balanced-");
+    const observationStart = performance.now();
+    const observationDuration = benchmarkProfile ? 15000 : 30000;
+    const renderDeadline = observationStart + observationDuration;
     let voxelMeshes = [];
+    const meshObservation = [];
+    let nextObservationAt = observationStart;
     while (performance.now() < renderDeadline) {
       voxelMeshes = scene.meshes.filter(isVoxelMesh).filter(
         (mesh) => (mesh.getTotalVertices?.() || 0) > 0,
       );
-      if (voxelMeshes.length) break;
+      if (benchmarkProfile && performance.now() >= nextObservationAt) {
+        meshObservation.push({
+          elapsed_ms: Math.round(performance.now() - observationStart),
+          meshes: voxelMeshes.length,
+          vertices: voxelMeshes.reduce((sum, mesh) => sum + (mesh.getTotalVertices?.() || 0), 0),
+        });
+        nextObservationAt = performance.now() + 1000;
+      }
+      if (!benchmarkProfile && voxelMeshes.length) break;
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
+    report.mesh_observation = benchmarkProfile
+      ? { duration_ms: Math.round(performance.now() - observationStart), samples: meshObservation }
+      : undefined;
+    // Re-sample at the end of the candidate observation window.
+    voxelMeshes = scene.meshes.filter(isVoxelMesh).filter(
+      (mesh) => (mesh.getTotalVertices?.() || 0) > 0,
+    );
     report.world_state = worldState;
     report.scene_mesh_count = scene.meshes.length;
     report.rendered_mesh_count = voxelMeshes.length;

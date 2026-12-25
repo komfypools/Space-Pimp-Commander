@@ -6,7 +6,7 @@ import { VoxelLUT } from "@divinevoxel/vlox/Voxels/Data/VoxelLUT";
 
 const workerProfile = new URLSearchParams(self.location.search).get("profile") || "official";
 const worldRadii = workerProfile === "reduced-radii"
-  ? { renderRadius: 8, generationRadius: 12, maxRadius: 16 }
+  ? { renderRadius: 32, generationRadius: 64, maxRadius: 96 }
   : { renderRadius: 150, generationRadius: 250, maxRadius: 300 };
 
 async function startWorldWorker() {

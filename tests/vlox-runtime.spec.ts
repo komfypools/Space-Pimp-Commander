@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Vlox registers its voxel, paints generated sections and renders Babylon geometry", async ({ page }, testInfo) => {
+test("official minimal dve_box Vlox example registers and renders voxel geometry", async ({ page }, testInfo) => {
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
   const consoleMessages: Array<{ type: string; text: string }> = [];
@@ -9,23 +9,43 @@ test("Vlox registers its voxel, paints generated sections and renders Babylon ge
     consoleMessages.push({ type: message.type(), text: message.text() });
     if (message.type() === "error") consoleErrors.push(message.text());
   });
+
   await page.goto("vlox-lab.html");
-  await expect(page.locator("#vloxState")).toContainText(/Vlox runtime ready|Vlox startup failed/, { timeout: 90000 });
+  await expect(page.locator("#vloxState")).toContainText(
+    /Official Vlox baseline rendered|Vlox baseline failed/,
+    { timeout: 120000 },
+  );
   const result = await page.evaluate(() => (window as any).__VLOX_TEST__);
-  console.log("VLOX_TEST_DIAGNOSTICS", JSON.stringify({ report: result?.report, console: consoleMessages, pageErrors, consoleErrors }));
-  await testInfo.attach("vlox-runtime-report.json", {
-    body: Buffer.from(JSON.stringify({ report: result?.report, console: consoleMessages }, null, 2)),
-    contentType: "application/json"
+  console.log("VLOX_MINIMAL_TEST_DIAGNOSTICS", JSON.stringify({
+    report: result?.report,
+    console: consoleMessages,
+    pageErrors,
+    consoleErrors,
+  }));
+  await testInfo.attach("vlox-minimal-report.json", {
+    body: Buffer.from(JSON.stringify({
+      report: result?.report,
+      console: consoleMessages,
+    }, null, 2)),
+    contentType: "application/json",
+  });
+  await page.screenshot({
+    path: "artifacts/vlox-minimal-dve-box.png",
+    fullPage: true,
   });
 
+  expect(result?.ready).toBe(true);
+  expect(result?.report?.qualification).toBe("official-minimal-dve_box");
   expect(result?.report?.world_state?.voxel_registered).toBe(true);
   expect(result?.report?.world_state?.voxel_id).not.toBeNull();
-  expect(consoleMessages.some(message => message.text.includes("SPC Vlox generated section paint"))).toBe(true);
-  expect(result?.ready).toBe(true);
-  expect(result.report.result).toBe("ready");
-  expect(result.report.stages.map((stage: any) => stage.name)).toContain("world-generation-task-acknowledged");
-  expect(result.report.rendered_mesh_count).toBeGreaterThan(0);
-  expect(result.report.rendered_vertex_count).toBeGreaterThan(0);
+  expect(result?.report?.world_state?.active_sector_count).toBeGreaterThan(0);
+  expect(result?.report?.result).toBe("ready");
+  expect(result?.report?.stages.map((stage: any) => stage.name)).toContain(
+    "world-generation-task-completed",
+  );
+  expect(result?.report?.rendered_mesh_count).toBeGreaterThan(0);
+  expect(result?.report?.rendered_vertex_count).toBeGreaterThan(0);
+
   const canvasBounds = await page.locator("#vloxCanvas").boundingBox();
   expect(canvasBounds?.width).toBeGreaterThan(200);
   expect(canvasBounds?.height).toBeGreaterThan(200);

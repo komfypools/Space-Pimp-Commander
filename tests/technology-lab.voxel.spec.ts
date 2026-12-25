@@ -5,6 +5,7 @@ test("GLB intake, inspection, voxel conversion and semantic export work", async 
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("technology-lab.html");
   await expect(page.locator("#sourceState")).toContainText("Loaded", { timeout: 30000 });
+  expect(await page.locator("#model option").count()).toBe(46);
   await expect(page.locator("#sourceStats")).toContainText("triangles");
   const initial = JSON.parse(await page.locator("#report").textContent() || "{}");
   expect(initial.source.meshes).toBeGreaterThan(0);
@@ -18,6 +19,8 @@ test("GLB intake, inspection, voxel conversion and semantic export work", async 
   expect(report.conversion.output_voxels).toBeGreaterThan(0);
   expect(report.conversion.elapsed_ms).toBeGreaterThanOrEqual(0);
   expect(report.conversion.material_slots).toBeGreaterThan(0);
+  expect(report.conversion.candidate_cell_tests).toBeGreaterThan(0);
+  expect(report.conversion.algorithm).toContain("triangle-AABB");
 
   await page.locator("#role").selectOption("prop");
   await page.locator("#assetId").fill("spc.asset.test-rock");

@@ -4,7 +4,9 @@ import { TickInterval } from "@divinevoxel/vlox/Util/TickInterval";
 import { Threads } from "@amodx/threads";
 import { VoxelLUT } from "@divinevoxel/vlox/Voxels/Data/VoxelLUT";
 
-const workerProfile = new URLSearchParams(self.location.search).get("profile") || "official";
+// Worker.name is supplied by the parent; the worker entry URL remains static
+// so Vite can emit and rewrite it as a production worker chunk.
+const workerProfile = self.name || "official";
 const radiusProfiles = {
   "terrain-heightmap": { renderRadius: 96, generationRadius: 192, maxRadius: 256 },
   "small-render-radius": { renderRadius: 8, generationRadius: 250, maxRadius: 300 },

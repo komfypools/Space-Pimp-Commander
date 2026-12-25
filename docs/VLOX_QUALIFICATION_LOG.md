@@ -145,6 +145,7 @@ Does the Vlox generator path produce visibly non-flat, deterministic terrain rat
 - Added a separate `terrain-heightmap` profile using the previously observed 96/192/256 candidate radii.
 - The height function combines fixed sine/cosine scales and rounds to integer voxel elevations. It is coordinate-derived and has no random seed/state, so repeated generation at a coordinate is deterministic.
 - Each sampled column paints a three-voxel-thick crust. This is intentionally a lightweight first test, not a finished terrain material/strata system.
+- Kept Vlox brush operations in the documented sequential-call style (`setId`, then `setXYZ`, then `paint`) rather than assuming the brush API is chainable.
 - The Playwright assertion checks the combined rendered mesh-bound Y range exceeds 8 world units, in addition to the existing strict non-skybox mesh/vertex checks.
 
 ### Limitations
@@ -153,4 +154,4 @@ This test does not yet prove filled terrain volume, chunk seam continuity, caves
 
 ### Evidence and next step
 
-The implementation commit triggers the Technology Lab workflow. Record the resulting run ID, commit, logs and artifacts here after the workflow completes. If the terrain profile fails, preserve the failure and isolate whether the generator coordinates, brush API or mesh-bounds assertion caused it before changing the known-good flat control.
+The implementation commits trigger the Technology Lab workflow. Multiple intermediate push runs were queued because each Contents API update creates a separate commit; use the latest full-tree run for final evidence. A follow-up defensive correction removed an unverified assumption that Vlox brush methods return a chainable brush. Record the resulting run ID, commit, logs and artifacts here after the workflow completes. If the terrain profile fails, preserve the failure and isolate whether the generator coordinates, brush API or mesh-bounds assertion caused it before changing the known-good flat control.

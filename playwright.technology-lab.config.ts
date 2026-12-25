@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: "technology-lab.voxel.spec.ts",
+  testMatch: ["technology-lab*.spec.ts", "vlox-runtime.spec.ts"],
   fullyParallel: false,
   workers: 1,
   reporter: "list",

@@ -32,7 +32,8 @@ jobs:
       - run: npm install
       - name: Smoke-test Margo mesh-to-voxel library
         run: npm run benchmark:margo-voxelize
-      - name: Run the exact production Pages build\n        run: npm run build
+      - name: Run the exact production Pages build
+        run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Run GLB and voxel browser tests
         run: npx playwright test --config=playwright.technology-lab.config.ts

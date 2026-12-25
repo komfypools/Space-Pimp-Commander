@@ -8,7 +8,7 @@ const outputDir = join(root, "artifacts");
 await mkdir(outputDir, { recursive: true });
 const cli = join(root, "node_modules", "@voxel-tool", "cli", "bin", "voxel-export.mjs");
 const names = ["town_barrel.glb", "town_wall_door.glb", "town_saloon.glb"];
-const base = "https://raw.githubusercontent.com/komfypools/Space-Pimp-Commander/technology-lab/glb-voxel-pipeline/public/assets/copperbluff/models/";
+const base = "https://raw.githubusercontent.com/komfypools/Space-Pimp-Commander/main/public/assets/copperbluff/models/";
 const results = [];
 
 for (const name of names) {

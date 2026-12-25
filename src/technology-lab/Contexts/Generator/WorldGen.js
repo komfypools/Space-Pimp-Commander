@@ -18,7 +18,8 @@ export class WorldGen {
     brush.start(dimension, cx, y, cz);
     const chunkWidth = WorldSpaces.section.bounds.x;
     const chunkDepth = WorldSpaces.section.bounds.z;
-    const startY = 60;
+    const profile = new URLSearchParams(self.location.search).get("profile");
+    const startY = profile === "reduced-radii-centered" ? 0 : 60;
     brush.setId("dve_box");
     for (let x = cx; x < cx + chunkWidth; x++) {
       for (let z = cz; z < cz + chunkDepth; z++) {

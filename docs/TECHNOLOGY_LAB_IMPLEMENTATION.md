@@ -21,7 +21,14 @@ Status: first browser prototype implemented; candidate production architecture n
 - GLB node hierarchy and source transforms are used for world-space sampling but not yet preserved as editable sub-asset transforms in the exported voxel bundle.
 - Collision generation, chunk partitioning, localized edits/remeshing, persistence/re-import, semantic building extraction and structural support inference are not implemented.
 - A geometry role selected in the sidecar is human-authored metadata, not an AI inference.
-- Vlox is not integrated or selected. This prototype establishes a measurable baseline adapter first.
+- Vlox is integrated in a separate runtime smoke-test page using Babylon.js 8, the Vlox core, the Vlox Babylon renderer, and module workers. This is a compatibility test only; it does not select Vlox for production. The current converter remains a baseline and is not the preferred production candidate.
+
+## External voxelizer candidates
+
+- `@voxel-tool/cli@0.1.2` is added as an MIT-licensed Node CLI candidate. CI converts actual repository GLBs to MagicaVoxel VOX and validates the output header.
+- `andstor/voxelizer@1.0.0` is MIT but its peer dependency is Three.js `^0.x.x` and it depends on `three-mesh-bvh@^0.2.0`; this conflicts with the repository Three.js 0.182. It is deliberately not loaded into the current browser bundle.
+- `nimadez/voxel-builder` is GPL-3.0 and remains an external reference, not code incorporated into SPC.
+- See `docs/VOXEL_CANDIDATE_BENCHMARK.md` for test scope and decision rules.
 
 ## Acceptance scope for this first slice
 

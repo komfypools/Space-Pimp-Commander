@@ -15,6 +15,8 @@ test("GLB intake, inspection, voxel conversion and semantic export work", async 
   await page.locator("#convert").click();
   await expect(page.locator("#voxelState")).toContainText("Converted");
   const report = JSON.parse(await page.locator("#report").textContent() || "{}");
+  expect(report.conversion.algorithm).toContain("@margoengine/voxel-edit");
+  expect(report.conversion.grid_size).toHaveLength(3);
   expect(report.conversion.output_voxels).toBeGreaterThan(0);
   expect(report.conversion.elapsed_ms).toBeGreaterThanOrEqual(0);
   expect(report.conversion.material_slots).toBeGreaterThan(0);
@@ -40,4 +42,40 @@ test("architectural GLB can be loaded and voxelized", async ({ page }) => {
   await page.locator("#convert").click();
   const report = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
   expect(report.output_voxels).toBeGreaterThan(100);
+});
+
+test("Margo voxelizer can process the complete 46-model repository library", async ({ page }) => {
+  test.setTimeout(900000);
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("technology-lab.html");
+  await expect(page.locator("#sourceState")).toContainText("Loaded", { timeout: 30000 });
+  const assets = await page.locator("#model option").evaluateAll(options => options.map(option => (option as HTMLOptionElement).value));
+  expect(assets).toHaveLength(46);
+  const results: Array<{ asset: string; voxels: number; elapsed_ms: number }> = [];
+  for (const asset of assets) {
+    await page.locator("#model").selectOption(asset);
+    await page.locator("#load").click();
+    await expect(page.locator("#sourceState")).toContainText("Loaded", { timeout: 30000 });
+    const source = JSON.parse(await page.locator("#report").textContent() || "{}").source;
+    const maxDimension = Math.max(...source.bounds.size);
+    const pitch = Math.max(0.04, Math.min(0.32, maxDimension / 24));
+    await page.locator("#pitch").evaluate((el: HTMLInputElement, value) => {
+      el.value = String(value);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }, pitch);
+    await page.locator("#algorithm").selectOption("margo");
+    await page.locator("#sampling").selectOption("surface");
+    await page.locator("#convert").click();
+    await expect(page.locator("#voxelState")).toContainText("Margo converted", { timeout: 60000 });
+    const conversion = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
+    expect(conversion.output_voxels, asset + " must produce occupied voxels").toBeGreaterThan(0);
+    expect(conversion.grid_size).toHaveLength(3);
+    results.push({ asset, voxels: conversion.output_voxels, elapsed_ms: conversion.elapsed_ms });
+  }
+  expect(results).toHaveLength(46);
+  expect(errors).toEqual([]);
+  await page.evaluate((value) => {
+    (window as any).__MARGO_ASSET_BENCHMARK__ = value;
+  }, results);
 });

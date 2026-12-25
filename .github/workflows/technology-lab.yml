@@ -7,7 +7,7 @@ on:
       - "technology-lab.html"
       - "src/technology-lab/**"
       - "vlox-lab.html"
-      - "scripts/benchmark-voxel-cli.mjs"
+      - "scripts/benchmark-margo-voxelize.mjs"
       - "tests/vlox-runtime.spec.ts"
       - "docs/VOXEL_CANDIDATE_BENCHMARK.md"
       - "tests/technology-lab.voxel.spec.ts"
@@ -30,8 +30,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - name: Benchmark GLB to VOX with voxel-tool CLI
-        run: npm run benchmark:voxel-cli
+      - name: Smoke-test Margo mesh-to-voxel library
+        run: npm run benchmark:margo-voxelize
       - run: npx vite build
       - run: npx playwright install --with-deps chromium
       - name: Run GLB and voxel browser tests
@@ -40,7 +40,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: voxel-tool-cli-benchmark
+          name: margo-voxelize-benchmark
           path: artifacts/
           if-no-files-found: ignore
           retention-days: 14

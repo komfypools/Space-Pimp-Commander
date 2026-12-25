@@ -13,7 +13,7 @@ export default defineConfig({
     ...devices["Desktop Chrome"]
   },
   webServer: {
-    command: "npx vite --host 127.0.0.1 --port 4175 --strictPort --mode lab",
+    command: "npx vite preview --host 127.0.0.1 --port 4175 --strictPort",
     url: "http://127.0.0.1:4175/Space-Pimp-Commander/",
     reuseExistingServer: !process.env.CI,
     timeout: 30000

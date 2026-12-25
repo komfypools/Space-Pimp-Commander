@@ -5,6 +5,17 @@ import { InitSkybox } from "@divinevoxel/vlox-babylon/Init/Skybox/InitSkybox";
 import { StartRenderer } from "@divinevoxel/vlox/Init/StartRenderer";
 
 const $ = (id) => document.getElementById(id);
+
+$("restartVlox")?.addEventListener("click", () => window.location.reload());
+$("copyVloxReport")?.addEventListener("click", async () => {
+  const text = JSON.stringify(window.__VLOX_TEST__?.report || report, null, 2);
+  try {
+    await navigator.clipboard.writeText(text);
+    $("vloxState").textContent = "Diagnostics copied to clipboard";
+  } catch (error) {
+    $("vloxState").textContent = "Clipboard unavailable; select and copy the report below";
+  }
+});
 const report = {
   qualification: "official-vlox-minimal-dve_box",
   upstream_reference: "DivineVoxelEngine/demos/VloxMinimal/src/App.ts",

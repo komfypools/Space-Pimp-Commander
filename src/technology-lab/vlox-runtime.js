@@ -80,6 +80,8 @@ async function start() {
     ]);
     clearTimeout(worldTimer);
     stage("world-generation-task-acknowledged");
+    report.world_state = await DVER.threads.world.runTask("debug-world-state", []);
+    stage("world-simulation-state", report.world_state);
     const renderDeadline = performance.now() + 20000;
     while (scene.meshes.length === 0 && performance.now() < renderDeadline) await new Promise(resolve => setTimeout(resolve, 250));
     report.rendered_mesh_count = scene.meshes.length;
@@ -87,6 +89,7 @@ async function start() {
     report.active_mesh_count = scene.getActiveMeshes().length;
     report.worker_errors = workerErrors;
     stage("rendered-world-sample", { meshes: report.rendered_mesh_count, vertices: report.rendered_vertex_count, active_meshes: report.active_mesh_count, worker_errors: workerErrors });
+    console.log("VLOX_RUNTIME_DIAGNOSTICS", JSON.stringify(report));
     if (report.rendered_mesh_count === 0 || report.rendered_vertex_count === 0) {
       throw new Error("Vlox workers acknowledged startup but produced no Babylon scene geometry. Diagnostics: " + JSON.stringify({ workerErrors, workers: report.workers, stages: report.stages }));
     }

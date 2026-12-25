@@ -5,6 +5,7 @@ import { Threads } from "@amodx/threads";
 
 async function startWorldContext() {
 const DVEW = await StartWorld();
+console.log("SPC Vlox world worker initialized");
 WorldSimulation.init({
   parent: DVEW.threads.parent,
   meshers: DVEW.threads.meshers,
@@ -13,15 +14,18 @@ WorldSimulation.init({
 const tickInterval = new TickInterval(() => WorldSimulation.tick(), 50);
 
 Threads.registerTask("start-world", async () => {
+  console.log("SPC Vlox start-world task received");
   const position = { x: 0, y: 0, z: 0 };
   WorldSimulation.doTickUpdates = false;
   await WorldSimulation.Procedures.InitalLoad({
     genData: { position, renderRadius: 16, generationRadius: 32, maxRadius: 48 }
   });
+  console.log("SPC Vlox initial load complete");
   const generator = WorldSimulation.createGenerator({
     position, renderRadius: 16, generationRadius: 32, maxRadius: 48
   });
   WorldSimulation.addGenerator(generator);
+  console.log("SPC Vlox generator attached");
   tickInterval.start();
 });
 }

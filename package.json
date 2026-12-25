@@ -15,6 +15,7 @@
     "@babylonjs/core": "^8.0.0",
     "@babylonjs/loaders": "^8.0.0",
     "three": "^0.182.0",
+    "playcanvas": "^2.25.0",
     "@amodx/binary": "^0.0.21",
     "@amodx/math": "^0.0.19",
     "@amodx/threads": "^0.0.36",

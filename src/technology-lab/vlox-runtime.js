@@ -33,6 +33,12 @@ async function start() {
   const workerCount = Math.max(1, Math.min(2, Math.ceil((cores - 2) / 2)));
   const mesherWorkers = Array.from({ length: workerCount }, () => new Worker(new URL("./Contexts/Mesher/index.js", import.meta.url), { type: "module" }));
   const generatorWorkers = Array.from({ length: workerCount }, () => new Worker(new URL("./Contexts/Generator/index.js", import.meta.url), { type: "module" }));
+  const workerErrors = [];
+  for (const [kind, worker] of [["world", worldWorker], ...mesherWorkers.map(worker => ["mesher", worker]), ...generatorWorkers.map(worker => ["generator", worker])]) {
+    worker.addEventListener("error", event => workerErrors.push({ kind, message: event.message, filename: event.filename, line: event.lineno }));
+    worker.addEventListener("messageerror", () => workerErrors.push({ kind, message: "worker message deserialization failed" }));
+  }
+  report.workerErrors = workerErrors;
   report.workers = { world: 1, mesher: mesherWorkers.length, generator: generatorWorkers.length, hardware_concurrency: navigator.hardwareConcurrency || null };
   stage("module-workers-created", report.workers);
 
@@ -67,10 +73,13 @@ async function start() {
     stage("vlox-start-renderer-resolved");
     await DVER.threads.world.runTask("start-world", []);
     stage("world-generation-task-acknowledged");
-    await new Promise(resolve => setTimeout(resolve, 1200));
+    const renderDeadline = performance.now() + 20000;
+    while (scene.meshes.length === 0 && performance.now() < renderDeadline) await new Promise(resolve => setTimeout(resolve, 250));
     report.rendered_mesh_count = scene.meshes.length;
     report.rendered_vertex_count = scene.meshes.reduce((sum, mesh) => sum + (mesh.getTotalVertices?.() || 0), 0);
-    stage("rendered-world-sample", { meshes: report.rendered_mesh_count, vertices: report.rendered_vertex_count });
+    report.active_mesh_count = scene.getActiveMeshes().length;
+    report.worker_errors = workerErrors;
+    stage("rendered-world-sample", { meshes: report.rendered_mesh_count, vertices: report.rendered_vertex_count, active_meshes: report.active_mesh_count, worker_errors: workerErrors });
     setState("Vlox runtime ready", "World, generator and mesher workers started");
     report.result = "ready";
     report.note = "A Vlox world worker accepted the start-world task; inspect the rendered canvas and worker logs for runtime health.";

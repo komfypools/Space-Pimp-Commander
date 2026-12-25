@@ -9,6 +9,9 @@ const radiusProfiles = {
   "small-render-radius": { renderRadius: 8, generationRadius: 250, maxRadius: 300 },
   "small-generation-radius": { renderRadius: 150, generationRadius: 12, maxRadius: 300 },
   "small-max-radius": { renderRadius: 150, generationRadius: 250, maxRadius: 16 },
+  "medium-render-radius": { renderRadius: 64, generationRadius: 250, maxRadius: 300 },
+  "medium-generation-radius": { renderRadius: 150, generationRadius: 128, maxRadius: 300 },
+  "medium-max-radius": { renderRadius: 150, generationRadius: 250, maxRadius: 192 },
 };
 const worldRadii = radiusProfiles[workerProfile] || { renderRadius: 150, generationRadius: 250, maxRadius: 300 };
 

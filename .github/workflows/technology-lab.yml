@@ -6,6 +6,10 @@ on:
     paths:
       - "technology-lab.html"
       - "src/technology-lab/**"
+      - "vlox-lab.html"
+      - "scripts/benchmark-voxel-cli.mjs"
+      - "tests/vlox-runtime.spec.ts"
+      - "docs/VOXEL_CANDIDATE_BENCHMARK.md"
       - "tests/technology-lab.voxel.spec.ts"
       - "playwright.technology-lab.config.ts"
       - "vite.config.ts"

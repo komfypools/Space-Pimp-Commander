@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const requestedProfile = new URLSearchParams(location.search).get("profile") || "official";
 const profiles = {
   official: { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
-  "reduced-radii": { radii: { render: 64, generation: 96, max: 128 }, sharedMemory: "package-default", startup: "fire-and-forget" },
+  "reduced-radii-centered": { radii: { render: 8, generation: 12, max: 16 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "no-shared-memory": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "disabled", startup: "fire-and-forget" },
   "await-startup": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "await-runTaskAsync" },
 };
@@ -64,7 +64,9 @@ async function start() {
   worldWorkerUrl.searchParams.set("profile", profile);
   const worldWorker = new Worker(worldWorkerUrl, { type: "module" });
   const mesherWorkers = [new Worker(new URL("./Contexts/Mesher/index.js", import.meta.url), { type: "module" })];
-  const generatorWorkers = [new Worker(new URL("./Contexts/Generator/index.js", import.meta.url), { type: "module" })];
+  const generatorWorkerUrl = new URL("./Contexts/Generator/index.js", import.meta.url);
+  generatorWorkerUrl.searchParams.set("profile", profile);
+  const generatorWorkers = [new Worker(generatorWorkerUrl, { type: "module" })];
   for (const [kind, worker] of [
     ["world", worldWorker],
     ...mesherWorkers.map((worker) => ["mesher", worker]),
@@ -134,8 +136,9 @@ async function start() {
     // Match VloxMinimal: skybox, camera and render loop are live before
     // the world worker is asked to perform its initial load.
     InitSkybox({ renderer });
-    const camera = new BABYLON.FreeCamera("", new BABYLON.Vector3(32, 88, -34), scene);
-    camera.setTarget(new BABYLON.Vector3(8, 60, 8));
+    const centeredSmallWorld = profile === "reduced-radii-centered";
+    const camera = new BABYLON.FreeCamera("", new BABYLON.Vector3(32, centeredSmallWorld ? 28 : 88, -34), scene);
+    camera.setTarget(new BABYLON.Vector3(8, centeredSmallWorld ? 0 : 60, 8));
     camera.speed = 2;
     camera.maxZ = 1000;
     camera.minZ = 0.01;

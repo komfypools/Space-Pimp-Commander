@@ -11,6 +11,12 @@ WorldSimulation.init({
   meshers: DVEW.threads.meshers,
   generators: DVEW.threads.generators
 });
+Threads.registerTask("debug-world-state", () => ({
+  generator_count: WorldSimulation._generators.length,
+  task_counts: WorldSimulation.logTasks(),
+  do_build_update: WorldSimulation.doBuildUpdate,
+  do_tick_updates: WorldSimulation.doTickUpdates
+}));
 const tickInterval = new TickInterval(() => WorldSimulation.tick(), 50);
 
 Threads.registerTask("start-world", async () => {

@@ -53,7 +53,7 @@ test("Margo voxelizer can process the complete 46-model repository library", asy
   await expect(page.locator("#sourceState")).toContainText("Loaded", { timeout: 30000 });
   const assets = await page.locator("#model option").evaluateAll(options => options.map(option => (option as HTMLOptionElement).value));
   expect(assets).toHaveLength(46);
-  const results: Array<{ asset: string; voxels: number; elapsed_ms: number }> = [];
+  const results: Array<{ asset: string; voxels: number; elapsed_ms: number; grid_size: number[]; color_sources: Record<string, number> }> = [];
   for (const asset of assets) {
     await page.locator("#model").selectOption(asset);
     await page.locator("#load").click();
@@ -72,7 +72,7 @@ test("Margo voxelizer can process the complete 46-model repository library", asy
     const conversion = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
     expect(conversion.output_voxels, asset + " must produce occupied voxels").toBeGreaterThan(0);
     expect(conversion.grid_size).toHaveLength(3);
-    results.push({ asset, voxels: conversion.output_voxels, elapsed_ms: conversion.elapsed_ms });
+    results.push({ asset, voxels: conversion.output_voxels, elapsed_ms: conversion.elapsed_ms, grid_size: conversion.grid_size, color_sources: conversion.color_sources });
   }
   expect(results).toHaveLength(46);
   expect(errors).toEqual([]);
@@ -93,4 +93,15 @@ test("same GLB can be compared against the retained SPC baseline", async ({ page
   const margo = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
   expect(margo.output_voxels).toBeGreaterThan(0);
   expect(margo.algorithm).toContain("@margoengine/voxel-edit");
+});
+
+test("Margo solid mode voxelizes a real repository asset and reports closure diagnostics", async ({ page }) => {
+  await page.goto("technology-lab.html");
+  await expect(page.locator("#sourceState")).toContainText("Loaded", { timeout: 30000 });
+  await page.locator("#sampling").selectOption("solid");
+  await page.locator("#convert").click();
+  await expect(page.locator("#voxelState")).toContainText("Margo converted", { timeout: 60000 });
+  const conversion = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
+  expect(conversion.output_voxels).toBeGreaterThan(0);
+  expect(conversion.open_rows).not.toBeUndefined();
 });

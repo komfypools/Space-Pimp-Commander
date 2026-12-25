@@ -148,12 +148,19 @@ async function start() {
     stage("vlox-start-renderer-resolved");
 
     setState("Starting minimal world…");
-    // The official VloxMinimal demo dispatches this as a long-running task
-    // with runTask(), not runTaskAsync(). It performs initial generation and
-    // then starts a persistent world tick loop, so awaiting task completion
-    // will never resolve. Poll a separate diagnostic task for readiness.
-    DVER.threads.world.runTask("start-world", []);
-    stage("world-start-task-dispatched");
+    // start-world is a one-shot initialization task: it awaits initial
+    // generation, creates/registers the generator, starts the independent
+    // tick interval, and then returns. Await it before sending diagnostics;
+    // worker task messages are serialized, so polling another task while
+    // initial generation is running can queue behind it.
+    await Promise.race([
+      DVER.threads.world.runTaskAsync("start-world", []),
+      new Promise((_, reject) => setTimeout(() => reject(new Error(
+        "start-world initialization timed out after 90000ms; worker errors=" +
+        JSON.stringify(workerErrors)
+      )), 90000)),
+    ]);
+    stage("world-start-task-completed");
 
     InitSkybox({ renderer });
     const camera = new BABYLON.FreeCamera("", new BABYLON.Vector3(-1, 64, -1), scene);
@@ -169,7 +176,7 @@ async function start() {
     engine.runRenderLoop(() => scene.render());
     stage("babylon-render-loop-started");
 
-    const worldDeadline = performance.now() + 60000;
+    const worldDeadline = performance.now() + 10000;
     let worldState = null;
     let worldStateError = null;
     while (performance.now() < worldDeadline) {

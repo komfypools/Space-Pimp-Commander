@@ -1,3 +1,4 @@
+import "./lab.css";
 import * as BABYLON from "@babylonjs/core";
 import InitDVEBRClassic from "@divinevoxel/vlox-babylon/Init/Classic/InitDVEBRClassic";
 import { StartRenderer } from "@divinevoxel/vlox/Init/StartRenderer";

@@ -10,7 +10,9 @@ on:
       - "src/technology-lab/**"
       - "tests/technology-lab.voxel.spec.ts"
       - "tests/vlox-runtime.spec.ts"
+      - "tests/vlox-lab.spec.ts"
       - "playwright.technology-lab.config.ts"
+      - "playwright.vlox.config.ts"
       - "package.json"
       - "package-lock.json"
       - "vite.config.ts"
@@ -32,3 +34,5 @@ jobs:
       - run: npm run benchmark:margo-voxelize
       - run: npx playwright install chromium
       - run: npx playwright test --config=playwright.technology-lab.config.ts
+      - name: Verify production Vlox worker bundle
+        run: npx playwright test --config=playwright.vlox.config.ts

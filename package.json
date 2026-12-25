@@ -9,7 +9,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "test:e2e": "playwright test",
     "assets:fetch": "node scripts/fetch-npc-assets.mjs",
-    "benchmark:voxel-cli": "node scripts/benchmark-voxel-cli.mjs"
+    "benchmark:margo-voxelize": "node scripts/benchmark-margo-voxelize.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",
@@ -19,12 +19,12 @@
     "@amodx/math": "^0.0.19",
     "@amodx/threads": "^0.0.36",
     "@divinevoxel/vlox": "0.0.86",
-    "@divinevoxel/vlox-babylon": "0.0.65"
+    "@divinevoxel/vlox-babylon": "0.0.65",
+    "@margoengine/voxel-edit": "1.0.1"
   },
   "devDependencies": {
     "typescript": "^5.7.3",
     "vite": "^6.0.0",
-    "@playwright/test": "^1.58.2",
-    "@voxel-tool/cli": "0.1.2"
+    "@playwright/test": "^1.58.2"
   }
 }

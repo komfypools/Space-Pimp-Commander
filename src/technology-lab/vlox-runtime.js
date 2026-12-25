@@ -16,6 +16,7 @@ const profiles = {
   "medium-max-radius": { radii: { render: 150, generation: 250, max: 192 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "no-shared-memory": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "disabled", startup: "fire-and-forget" },
   "await-startup": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "await-runTaskAsync" },
+  "await-before-render-loop": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "await-before-render-loop" },
 };
 const profile = profiles[requestedProfile] ? requestedProfile : "official";
 const profileConfig = profiles[profile];
@@ -138,6 +139,17 @@ async function start() {
     ]);
     stage("vlox-start-renderer-resolved");
 
+    let worldStartedBeforeRenderLoop = false;
+    if (profile === "await-before-render-loop") {
+      const startedAt = performance.now();
+      await Promise.race([
+        DVER.threads.world.runTaskAsync("start-world", []),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Awaited start-world task timed out before render loop after 45000ms")), 45000)),
+      ]);
+      worldStartedBeforeRenderLoop = true;
+      stage("world-start-task-awaited-before-render-loop", { duration_ms: Math.round(performance.now() - startedAt) });
+    }
+
     // Match VloxMinimal: skybox, camera and render loop are live before
     // the world worker is asked to perform its initial load.
     InitSkybox({ renderer });
@@ -155,7 +167,9 @@ async function start() {
     stage("babylon-render-loop-started");
 
     setState("Starting official minimal world…");
-    if (profile === "await-startup") {
+    if (worldStartedBeforeRenderLoop) {
+      // The world task was deliberately awaited before render-loop startup.
+    } else if (profile === "await-startup") {
       const startedAt = performance.now();
       await Promise.race([
         DVER.threads.world.runTaskAsync("start-world", []),

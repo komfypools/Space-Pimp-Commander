@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101820" />
+  <title>SPC Technology Lab — Vlox Runtime</title>
+</head>
+<body>
+  <main class="lab-shell">
+    <header class="topbar">
+      <div><div class="eyebrow">SPACE PIMP COMMANDER / REWRITE R&amp;D</div><h1>Vlox runtime compatibility test</h1><p>Real Babylon.js scene, Vlox core and module workers. This is isolated from the game.</p></div>
+      <div class="lab-tag">TECHNOLOGY LAB · SLICE 02</div>
+    </header>
+    <section class="toolbar">
+      <a href="./technology-lab.html">← GLB voxelizer workbench</a>
+      <span id="vloxState" role="status">Initializing Babylon scene…</span>
+    </section>
+    <section class="view-panel">
+      <div class="panel-heading"><span>VLOX + BABYLON RUNTIME</span><span id="vloxDetail">Waiting for worker startup</span></div>
+      <div id="vloxView" class="viewport"><canvas id="vloxCanvas"></canvas></div>
+      <pre id="vloxReport" class="stats">Vlox runtime test has not started.</pre>
+    </section>
+    <footer>Runtime integration is a compatibility proof, not a production stack selection. SharedArrayBuffer is disabled for this first browser test.</footer>
+  </main>
+  <script type="module" src="./src/technology-lab/vlox-runtime.js"></script>
+</body>
+</html>

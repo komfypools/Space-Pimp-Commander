@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 const loader = new GLTFLoader();
 let sourceScene = null, sourceInfo = null, voxelData = null;
 let sourceViewer = null, voxelViewer = null, voxelGroup = null;
-let conversionStats = null;
+let conversionStats = null, outputMaterials = [];
 
 function makeViewer(host) {
   const scene = new THREE.Scene();
@@ -93,6 +93,7 @@ function texturePixels(texture, cache) {
   if (cache.has(texture)) return cache.get(texture);
   const image = texture.image || texture.source?.data;
   if (!image) { cache.set(texture, null); return null; }
+  texture.updateMatrix();
   try {
     if (image.data && image.width && image.height) {
       const result = { width: image.width, height: image.height, data: image.data };
@@ -119,7 +120,6 @@ function vertexColor(mesh, geometry, index, material, cache) {
   const pixels = tex && uvAttr ? texturePixels(tex, cache) : null;
   if (pixels) {
     const uv = new THREE.Vector2().fromBufferAttribute(uvAttr, index);
-    tex.updateMatrix();
     tex.transformUv(uv);
     const x = Math.max(0, Math.min(pixels.width - 1, Math.floor(uv.x * pixels.width)));
     const y = Math.max(0, Math.min(pixels.height - 1, Math.floor(uv.y * pixels.height)));
@@ -161,21 +161,25 @@ function collectVoxelInput(root) {
   };
 }
 function paletteRGBA(palette, index) {
-  if (ArrayBuffer.isView(palette) || Array.isArray(palette)) {
+  if (ArrayBuffer.isView(palette)) {
     const stride = palette.length % 4 === 0 ? 4 : 3;
     const p = index * stride;
     if (p + 2 < palette.length) return [palette[p] / 255, palette[p + 1] / 255, palette[p + 2] / 255];
   }
   const entry = palette?.[index];
   if (Array.isArray(entry) || ArrayBuffer.isView(entry)) return [entry[0], entry[1], entry[2]].map(v => v > 1 ? v / 255 : v);
-  if (entry && typeof entry === "object") return [entry.r ?? 1, entry.g ?? 1, entry.b ?? 1];
+  if (entry && typeof entry === "object") return [entry.r ?? 1, entry.g ?? 1, entry.b ?? 1].map(v => v > 1 ? v / 255 : v);
+  if (Array.isArray(palette) && typeof palette[index] === "number") {
+    const stride = palette.length % 4 === 0 ? 4 : 3, p = index * stride;
+    return [palette[p] / 255, palette[p + 1] / 255, palette[p + 2] / 255];
+  }
   return [1, 1, 1];
 }
 function renderVoxelGrid(result) {
   const { grid, palette, origin, voxelSize } = result;
   const [sx, sy, sz] = grid.size;
   const pitch = Array.isArray(voxelSize) ? voxelSize : [voxelSize, voxelSize, voxelSize];
-  const base = Array.isArray(origin) ? origin : [0, 0, 0];
+  const base = origin ? Array.from(origin) : [0, 0, 0];
   const byMaterial = new Map();
   voxelData = [];
   for (let y = 0; y < sy; y++) for (let z = 0; z < sz; z++) for (let x = 0; x < sx; x++) {
@@ -187,10 +191,13 @@ function renderVoxelGrid(result) {
     byMaterial.get(paletteIndex).push(cell);
   }
   clearVoxelGroup();
+  outputMaterials = [];
   const box = new THREE.BoxGeometry(pitch[0], pitch[1], pitch[2]), dummy = new THREE.Object3D();
   for (const [paletteIndex, cells] of byMaterial) {
     const rgb = paletteRGBA(palette, paletteIndex);
-    const material = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(rgb[0], rgb[1], rgb[2]), roughness: 0.9, metalness: 0 });
+    const color = new THREE.Color().setRGB(rgb[0], rgb[1], rgb[2]);
+    outputMaterials.push({ index: paletteIndex, name: "palette-" + paletteIndex, color: color.getHex(), roughness: 0.9, metalness: 0 });
+    const material = new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0 });
     const instances = new THREE.InstancedMesh(box, material, cells.length);
     cells.forEach((cell, i) => {
       dummy.position.set(base[0] + (cell.x + 0.5) * pitch[0], base[1] + (cell.y + 0.5) * pitch[1], base[2] + (cell.z + 0.5) * pitch[2]);
@@ -258,6 +265,7 @@ function convertBaselineModel() {
     }
   }
   voxelData = [...occupied.values()];
+  outputMaterials = materialList.map((m, index) => ({ index, name: m.name, color: m.color, roughness: m.roughness, metalness: m.metalness }));
   const byMaterial = new Map();
   for (const cell of voxelData) { if (!byMaterial.has(cell.material)) byMaterial.set(cell.material, []); byMaterial.get(cell.material).push(cell); }
   clearVoxelGroup();
@@ -333,7 +341,7 @@ async function convertModel() {
 }
 function exportBundle() {
   if (!voxelData || !conversionStats) return;
-  const bundle = { format: "spc-voxel-asset", schema_version: 1, asset: { id: $("assetId").value.trim() || sourceInfo.id, role: $("role").value, notes: $("notes").value, source: sourceInfo }, conversion: conversionStats, materials: sourceInfo.materials, voxels: voxelData };
+  const bundle = { format: "spc-voxel-asset", schema_version: 1, asset: { id: $("assetId").value.trim() || sourceInfo.id, role: $("role").value, notes: $("notes").value, source: sourceInfo }, conversion: conversionStats, materials: outputMaterials, voxels: voxelData };
   const blob = new Blob([JSON.stringify(bundle)], { type: "application/json" });
   const url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = url; a.download = (bundle.asset.id || "spc-voxel-asset") + ".json"; a.click(); URL.revokeObjectURL(url);
@@ -364,7 +372,7 @@ async function start() {
   $("load").addEventListener("click", loadAsset);
   $("convert").addEventListener("click", convertModel);
   $("export").addEventListener("click", exportBundle);
-  $("model").addEventListener("change", () => { sourceViewer.scene.clear(); sourceViewer.scene.add(new THREE.HemisphereLight(0xd9efff, 0x34404a, 2)); const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5,8,6); sourceViewer.scene.add(key); voxelGroup.clear(); voxelData = null; conversionStats = null; $("voxelState").textContent = "Not converted"; $("voxelStats").textContent = "No voxel data."; $("export").disabled = true; });
+  $("model").addEventListener("change", () => { sourceViewer.scene.clear(); sourceViewer.scene.add(new THREE.HemisphereLight(0xd9efff, 0x34404a, 2)); const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5,8,6); sourceViewer.scene.add(key); clearVoxelGroup(); voxelData = null; conversionStats = null; outputMaterials = []; $("voxelState").textContent = "Not converted"; $("voxelStats").textContent = "No voxel data."; $("export").disabled = true; });
   $("pitch").addEventListener("input", () => $("pitchValue").value = Number($("pitch").value).toFixed(2) + " m");
   const preferred = ASSETS.town_barrel ? "town_barrel" : Object.keys(ASSETS)[0];
   $("model").value = preferred;

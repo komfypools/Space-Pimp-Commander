@@ -5,9 +5,9 @@ import { performance } from "node:perf_hooks";
 
 const root = process.cwd();
 const outputDir = join(root, "artifacts");
+const assetRoot = join(root, "public", "assets", "copperbluff");
 await mkdir(outputDir, { recursive: true });
 const cli = join(root, "node_modules", "@voxel-tool", "cli", "bin", "voxel-export.mjs");
-const assetRoot = join(root, "public", "assets", "copperbluff");
 const manifest = JSON.parse(await readFile(join(assetRoot, "asset-manifest.json"), "utf8"));
 if (!Array.isArray(manifest.assets) || manifest.assets.length !== 46) {
   throw new Error("Expected 46 repository GLBs, found " + (manifest.assets?.length ?? "no asset list"));
@@ -17,12 +17,10 @@ const results = [];
 
 for (const asset of manifest.assets) {
   const name = asset.glb.split("/").pop();
-  const resolution = detailed.has(name) ? 48 : 24;
-  const response = await fetch(base + name);
-  if (!response.ok) throw new Error(`Asset download failed: ${name} HTTP ${response.status}`);
-  const input = join(outputDir, name);
+  const input = join(assetRoot, "models", name);
   const output = join(outputDir, name.replace(/\.glb$/i, ".vox"));
-  await writeFile(input, new Uint8Array(await response.arrayBuffer()));
+  const resolution = detailed.has(name) ? 48 : 24;
+  await readFile(input); // Fail early with the exact missing source path.
   const started = performance.now();
   const run = spawnSync(process.execPath, [cli, input, "--resolution", String(resolution), "--output", output], { encoding: "utf8", timeout: 120000 });
   const elapsed = performance.now() - started;

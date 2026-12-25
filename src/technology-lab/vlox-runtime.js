@@ -5,6 +5,15 @@ import { InitSkybox } from "@divinevoxel/vlox-babylon/Init/Skybox/InitSkybox";
 import { StartRenderer } from "@divinevoxel/vlox/Init/StartRenderer";
 
 const $ = (id) => document.getElementById(id);
+const requestedProfile = new URLSearchParams(location.search).get("profile") || "official";
+const profiles = {
+  official: { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
+  "reduced-radii": { radii: { render: 8, generation: 12, max: 16 }, sharedMemory: "package-default", startup: "fire-and-forget" },
+  "no-shared-memory": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "disabled", startup: "fire-and-forget" },
+  "await-startup": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "await-runTaskAsync" },
+};
+const profile = profiles[requestedProfile] ? requestedProfile : "official";
+const profileConfig = profiles[profile];
 $("restartVlox")?.addEventListener("click", () => window.location.reload());
 $("copyVloxReport")?.addEventListener("click", async () => {
   try {
@@ -19,9 +28,10 @@ const report = {
   upstream_reference: "DivineVoxelEngine/demos/VloxMinimal/src/App.ts",
   vlox_version: "0.0.86",
   vlox_babylon_version: "0.0.65",
-  startup_profile: "official-minimal-baseline",
-  shared_memory: "package-default",
-  world_radii: { render: 150, generation: 250, max: 300 },
+  startup_profile: profile,
+  shared_memory: profileConfig.sharedMemory,
+  startup_mode: profileConfig.startup,
+  world_radii: profileConfig.radii,
   workers: {},
   stages: [],
 };
@@ -96,9 +106,9 @@ async function start() {
 
     setState("Starting Vlox worker synchronization…");
     let latestProgress = {};
-    const DVER = await Promise.race([
-      StartRenderer({
+    const rendererOptions = {
         renderer, worldWorker, mesherWorkers, generatorWorkers, voxels,
+        ...(profile === "no-shared-memory" ? { memoryAndCPU: { useSharedMemory: false } } : {}),
         getProgress: (progress) => {
           progress.onUpdate((fraction, status) => {
             latestProgress = { fraction, status };
@@ -109,7 +119,9 @@ async function start() {
           progress.onStartTask((task) => stage("start-renderer-task", { task }));
           progress.onEndTask((task) => stage("end-renderer-task", { task }));
         },
-      }),
+      };
+    const DVER = await Promise.race([
+      StartRenderer(rendererOptions),
       new Promise((_, reject) => setTimeout(() => reject(new Error(
         "StartRenderer timed out; last progress=" + JSON.stringify(latestProgress) +
         "; worker errors=" + JSON.stringify(workerErrors),
@@ -134,14 +146,15 @@ async function start() {
     stage("babylon-render-loop-started");
 
     setState("Starting official minimal world…");
-    const worldStart = DVER.threads.world.runTask("start-world", []);
-    if (worldStart && typeof worldStart.then === "function") {
-      worldStart.then(() => stage("world-start-task-resolved"))
-        .catch((error) => {
-          report.world_start_error = error?.stack || String(error);
-          stage("world-start-task-rejected", { error: report.world_start_error });
-        });
+    if (profile === "await-startup") {
+      const startedAt = performance.now();
+      await Promise.race([
+        DVER.threads.world.runTaskAsync("start-world", []),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Awaited start-world task timed out after 120s")), 120000)),
+      ]);
+      stage("world-start-task-awaited", { duration_ms: Math.round(performance.now() - startedAt) });
     } else {
+      DVER.threads.world.runTask("start-world", []);
       stage("world-start-task-dispatched");
     }
 

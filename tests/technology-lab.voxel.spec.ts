@@ -13,7 +13,7 @@ test("GLB intake, inspection, voxel conversion and semantic export work", async 
   expect(initial.source.file).toBe("town_barrel.glb");
 
   await page.locator("#convert").click();
-  await expect(page.locator("#voxelState")).toContainText("Converted");
+  await expect(page.locator("#voxelState")).toContainText("Margo converted", { timeout: 60000 });
   const report = JSON.parse(await page.locator("#report").textContent() || "{}");
   expect(report.conversion.algorithm).toContain("@margoengine/voxel-edit");
   expect(report.conversion.grid_size).toHaveLength(3);
@@ -40,6 +40,7 @@ test("architectural GLB can be loaded and voxelized", async ({ page }) => {
   expect(source.file).toBe("town_saloon.glb");
   await page.locator("#pitch").evaluate((el: HTMLInputElement) => { el.value = "0.2"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.locator("#convert").click();
+  await expect(page.locator("#voxelState")).toContainText("Margo converted", { timeout: 60000 });
   const report = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
   expect(report.output_voxels).toBeGreaterThan(100);
 });

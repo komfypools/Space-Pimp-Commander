@@ -1,24 +1,34 @@
 import { expect, test } from "@playwright/test";
 
-test("Vlox starts against the repository Babylon.js 8 stack using module workers", async ({ page }, testInfo) => {
+test("Vlox registers its voxel, paints generated sections and renders Babylon geometry", async ({ page }, testInfo) => {
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
   const consoleMessages: Array<{ type: string; text: string }> = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  page.on("console", message => { consoleMessages.push({ type: message.type(), text: message.text() }); if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("console", message => {
+    consoleMessages.push({ type: message.type(), text: message.text() });
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
   await page.goto("vlox-lab.html");
   await expect(page.locator("#vloxState")).toContainText(/Vlox runtime ready|Vlox startup failed/, { timeout: 90000 });
   const result = await page.evaluate(() => (window as any).__VLOX_TEST__);
   console.log("VLOX_TEST_DIAGNOSTICS", JSON.stringify({ report: result?.report, console: consoleMessages, pageErrors, consoleErrors }));
-  await testInfo.attach("vlox-runtime-report.json", { body: Buffer.from(JSON.stringify({ report: result?.report, console: consoleMessages }, null, 2)), contentType: "application/json" });
+  await testInfo.attach("vlox-runtime-report.json", {
+    body: Buffer.from(JSON.stringify({ report: result?.report, console: consoleMessages }, null, 2)),
+    contentType: "application/json"
+  });
+
+  expect(result?.report?.world_state?.voxel_registered).toBe(true);
+  expect(result?.report?.world_state?.voxel_id).not.toBeNull();
+  expect(consoleMessages.some(message => message.text.includes("SPC Vlox generated section paint"))).toBe(true);
   expect(result?.ready).toBe(true);
   expect(result.report.result).toBe("ready");
-  expect(result.report.stages.map((s: any) => s.name)).toContain("world-generation-task-acknowledged");
+  expect(result.report.stages.map((stage: any) => stage.name)).toContain("world-generation-task-acknowledged");
   expect(result.report.rendered_mesh_count).toBeGreaterThan(0);
   expect(result.report.rendered_vertex_count).toBeGreaterThan(0);
   const canvasBounds = await page.locator("#vloxCanvas").boundingBox();
   expect(canvasBounds?.width).toBeGreaterThan(200);
   expect(canvasBounds?.height).toBeGreaterThan(200);
   expect(pageErrors).toEqual([]);
-  expect(consoleErrors.filter(x => !/favicon/i.test(x))).toEqual([]);
+  expect(consoleErrors.filter(message => !/favicon/i.test(message))).toEqual([]);
 });

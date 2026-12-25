@@ -19,7 +19,7 @@ async function start() {
   const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, antialias: true });
   const scene = new BABYLON.Scene(engine);
   scene.clearColor = new BABYLON.Color4(0.035, 0.07, 0.095, 1);
-  const camera = new BABYLON.ArcRotateCamera("camera", -Math.PI / 3, Math.PI / 3, 28, new BABYLON.Vector3(8, 8, 8), scene);
+  const camera = new BABYLON.ArcRotateCamera("camera", -Math.PI / 3, Math.PI / 3, 28, new BABYLON.Vector3(8, 60, 8), scene);
   camera.attachControl(canvas, true);
   camera.lowerRadiusLimit = 5;
   camera.upperRadiusLimit = 100;

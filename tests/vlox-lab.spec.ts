@@ -1,16 +1,38 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-test("Vlox initializes its worker-backed Babylon world", async ({ page }) => {
+test("Vlox production workers initialize the official Babylon world", async ({ page, context }) => {
+  test.setTimeout(180000);
   const pageErrors: string[] = [];
-  page.on("pageerror", error => { pageErrors.push(error.message); console.log("PAGEERROR", error.stack || error.message); });
-  page.on("console", message => console.log("BROWSER", message.type(), message.text()));
-  page.on("framenavigated", frame => { if (frame === page.mainFrame()) console.log("NAVIGATED", frame.url()); });
-  page.on("requestfailed", request => console.log("REQUEST_FAILED", request.url(), request.failure()?.errorText));
+  const consoleErrors: string[] = [];
+  const failedWorkerRequests: string[] = [];
+
+  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  context.on("requestfailed", request => {
+    if (/Contexts\/(World|Generator|Mesher)/.test(request.url())) {
+      failedWorkerRequests.push(`${request.url()}: ${request.failure()?.errorText}`);
+    }
+  });
+
   await page.goto("vlox-lab.html");
-  await expect(page.locator("h1")).toContainText("Vlox runtime benchmark");
-  await page.getByRole("button", { name: "START VLOX WORLD" }).click();
-  await expect(page.locator("#status")).toContainText("Vlox world started", { timeout: 120000 });
-  await expect(page.locator("#engine")).toHaveText("Vlox");
-  await expect(page.locator("#startup")).not.toHaveText("—");
+  await expect(page.locator("h1")).toContainText("Vlox runtime compatibility test");
+  await expect(page.locator("#restartVlox")).toBeVisible();
+  await expect(page.locator("#vloxState")).toContainText("Official Vlox baseline rendered", {
+    timeout: 150000,
+  });
+
+  const result = await page.evaluate(() => (window as any).__VLOX_TEST__);
+  expect(result?.ready).toBe(true);
+  expect(result?.report?.result).toBe("ready");
+  expect(result?.report?.startup_profile).toBe("official");
+  expect(result?.report?.world_state?.voxel_registered).toBe(true);
+  expect(result?.report?.world_state?.active_sector_count).toBeGreaterThan(0);
+  expect(result?.report?.rendered_mesh_count).toBeGreaterThan(0);
+  expect(result?.report?.rendered_vertex_count).toBeGreaterThan(0);
+  expect(result?.report?.worker_errors).toEqual([]);
+  expect(failedWorkerRequests).toEqual([]);
   expect(pageErrors).toEqual([]);
+  expect(consoleErrors.filter(message => !/favicon/i.test(message))).toEqual([]);
 });

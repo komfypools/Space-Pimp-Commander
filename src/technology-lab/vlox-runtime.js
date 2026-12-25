@@ -188,17 +188,25 @@ async function start() {
     }
     stage("world-state-ready", worldState);
 
+    const isVoxelMesh = (mesh) =>
+      mesh.name?.toLowerCase() !== "skybox" &&
+      mesh.material?.name?.toLowerCase() !== "skybox";
     const renderDeadline = performance.now() + 20000;
-    while (
-      (scene.meshes.length === 0 || scene.meshes.every((mesh) => (mesh.getTotalVertices?.() || 0) === 0)) &&
-      performance.now() < renderDeadline
-    ) await new Promise((resolve) => setTimeout(resolve, 250));
+    let voxelMeshes = [];
+    while (performance.now() < renderDeadline) {
+      voxelMeshes = scene.meshes.filter(isVoxelMesh).filter(
+        (mesh) => (mesh.getTotalVertices?.() || 0) > 0,
+      );
+      if (voxelMeshes.length > 0) break;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
 
     report.world_state = worldState;
-    report.rendered_mesh_count = scene.meshes.length;
-    report.rendered_vertex_count = scene.meshes.reduce((sum, mesh) => sum + (mesh.getTotalVertices?.() || 0), 0);
+    report.scene_mesh_count = scene.meshes.length;
+    report.rendered_mesh_count = voxelMeshes.length;
+    report.rendered_vertex_count = voxelMeshes.reduce((sum, mesh) => sum + (mesh.getTotalVertices?.() || 0), 0);
     report.active_mesh_count = scene.getActiveMeshes().length;
-    report.mesh_bounds = scene.meshes.map((mesh) => {
+    report.mesh_bounds = voxelMeshes.map((mesh) => {
       mesh.computeWorldMatrix(true);
       const bounds = mesh.getBoundingInfo().boundingBox;
       return {
@@ -222,7 +230,10 @@ async function start() {
     });
 
     if (!report.world_state?.voxel_registered) throw new Error("Official dve_box voxel was not present in the world worker LUT.");
-    if (!report.rendered_mesh_count || !report.rendered_vertex_count) throw new Error("Official dve_box baseline produced no Babylon geometry.");
+    if (!report.rendered_mesh_count || !report.rendered_vertex_count) {
+      throw new Error("Vlox world has active sectors but produced no non-skybox voxel mesh. " +
+        "Inspect active-sector diagnostics and worker task state.");
+    }
     report.result = "ready";
     setState("Official Vlox baseline rendered", "dve_box registered and Babylon geometry created");
     $("vloxReport").textContent = JSON.stringify(report, null, 2);

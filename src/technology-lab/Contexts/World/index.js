@@ -5,8 +5,8 @@ import { Threads } from "@amodx/threads";
 import { VoxelLUT } from "@divinevoxel/vlox/Voxels/Data/VoxelLUT";
 
 const workerProfile = new URLSearchParams(self.location.search).get("profile") || "official";
-const worldRadii = workerProfile === "reduced-radii"
-  ? { renderRadius: 64, generationRadius: 96, maxRadius: 128 }
+const worldRadii = workerProfile === "reduced-radii-centered"
+  ? { renderRadius: 8, generationRadius: 12, maxRadius: 16 }
   : { renderRadius: 150, generationRadius: 250, maxRadius: 300 };
 
 async function startWorldWorker() {

@@ -45,7 +45,7 @@ test("architectural GLB can be loaded and voxelized", async ({ page }) => {
   expect(report.output_voxels).toBeGreaterThan(100);
 });
 
-test("Margo voxelizer can process the complete 46-model repository library", async ({ page }) => {
+test("Margo voxelizer can process the complete 46-model repository library", async ({ page }, testInfo) => {
   test.setTimeout(900000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -76,9 +76,7 @@ test("Margo voxelizer can process the complete 46-model repository library", asy
   }
   expect(results).toHaveLength(46);
   expect(errors).toEqual([]);
-  await page.evaluate((value) => {
-    (window as any).__MARGO_ASSET_BENCHMARK__ = value;
-  }, results);
+  await testInfo.attach("margo-46-asset-report.json", { body: Buffer.from(JSON.stringify(results, null, 2)), contentType: "application/json" });
 });
 
 test("same GLB can be compared against the retained SPC baseline", async ({ page }) => {

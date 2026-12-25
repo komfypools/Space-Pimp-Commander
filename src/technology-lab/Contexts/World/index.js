@@ -22,7 +22,7 @@ Threads.registerTask("start-world", async () => {
   });
   console.log("SPC Vlox initial load complete");
   const generator = WorldSimulation.createGenerator({
-    position, renderRadius: 16, generationRadius: 32, maxRadius: 48
+    position, renderRadius: 150, generationRadius: 250, maxRadius: 300
   });
   WorldSimulation.addGenerator(generator);
   console.log("SPC Vlox generator attached");

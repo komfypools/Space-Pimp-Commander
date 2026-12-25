@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const requestedProfile = new URLSearchParams(location.search).get("profile") || "official";
 const profiles = {
   official: { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
-  "reduced-radii": { radii: { render: 8, generation: 12, max: 16 }, sharedMemory: "package-default", startup: "fire-and-forget" },
+  "reduced-radii": { radii: { render: 64, generation: 96, max: 128 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "no-shared-memory": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "disabled", startup: "fire-and-forget" },
   "await-startup": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "await-runTaskAsync" },
 };

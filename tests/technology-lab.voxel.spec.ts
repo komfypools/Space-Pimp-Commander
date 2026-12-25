@@ -80,3 +80,19 @@ test("Margo voxelizer can process the complete 46-model repository library", asy
     (window as any).__MARGO_ASSET_BENCHMARK__ = value;
   }, results);
 });
+
+test("same GLB can be compared against the retained SPC baseline", async ({ page }) => {
+  await page.goto("technology-lab.html");
+  await expect(page.locator("#sourceState")).toContainText("Loaded", { timeout: 30000 });
+  await page.locator("#algorithm").selectOption("baseline");
+  await page.locator("#convert").click();
+  await expect(page.locator("#voxelState")).toContainText("Baseline converted", { timeout: 30000 });
+  const baseline = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
+  expect(baseline.output_voxels).toBeGreaterThan(0);
+  await page.locator("#algorithm").selectOption("margo");
+  await page.locator("#convert").click();
+  await expect(page.locator("#voxelState")).toContainText("Margo converted", { timeout: 60000 });
+  const margo = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
+  expect(margo.output_voxels).toBeGreaterThan(0);
+  expect(margo.algorithm).toContain("@margoengine/voxel-edit");
+});

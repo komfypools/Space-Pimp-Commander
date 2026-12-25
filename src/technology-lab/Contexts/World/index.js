@@ -31,7 +31,10 @@ Threads.registerTask("start-world", async () => {
     position, renderRadius: 32, generationRadius: 48, maxRadius: 64
   });
   WorldSimulation.addGenerator(generator);
-  console.log("SPC Vlox generator attached");
+  WorldSimulation.doTickUpdates = true;
+  WorldSimulation.doBuildUpdate = true;
+  WorldSimulation.tick();
+  console.log("SPC Vlox generator attached and first tick executed");
   tickInterval.start();
 });
 }

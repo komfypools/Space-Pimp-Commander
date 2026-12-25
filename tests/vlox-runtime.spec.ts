@@ -11,6 +11,7 @@ const profiles = [
   { id: "no-shared-memory", expectedStage: "world-start-task-dispatched" },
   { id: "await-startup", expectedStage: "world-start-task-awaited" },
   { id: "await-before-render-loop", expectedStage: "world-start-task-awaited-before-render-loop" },
+  { id: "custom-task-result", expectedStage: "world-start-task-awaited-with-custom-result" },
 ];
 
 for (const profile of profiles) {

@@ -130,13 +130,12 @@ async function start() {
     stage("vlox-start-renderer-resolved");
 
     setState("Starting minimal world…");
-    await Promise.race([
-      DVER.threads.world.runTaskAsync("start-world", []),
-      new Promise((_, reject) => setTimeout(() => reject(new Error(
-        "start-world timed out; worker errors=" + JSON.stringify(workerErrors),
-      )), 60000)),
-    ]);
-    stage("world-start-task-completed");
+    // The official VloxMinimal demo dispatches this as a long-running task
+    // with runTask(), not runTaskAsync(). It performs initial generation and
+    // then starts a persistent world tick loop, so awaiting task completion
+    // will never resolve. Poll a separate diagnostic task for readiness.
+    DVER.threads.world.runTask("start-world", []);
+    stage("world-start-task-dispatched");
 
     InitSkybox({ renderer });
     const camera = new BABYLON.FreeCamera("", new BABYLON.Vector3(-1, 64, -1), scene);
@@ -152,13 +151,31 @@ async function start() {
     engine.runRenderLoop(() => scene.render());
     stage("babylon-render-loop-started");
 
+    const worldDeadline = performance.now() + 60000;
+    let worldState = null;
+    let worldStateError = null;
+    while (performance.now() < worldDeadline) {
+      try {
+        worldState = await DVER.threads.world.runTaskAsync("debug-world-state", []);
+        if (worldState?.active_sector_count > 0 && worldState?.generator_count > 0) break;
+      } catch (error) {
+        worldStateError = String(error);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    if (!worldState?.active_sector_count || !worldState?.generator_count) {
+      throw new Error("World did not become active; last state=" + JSON.stringify(worldState) +
+        "; diagnostic error=" + worldStateError + "; worker errors=" + JSON.stringify(workerErrors));
+    }
+    stage("world-state-ready", worldState);
+
     const renderDeadline = performance.now() + 20000;
     while (
       (scene.meshes.length === 0 || scene.meshes.every((mesh) => (mesh.getTotalVertices?.() || 0) === 0)) &&
       performance.now() < renderDeadline
     ) await new Promise((resolve) => setTimeout(resolve, 250));
 
-    report.world_state = await DVER.threads.world.runTaskAsync("debug-world-state", []).catch((error) => ({ diagnostic_error: String(error) }));
+    report.world_state = worldState;
     report.rendered_mesh_count = scene.meshes.length;
     report.rendered_vertex_count = scene.meshes.reduce((sum, mesh) => sum + (mesh.getTotalVertices?.() || 0), 0);
     report.active_mesh_count = scene.getActiveMeshes().length;

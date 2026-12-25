@@ -7,7 +7,7 @@ Status: first browser prototype implemented; candidate production architecture n
 - Independent `technology-lab.html` page; it does not boot the SPC game.
 - Three.js GLTFLoader intake for three existing CC0 Copperbluff GLBs: rock prop, saloon building and batwing door leaf.
 - Geometry inspection: world-space bounds, mesh/vertex/triangle counts and material slots.
-- Voxel conversion: triangle surface sampling at a selectable metric pitch, per-material occupancy, optional experimental X-axis parity fill.
+- Voxel conversion: triangle/AABB separating-axis overlap tests at a selectable metric pitch, per-material occupancy, optional experimental X-axis parity fill. Candidate-cell work is capped at five million per conversion.
 - Instanced voxel preview grouped by material.
 - JSON bundle export with source metadata, conversion settings, stable asset ID and manually authored semantic sidecar fields.
 - Playwright tests for source inspection, voxel conversion, export and architectural model intake.
@@ -15,7 +15,7 @@ Status: first browser prototype implemented; candidate production architecture n
 
 ## Known limitations — do not mistake these for solved features
 
-- The current converter samples triangle surfaces; it is not a robust triangle-box voxelizer.
+- The converter now uses triangle/AABB separating-axis tests to identify intersecting voxel cells. This is substantially more geometrically grounded than point sampling, but it still needs independent validation against thin features, degenerate triangles, intersecting shells and texture/material fidelity before production use.
 - The optional solid fill uses a simplified X-axis parity scan and is not reliable for open, non-manifold, overlapping or inconsistently wound meshes.
 - Texture images/UVs are not baked into voxel colours yet; material slots and base material colours are retained.
 - GLB node hierarchy and source transforms are used for world-space sampling but not yet preserved as editable sub-asset transforms in the exported voxel bundle.

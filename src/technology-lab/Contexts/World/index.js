@@ -2,6 +2,7 @@ import { StartWorld } from "@divinevoxel/vlox/Init/StartWorld";
 import { WorldSimulation } from "@divinevoxel/vlox/WorldSimulation";
 import { TickInterval } from "@divinevoxel/vlox/Util/TickInterval";
 import { Threads } from "@amodx/threads";
+import { VoxelLUT } from "@divinevoxel/vlox/Voxels/Data/VoxelLUT";
 
 const DVEW = await StartWorld();
 WorldSimulation.init({
@@ -23,7 +24,8 @@ Threads.registerTask("start-world", async () => {
   tickInterval.start();
 });
 Threads.registerTask("debug-world-state", () => ({
-  voxel_registered: true,
+  voxel_registered: VoxelLUT.voxelNameToIdMap.has("dve_box"),
+  voxel_id: VoxelLUT.voxelNameToIdMap.get("dve_box") ?? null,
   active_sector_count: WorldSimulation.getDimension(0)?.activeSectors?._sectors?.length ?? 0,
   generator_count: WorldSimulation._generators.length,
 }));

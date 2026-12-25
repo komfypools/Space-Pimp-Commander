@@ -10,7 +10,8 @@
     "test:e2e": "playwright test",
     "assets:fetch": "node scripts/fetch-npc-assets.mjs",
     "benchmark:margo-voxelize": "node scripts/benchmark-margo-voxelize.mjs",
-    "benchmark:playcanvas": "playwright test --config=playwright.technology-lab.config.ts --grep PlayCanvas"
+    "benchmark:playcanvas": "playwright test --config=playwright.technology-lab.config.ts --grep PlayCanvas",
+    "benchmark:technology-lab": "npm run benchmark:margo-voxelize && npx playwright test --config=playwright.technology-lab.config.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",

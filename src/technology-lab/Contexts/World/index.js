@@ -34,8 +34,10 @@ Threads.registerTask("start-world", async () => {
   console.log("SPC Vlox start-world task received");
   const position = { x: 0, y: 0, z: 0 };
   WorldSimulation.doTickUpdates = false;
-  if (typeof WorldSimulation.Procedures.InitialLoad !== "function") throw new Error("WorldSimulation.Procedures.InitialLoad is unavailable");
-  await WorldSimulation.Procedures.InitialLoad({
+  const initialLoad = WorldSimulation.Procedures.InitialLoad || WorldSimulation.Procedures.InitalLoad;
+  if (typeof initialLoad !== "function") throw new Error("Vlox InitialLoad/InitalLoad API is unavailable");
+  worldTaskStages.push("initial-load-api:" + (WorldSimulation.Procedures.InitialLoad ? "InitialLoad" : "InitalLoad"));
+  await initialLoad({
     genData: { position, renderRadius: 32, generationRadius: 48, tickRadius: 32, maxRadius: 64 }
   });
   worldTaskStages.push("initial-load-complete");

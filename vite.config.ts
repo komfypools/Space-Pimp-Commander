@@ -5,6 +5,7 @@ export default defineConfig({
   base: "/Space-Pimp-Commander/",
   worker: { format: "es" },
   build: {
+    target: "esnext",
     rollupOptions: {
       input: {
         game: resolve(process.cwd(), "index.html"),

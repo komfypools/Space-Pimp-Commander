@@ -18,6 +18,7 @@ const report = {
   result: "starting"
 };
 
+async function startPlayCanvasBenchmark() {
 try {
   status.textContent = "Creating graphics device…";
   const device = await pc.createGraphicsDevice(canvas, {
@@ -118,3 +119,6 @@ try {
   window.__PLAYCANVAS_BENCHMARK__ = { ready: false, report };
   throw error;
 }
+}
+
+startPlayCanvasBenchmark();

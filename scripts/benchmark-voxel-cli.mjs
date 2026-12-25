@@ -18,7 +18,7 @@ for (const name of names) {
   const output = join(outputDir, name.replace(/\.glb$/i, ".vox"));
   await writeFile(input, new Uint8Array(await response.arrayBuffer()));
   const started = performance.now();
-  const run = spawnSync(process.execPath, [cli, input, "-r", "48", "-o", output], { encoding: "utf8", timeout: 120000 });
+  const run = spawnSync(process.execPath, [cli, input, "--resolution", "48", "--output", output], { encoding: "utf8", timeout: 120000 });
   const elapsed = performance.now() - started;
   if (run.error) throw run.error;
   if (run.status !== 0) throw new Error(`voxel-tool failed for ${name}:\n${run.stdout}\n${run.stderr}`);

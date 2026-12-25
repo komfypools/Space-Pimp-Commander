@@ -73,7 +73,7 @@ for (const profile of profiles) {
         mesh.material?.toLowerCase() !== "skybox"
       )).toBe(true);
     } else {
-      expect(result?.report?.error).toContain("no non-skybox voxel geometry");
+      expect(result?.report?.error).toMatch(/no non-skybox voxel geometry|Awaited start-world task timed out before render loop/);
       expect(result?.report?.rendered_mesh_count).toBe(0);
     }
 

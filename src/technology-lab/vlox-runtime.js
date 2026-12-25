@@ -38,8 +38,11 @@ async function start() {
   scene.clearColor.set(1, 1, 1, 0);
   new BABYLON.HemisphericLight("", new BABYLON.Vector3(0, 0, 0), scene);
 
-  const cores = navigator.hardwareConcurrency || 4;
-  const halfThreads = Math.max(1, Math.ceil((cores - 3) / 2));
+  // Qualification baseline deliberately uses one worker per role. Hardware
+  // concurrency scaling belongs in a later throughput benchmark, not this
+  // minimal correctness test.
+  const cores = navigator.hardwareConcurrency || null;
+  const halfThreads = 1;
   const worldWorker = new Worker(
     new URL("./Contexts/World/index.js", import.meta.url),
     { type: "module" },
@@ -68,7 +71,7 @@ async function start() {
       stage("worker-message-error", workerErrors[workerErrors.length - 1]);
     });
   }
-  report.workers = { world: 1, mesher: mesherWorkers.length, generator: generatorWorkers.length, hardware_concurrency: cores };
+  report.workers = { world: 1, mesher: mesherWorkers.length, generator: generatorWorkers.length, hardware_concurrency: cores, worker_policy: "one-per-role-baseline" };
   stage("workers-created", report.workers);
 
   const textureData = [{

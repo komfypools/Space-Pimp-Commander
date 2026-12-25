@@ -11,7 +11,11 @@ test("Vlox starts against the repository Babylon.js 8 stack using module workers
   expect(result?.ready).toBe(true);
   expect(result.report.result).toBe("ready");
   expect(result.report.stages.map((s: any) => s.name)).toContain("world-generation-task-acknowledged");
-  await expect(page.locator("#vloxCanvas")).toBeVisible();
+  expect(result.report.rendered_mesh_count).toBeGreaterThan(0);
+  expect(result.report.rendered_vertex_count).toBeGreaterThan(0);
+  const canvasBounds = await page.locator("#vloxCanvas").boundingBox();
+  expect(canvasBounds?.width).toBeGreaterThan(200);
+  expect(canvasBounds?.height).toBeGreaterThan(200);
   expect(pageErrors).toEqual([]);
   expect(consoleErrors.filter(x => !/favicon/i.test(x))).toEqual([]);
 });

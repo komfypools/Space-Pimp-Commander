@@ -5,6 +5,9 @@ const profiles = [
   { id: "small-render-radius", expectedStage: "world-start-task-dispatched" },
   { id: "small-generation-radius", expectedStage: "world-start-task-dispatched" },
   { id: "small-max-radius", expectedStage: "world-start-task-dispatched" },
+  { id: "medium-render-radius", expectedStage: "world-start-task-dispatched" },
+  { id: "medium-generation-radius", expectedStage: "world-start-task-dispatched" },
+  { id: "medium-max-radius", expectedStage: "world-start-task-dispatched" },
   { id: "no-shared-memory", expectedStage: "world-start-task-dispatched" },
   { id: "await-startup", expectedStage: "world-start-task-awaited" },
 ];

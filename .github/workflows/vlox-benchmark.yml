@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npx vite build
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Test Vlox worker startup in Chromium
         run: npx playwright test --config=playwright.vlox.config.ts

@@ -136,6 +136,7 @@ function texturePixels(texture, cache) {
 }
 function vertexColor(mesh, geometry, index, material, cache) {
   const base = material?.color?.clone() || new THREE.Color(1, 1, 1);
+  if (material?.color) base.convertLinearToSRGB();
   const colors = geometry.attributes.color;
   if (colors) base.multiply(new THREE.Color().fromBufferAttribute(colors, index));
   const uvAttr = geometry.attributes.uv;
@@ -149,11 +150,12 @@ function vertexColor(mesh, geometry, index, material, cache) {
     const p = (y * pixels.width + x) * 4;
     base.multiply(new THREE.Color(pixels.data[p] / 255, pixels.data[p + 1] / 255, pixels.data[p + 2] / 255));
   }
-  return [base.r, base.g, base.b, 1];
+  return { rgba: [base.r, base.g, base.b, 1], source: pixels ? "texture" : colors ? "vertex_color" : "material_color" };
 }
 function collectVoxelInput(root) {
   root.updateMatrixWorld(true);
   const positions = [], colors = [], indices = [], textureCache = new Map();
+  const colorSources = { texture_vertices: 0, vertex_color_vertices: 0, material_color_vertices: 0 };
   const point = new THREE.Vector3();
   root.traverse(mesh => {
     if (!mesh.isMesh || !mesh.geometry?.attributes?.position) return;
@@ -169,7 +171,9 @@ function collectVoxelInput(root) {
           const sourceIndex = i + j;
           point.fromBufferAttribute(position, sourceIndex).applyMatrix4(mesh.matrixWorld);
           positions.push(point.x, point.y, point.z);
-          colors.push(...vertexColor(mesh, geometry, sourceIndex, material, textureCache));
+          const baked = vertexColor(mesh, geometry, sourceIndex, material, textureCache);
+          colors.push(...baked.rgba);
+          colorSources[baked.source + "_vertices"]++;
           indices.push(indices.length);
         }
       }
@@ -180,7 +184,8 @@ function collectVoxelInput(root) {
   return {
     positions: new Float32Array(positions),
     indices: new Uint32Array(indices),
-    colors: new Uint8Array(colors.map(value => Math.max(0, Math.min(255, Math.round(value * 255)))))
+    colors: new Uint8Array(colors.map(value => Math.max(0, Math.min(255, Math.round(value * 255))))),
+    colorSources
   };
 }
 function paletteRGBA(palette, index) {
@@ -218,7 +223,7 @@ function renderVoxelGrid(result) {
   const box = new THREE.BoxGeometry(pitch[0], pitch[1], pitch[2]), dummy = new THREE.Object3D();
   for (const [paletteIndex, cells] of byMaterial) {
     const rgb = paletteRGBA(palette, paletteIndex);
-    const color = new THREE.Color().setRGB(rgb[0], rgb[1], rgb[2]);
+    const color = new THREE.Color().setRGB(rgb[0], rgb[1], rgb[2], THREE.SRGBColorSpace);
     outputMaterials.push({ index: paletteIndex, name: "palette-" + paletteIndex, color: color.getHex(), roughness: 0.9, metalness: 0 });
     const material = new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0 });
     const instances = new THREE.InstancedMesh(box, material, cells.length);
@@ -338,7 +343,7 @@ async function convertMargoModel() {
     open_rows: openRows,
     elapsed_ms: Number(elapsed.toFixed(2)),
     source_bounds: sourceInfo.bounds,
-    color_source: "GLB material base colours, vertex colours and sampled base-colour textures baked to vertex RGBA",
+    color_sources: input.colorSources,
     warnings: $("sampling").value === "solid" && openRows ? ["The source has open X scan rows; solid mode may contain cavities or leaks."] : []
   };
   voxelViewer.frame(voxelGroup);

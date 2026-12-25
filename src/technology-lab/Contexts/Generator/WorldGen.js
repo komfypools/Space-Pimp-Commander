@@ -1,7 +1,9 @@
 import { WorldGeneration } from "@divinevoxel/vlox/Tasks/WorldGeneration/WorldGeneration";
 import { WorldSpaces } from "@divinevoxel/vlox/World/WorldSpaces";
 
-const workerProfile = new URLSearchParams(self.location.search).get("profile") || "official";
+// Worker.name is supplied by the parent; the worker entry URL remains static
+// so Vite can emit and rewrite it as a production worker chunk.
+const workerProfile = self.name || "official";
 
 function terrainHeight(x, z) {
   // Deterministic, continuous multi-scale hills. No random state: a given

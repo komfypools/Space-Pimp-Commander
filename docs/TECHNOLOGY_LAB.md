@@ -179,3 +179,10 @@ Then select the best conversion boundary and connect it to a semantic building m
 - Do not optimize only for the current phone or desktop.
 - Do not equate polygon-to-voxel conversion with semantic building understanding.
 - Do not claim a candidate library is adopted until its tests pass on desktop and Android.
+
+## Current user-reported page defects (2026-12-25)
+
+- **Vlox public page on main:** `vlox-lab.html` references `./src/vlox-lab/main.js`, but that module path is absent from the main repository tree. The page therefore has no application entry point and appears blank. The isolated Technology Lab branch's `vlox-lab.html` instead loads `./src/technology-lab/vlox-runtime.js`, which is present and covered by the Vlox Playwright suite. CI run [51744444505](https://github.com/komfypools/Space-Pimp-Commander/actions/runs/51744444505) passed 23 Vlox profiles/tests with rendered non-skybox geometry; this validates the branch test harness, not the public main page.
+- **GLB texture loss on main:** its older `src/technology-lab/main.js` only copies `material.color` into voxel groups and does not read `material.map` texture pixels. This explains why textured source assets become flat/white-looking voxel output. The isolated branch has `texturePixels` / `vertexColor` / `collectVoxelInput` and passes baked per-vertex RGBA into Margo (`@margoengine/voxel-edit` 1.0.1). The 46-asset CI report recorded texture-derived vertex samples across most Copperbluff models (including `town_saloon`: 4,050 texture-sampled vertices). That count proves sampling occurred, not yet that the rendered/exported palette visually matches the source.
+- Added palette diagnostics (`palette_color_count`, `palette_preview`, `texture_sampled_vertices`) and a saloon regression assertion requiring non-white palette colours. The new assertions are pending the next Technology Lab CI run.
+- Keep these repairs isolated on `technology-lab/glb-voxel-pipeline`. Do not edit or deploy `main` until the user explicitly authorizes production publication.

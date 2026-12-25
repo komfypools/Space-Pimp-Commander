@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const profiles = [
+  { id: "terrain-heightmap", expectedStage: "world-start-task-dispatched" },
   { id: "official", expectedStage: "world-start-task-dispatched" },
   { id: "small-render-radius", expectedStage: "world-start-task-dispatched" },
   { id: "small-generation-radius", expectedStage: "world-start-task-dispatched" },
@@ -73,6 +74,10 @@ for (const profile of profiles) {
       expect(result?.report?.rendered_mesh_count).toBeGreaterThan(0);
       expect(result?.report?.rendered_vertex_count).toBeGreaterThan(0);
       expect(result?.report?.mesh_bounds?.length).toBeGreaterThan(0);
+      if (profile.id === "terrain-heightmap") {
+        const yValues = result.report.mesh_bounds.flatMap((mesh: any) => [mesh.min[1], mesh.max[1]]);
+        expect(Math.max(...yValues) - Math.min(...yValues)).toBeGreaterThan(8);
+      }
       expect(result?.report?.mesh_bounds?.every((mesh: any) =>
         mesh.name?.toLowerCase() !== "skybox" &&
         mesh.material?.toLowerCase() !== "skybox"

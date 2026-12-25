@@ -1,12 +1,15 @@
 import "./lab.css";
 import * as BABYLON from "@babylonjs/core";
 import InitDVEBRClassic from "@divinevoxel/vlox-babylon/Init/Classic/InitDVEBRClassic";
+import { InitSkybox } from "@divinevoxel/vlox-babylon/Init/Skybox/InitSkybox";
 import { StartRenderer } from "@divinevoxel/vlox/Init/StartRenderer";
 
 const $ = (id) => document.getElementById(id);
 const report = {
-  qualification: "official-minimal-dve_box",
-  stack: "Babylon.js + @divinevoxel/vlox + @divinevoxel/vlox-babylon",
+  qualification: "official-vlox-minimal-dve_box",
+  upstream_reference: "DivineVoxelEngine/demos/VloxMinimal/src/App.ts",
+  vlox_version: "0.0.86",
+  vlox_babylon_version: "0.0.65",
   shared_memory: false,
   workers: {},
   stages: [],
@@ -19,38 +22,28 @@ const stage = (name, data = {}) => {
   report.stages.push({ name, at_ms: Math.round(performance.now()), ...data });
   $("vloxReport").textContent = JSON.stringify(report, null, 2);
 };
+const workerErrors = [];
+window.__VLOX_TEST__ = { ready: false, report };
 
 async function start() {
   const canvas = $("vloxCanvas");
-  const engine = new BABYLON.Engine(canvas, true, {
+  const engine = new BABYLON.Engine(canvas, false, {
+    alpha: true,
+    premultipliedAlpha: false,
     preserveDrawingBuffer: true,
-    stencil: true,
-    antialias: true,
   });
+  engine.doNotHandleContextLost = true;
+  engine.enableOfflineSupport = false;
   const scene = new BABYLON.Scene(engine);
-  scene.clearColor = new BABYLON.Color4(0.035, 0.07, 0.095, 1);
-  const camera = new BABYLON.ArcRotateCamera(
-    "camera",
-    -Math.PI / 3,
-    Math.PI / 3,
-    28,
-    new BABYLON.Vector3(8, 60, 8),
-    scene,
-  );
-  camera.attachControl(canvas, true);
-  camera.lowerRadiusLimit = 5;
-  camera.upperRadiusLimit = 100;
-  new BABYLON.HemisphericLight("ambient", new BABYLON.Vector3(0, 1, 0), scene);
-  engine.runRenderLoop(() => scene.render());
-  window.addEventListener("resize", () => engine.resize());
-  stage("babylon-scene-created", { babylon_version: BABYLON.Engine.Version });
+  scene.clearColor.set(1, 1, 1, 0);
+  new BABYLON.HemisphericLight("", new BABYLON.Vector3(0, 0, 0), scene);
 
+  const cores = navigator.hardwareConcurrency || 4;
+  const halfThreads = Math.max(1, Math.ceil((cores - 3) / 2));
   const worldWorker = new Worker(
     new URL("./Contexts/World/index.js", import.meta.url),
     { type: "module" },
   );
-  const cores = navigator.hardwareConcurrency || 4;
-  const halfThreads = Math.max(1, Math.ceil((cores - 3) / 2));
   const mesherWorkers = Array.from(
     { length: halfThreads },
     () => new Worker(new URL("./Contexts/Mesher/index.js", import.meta.url), { type: "module" }),
@@ -59,36 +52,28 @@ async function start() {
     { length: halfThreads },
     () => new Worker(new URL("./Contexts/Generator/index.js", import.meta.url), { type: "module" }),
   );
-  const workerErrors = [];
   for (const [kind, worker] of [
     ["world", worldWorker],
     ...mesherWorkers.map((worker) => ["mesher", worker]),
     ...generatorWorkers.map((worker) => ["generator", worker]),
   ]) {
-    worker.addEventListener("error", (event) => workerErrors.push({
-      kind,
-      message: event.message,
-      filename: event.filename,
-      line: event.lineno,
-    }));
-    worker.addEventListener("messageerror", () => workerErrors.push({
-      kind,
-      message: "worker message deserialization failed",
-    }));
+    worker.addEventListener("error", (event) => {
+      workerErrors.push({ kind, message: event.message, filename: event.filename, line: event.lineno });
+      report.worker_errors = workerErrors;
+      stage("worker-error", workerErrors[workerErrors.length - 1]);
+    });
+    worker.addEventListener("messageerror", () => {
+      workerErrors.push({ kind, message: "worker message deserialization failed" });
+      report.worker_errors = workerErrors;
+      stage("worker-message-error", workerErrors[workerErrors.length - 1]);
+    });
   }
-  report.workerErrors = workerErrors;
-  report.workers = {
-    world: 1,
-    mesher: mesherWorkers.length,
-    generator: generatorWorkers.length,
-    hardware_concurrency: navigator.hardwareConcurrency || null,
-  };
-  stage("module-workers-created", report.workers);
+  report.workers = { world: 1, mesher: mesherWorkers.length, generator: generatorWorkers.length, hardware_concurrency: cores };
+  stage("workers-created", report.workers);
 
-  // These IDs and model fields intentionally match the official Getting Started example.
   const textureData = [{
     id: "dve_box",
-    base64: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC",
+    base64: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABWElEQVQ4jV2TPU7EQAyFnVHEIqBhQQIKFAp+WnKH7bbiJpyMjo47gOj4KYgoAAmWZkGEgkHfLG/wxFI0jv38/MZOqsnpdXzr7m2j2TdO2efsxlbGR0Vcvo8FHMBK4GO77TSdnlQmLFbLUaEHqevj5XmRm78/ZD8rQC7nTzWy5aWYCcmTI06MZ219759AxRhnczyx15cud/fdIJFa5YKAso+nuzwDuofYL4CxT51FQo73RMAdJXl158AU4ypenYgg13WCugnQXV1kuV/fVTmw2Nt4+7DYUgCoQQ5NxUj1RNoQTcPmVpOSEGm6dFKhDJ/us+fbQmkgQAHTRwWEkqeuWitYuoqYfNWenEXtn2JAkqf4UI2/WhoiIFRo/1KAQepNKsGjrPYfCdfwtlhhLIdYjVKjpp2mVScFAGBlMBoOBf4/8YPlEa7W+uZ/W6BQX5lAdOV9+Mubmf0CC34HxeK/tr0AAAAASUVORK5CYII=",
   }];
   const voxels = [{
     id: "dve_box",
@@ -110,12 +95,11 @@ async function start() {
       scene,
       textureData,
     });
-    scene.onBeforeRenderObservable.add(() => renderer.beforeRender?.());
-    stage("vlox-babylon-renderer-created", {
-      renderer_type: renderer.constructor?.name || "unknown",
-    });
+    stage("babylon-renderer-initialized", { renderer: renderer.constructor?.name || "unknown" });
+    renderer.sceneOptions.levels.sunLevel = 1;
 
-    setState("Starting clean Vlox worker runtime…");
+    setState("Starting Vlox worker synchronization…");
+    let latestProgress = {};
     const DVER = await Promise.race([
       StartRenderer({
         renderer,
@@ -124,62 +108,76 @@ async function start() {
         generatorWorkers,
         voxels,
         memoryAndCPU: { useSharedMemory: false },
+        getProgress: (progress) => {
+          progress.onUpdate((fraction, status) => {
+            latestProgress = { fraction, status };
+            report.start_renderer_progress = latestProgress;
+            setState("Vlox startup: " + status, Math.round(fraction * 100) + "%");
+            $("vloxReport").textContent = JSON.stringify(report, null, 2);
+          });
+          progress.onStartTask((task) => stage("start-renderer-task", { task }));
+          progress.onEndTask((task) => stage("end-renderer-task", { task }));
+        },
       }),
-      new Promise((_, reject) => setTimeout(
-        () => reject(new Error("Vlox StartRenderer timed out. Worker errors: " + JSON.stringify(workerErrors))),
-        30000,
-      )),
+      new Promise((_, reject) => setTimeout(() => reject(new Error(
+        "StartRenderer timed out; last progress=" + JSON.stringify(latestProgress) +
+        "; worker errors=" + JSON.stringify(workerErrors),
+      )), 45000)),
     ]);
     stage("vlox-start-renderer-resolved");
 
-    // runTask is fire-and-forget; runTaskAsync waits for the registered task to finish.
+    setState("Starting minimal world…");
     await Promise.race([
       DVER.threads.world.runTaskAsync("start-world", []),
-      new Promise((_, reject) => setTimeout(
-        () => reject(new Error("Vlox world initialization timed out. Worker errors: " + JSON.stringify(workerErrors))),
-        60000,
-      )),
+      new Promise((_, reject) => setTimeout(() => reject(new Error(
+        "start-world timed out; worker errors=" + JSON.stringify(workerErrors),
+      )), 60000)),
     ]);
-    stage("world-generation-task-completed");
+    stage("world-start-task-completed");
 
-    report.world_state = await DVER.threads.world.runTaskAsync("debug-world-state", []);
-    stage("world-simulation-state", report.world_state);
+    InitSkybox({ renderer });
+    const camera = new BABYLON.FreeCamera("", new BABYLON.Vector3(-1, 64, -1), scene);
+    camera.setTarget(new BABYLON.Vector3(8, 0, 8));
+    camera.speed = 2;
+    camera.maxZ = 500;
+    camera.minZ = 0.01;
+    camera.fov = BABYLON.Tools.ToRadians(70);
+    camera.attachControl(canvas, true);
+    scene.activeCamera = camera;
+    scene.collisionsEnabled = false;
+    camera.inertia = 0.2;
+    engine.runRenderLoop(() => scene.render());
+    stage("babylon-render-loop-started");
 
     const renderDeadline = performance.now() + 20000;
     while (
       (scene.meshes.length === 0 || scene.meshes.every((mesh) => (mesh.getTotalVertices?.() || 0) === 0)) &&
       performance.now() < renderDeadline
-    ) {
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    }
+    ) await new Promise((resolve) => setTimeout(resolve, 250));
+
+    report.world_state = await DVER.threads.world.runTaskAsync("debug-world-state", []).catch((error) => ({ diagnostic_error: String(error) }));
     report.rendered_mesh_count = scene.meshes.length;
-    report.rendered_vertex_count = scene.meshes.reduce(
-      (sum, mesh) => sum + (mesh.getTotalVertices?.() || 0),
-      0,
-    );
+    report.rendered_vertex_count = scene.meshes.reduce((sum, mesh) => sum + (mesh.getTotalVertices?.() || 0), 0);
     report.active_mesh_count = scene.getActiveMeshes().length;
     report.worker_errors = workerErrors;
     stage("rendered-world-sample", {
+      world_state: report.world_state,
       meshes: report.rendered_mesh_count,
       vertices: report.rendered_vertex_count,
       active_meshes: report.active_mesh_count,
       worker_errors: workerErrors,
     });
-    console.log("VLOX_MINIMAL_DIAGNOSTICS", JSON.stringify(report));
 
-    if (!report.world_state?.voxel_registered) {
-      throw new Error("Official dve_box voxel was not present in the world worker LUT.");
-    }
-    if (report.rendered_mesh_count === 0 || report.rendered_vertex_count === 0) {
-      throw new Error("Official dve_box baseline produced no Babylon geometry.");
-    }
-    setState("Official Vlox baseline rendered", "dve_box registered and Babylon geometry created");
+    if (!report.world_state?.voxel_registered) throw new Error("Official dve_box voxel was not present in the world worker LUT.");
+    if (!report.rendered_mesh_count || !report.rendered_vertex_count) throw new Error("Official dve_box baseline produced no Babylon geometry.");
     report.result = "ready";
+    setState("Official Vlox baseline rendered", "dve_box registered and Babylon geometry created");
     $("vloxReport").textContent = JSON.stringify(report, null, 2);
     window.__VLOX_TEST__ = { ready: true, report };
   } catch (error) {
     report.result = "failed";
     report.error = error?.stack || String(error);
+    report.worker_errors = workerErrors;
     $("vloxReport").textContent = JSON.stringify(report, null, 2);
     setState("Vlox baseline failed", error?.message || String(error));
     window.__VLOX_TEST__ = { ready: false, report };

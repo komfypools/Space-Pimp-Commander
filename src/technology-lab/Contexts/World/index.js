@@ -4,38 +4,41 @@ import { TickInterval } from "@divinevoxel/vlox/Util/TickInterval";
 import { Threads } from "@amodx/threads";
 import { VoxelLUT } from "@divinevoxel/vlox/Voxels/Data/VoxelLUT";
 
-const DVEW = await StartWorld();
-WorldSimulation.init({
-  parent: DVEW.threads.parent,
-  meshers: DVEW.threads.meshers,
-  generators: DVEW.threads.generators,
-});
-const tickInterval = new TickInterval(() => WorldSimulation.tick(), 50);
-
-Threads.registerTask("start-world", async () => {
-  const position = { x: 0, y: 0, z: 0 };
-  WorldSimulation.doTickUpdates = false;
-  await WorldSimulation.Procedures.InitalLoad({
-    genData: { position, renderRadius: 150, generationRadius: 250, maxRadius: 300 },
+async function startWorldWorker() {
+  const DVEW = await StartWorld();
+  WorldSimulation.init({
+    parent: DVEW.threads.parent,
+    meshers: DVEW.threads.meshers,
+    generators: DVEW.threads.generators,
   });
-  const generator = WorldSimulation.createGenerator({
-    position, renderRadius: 150, generationRadius: 250, maxRadius: 300,
-  });
-  WorldSimulation.addGenerator(generator);
-  tickInterval.start();
-});
+  const tickInterval = new TickInterval(() => WorldSimulation.tick(), 50);
 
-// Test-only readout; the official minimal demo does not need this task.
-Threads.registerTask("debug-world-state", () => {
-  const registry = VoxelLUT.voxelNametoIdMap;
-  const voxelId = registry?.get("dve_box") ?? null;
-  const dimension = WorldSimulation.getDimension(0);
-  const activeSectors = dimension?.activeSectors;
-  return [{
-    voxel_registered: voxelId !== null,
-    voxel_id: voxelId,
-    active_sector_count: activeSectors?._sectors?.length ?? 0,
-    generator_count: WorldSimulation._generators.length,
-    dimension_tick: dimension?.getTick?.() ?? null,
-  }];
-});
+  Threads.registerTask("start-world", async () => {
+    const position = { x: 0, y: 0, z: 0 };
+    WorldSimulation.doTickUpdates = false;
+    await WorldSimulation.Procedures.InitalLoad({
+      genData: { position, renderRadius: 150, generationRadius: 250, maxRadius: 300 },
+    });
+    const generator = WorldSimulation.createGenerator({
+      position, renderRadius: 150, generationRadius: 250, maxRadius: 300,
+    });
+    WorldSimulation.addGenerator(generator);
+    tickInterval.start();
+  });
+
+  // Test-only readout; the official minimal demo does not need this task.
+  Threads.registerTask("debug-world-state", () => {
+    const registry = VoxelLUT.voxelNametoIdMap;
+    const voxelId = registry?.get("dve_box") ?? null;
+    const dimension = WorldSimulation.getDimension(0);
+    const activeSectors = dimension?.activeSectors;
+    return [{
+      voxel_registered: voxelId !== null,
+      voxel_id: voxelId,
+      active_sector_count: activeSectors?._sectors?.length ?? 0,
+      generator_count: WorldSimulation._generators.length,
+      dimension_tick: dimension?.getTick?.() ?? null,
+    }];
+  });
+}
+startWorldWorker().catch((error) => setTimeout(() => { throw error; }));

@@ -55,24 +55,6 @@ async function start() {
     { length: halfThreads },
     () => new Worker(new URL("./Contexts/Generator/index.js", import.meta.url), { type: "module" }),
   );
-  worldWorker.addEventListener("message", (event) => {
-    const data = event.data;
-    if (!data?.__vlox_world_status) return;
-    report.world_worker_status = {
-      stage: data.stage,
-      elapsed_ms: Math.round(data.at),
-      ...Object.fromEntries(Object.entries(data).filter(([key]) =>
-        !["__vlox_world_status", "stage", "at"].includes(key))),
-    };
-    stage("world-worker-" + data.stage, report.world_worker_status);
-    if (data.stage === "start-world-error") {
-      report.result = "failed";
-      report.error = data.stack || data.message;
-      $("vloxReport").textContent = JSON.stringify(report, null, 2);
-      setState("Vlox baseline failed", data.message || "World worker failed");
-      window.__VLOX_TEST__ = { ready: false, report };
-    }
-  });
   for (const [kind, worker] of [
     ["world", worldWorker],
     ...mesherWorkers.map((worker) => ["mesher", worker]),
@@ -153,14 +135,17 @@ async function start() {
     // tick interval, and then returns. Await it before sending diagnostics;
     // worker task messages are serialized, so polling another task while
     // initial generation is running can queue behind it.
-    await Promise.race([
+    const startupState = await Promise.race([
       DVER.threads.world.runTaskAsync("start-world", []),
       new Promise((_, reject) => setTimeout(() => reject(new Error(
         "start-world initialization timed out after 90000ms; worker errors=" +
         JSON.stringify(workerErrors)
       )), 90000)),
     ]);
-    stage("world-start-task-completed");
+    stage("world-start-task-completed", { startup_state: startupState });
+    if (startupState?.stage === "start-world-error") {
+      throw new Error("World worker initialization failed: " + startupState.message);
+    }
 
     InitSkybox({ renderer });
     const camera = new BABYLON.FreeCamera("", new BABYLON.Vector3(-1, 64, -1), scene);

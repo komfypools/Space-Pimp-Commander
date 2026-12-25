@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 
 export default defineConfig({
   base: "/Space-Pimp-Commander/",
+  // Module workers must preserve ESM semantics for dependencies that use top-level await.
+  worker: { format: "es" },
   // Technology Lab renderer candidates are isolated multi-page entries.
   build: {
     rollupOptions: {

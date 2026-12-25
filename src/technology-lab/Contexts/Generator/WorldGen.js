@@ -1,6 +1,8 @@
 import { WorldGeneration } from "@divinevoxel/vlox/Tasks/WorldGeneration/WorldGeneration";
 import { WorldSpaces } from "@divinevoxel/vlox/World/WorldSpaces";
 
+let loggedFirstSection = false;
+
 export class WorldGen {
   static instance;
   constructor() {
@@ -11,7 +13,7 @@ export class WorldGen {
     this.brush = WorldGeneration.getBrush();
   }
   async generate(dimension, cx, y, cz) {
-    console.log("SPC Vlox generate section", dimension, cx, y, cz);
+    if (!loggedFirstSection) { console.log("SPC Vlox first generated section", dimension, cx, y, cz); loggedFirstSection = true; }
     const brush = this.brush;
     brush.start(dimension, cx, y, cz);
     const width = WorldSpaces.section.bounds.x;

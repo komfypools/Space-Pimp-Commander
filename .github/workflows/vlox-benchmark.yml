@@ -28,3 +28,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Test Vlox worker startup in Chromium
         run: npx playwright test --config=playwright.vlox.config.ts
+
+# Build verification refreshed after ESNext worker target update.

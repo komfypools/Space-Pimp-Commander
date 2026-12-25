@@ -4,6 +4,11 @@ import { TickInterval } from "@divinevoxel/vlox/Util/TickInterval";
 import { Threads } from "@amodx/threads";
 import { VoxelLUT } from "@divinevoxel/vlox/Voxels/Data/VoxelLUT";
 
+const workerProfile = new URLSearchParams(self.location.search).get("profile") || "official";
+const worldRadii = workerProfile === "reduced-radii"
+  ? { renderRadius: 8, generationRadius: 12, maxRadius: 16 }
+  : { renderRadius: 150, generationRadius: 250, maxRadius: 300 };
+
 async function startWorldWorker() {
   const DVEW = await StartWorld();
   WorldSimulation.init({
@@ -17,10 +22,10 @@ async function startWorldWorker() {
     const position = { x: 0, y: 0, z: 0 };
     WorldSimulation.doTickUpdates = false;
     await WorldSimulation.Procedures.InitalLoad({
-      genData: { position, renderRadius: 150, generationRadius: 250, maxRadius: 300 },
+      genData: { position, ...worldRadii },
     });
     const generator = WorldSimulation.createGenerator({
-      position, renderRadius: 150, generationRadius: 250, maxRadius: 300,
+      position, ...worldRadii,
     });
     WorldSimulation.addGenerator(generator);
     tickInterval.start();

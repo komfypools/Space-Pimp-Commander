@@ -42,6 +42,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: margo-voxelize-benchmark
-          path: artifacts/
+          path: |
+            artifacts/
+            test-results/
           if-no-files-found: ignore
           retention-days: 14

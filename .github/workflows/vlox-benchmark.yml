@@ -5,6 +5,9 @@ on:
     paths:
       - "vlox-lab.html"
       - "src/vlox-lab/**"
+      - "src/technology-lab/**"
+      - "technology-lab.html"
+      - "tests/technology-lab.voxel.spec.ts"
       - "package.json"
       - "vite.config.ts"
       - ".github/workflows/vlox-benchmark.yml"

@@ -8,6 +8,8 @@ on:
       - "src/technology-lab/**"
       - "technology-lab.html"
       - "tests/technology-lab.voxel.spec.ts"
+      - "tests/vlox-lab.spec.ts"
+      - "playwright.vlox.config.ts"
       - "package.json"
       - "vite.config.ts"
       - ".github/workflows/vlox-benchmark.yml"

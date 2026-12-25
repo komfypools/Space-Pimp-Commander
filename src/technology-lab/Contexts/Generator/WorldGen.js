@@ -38,7 +38,8 @@ export class WorldGen {
           // A three-voxel crust gives the height field visible side faces
           // while keeping this first terrain test deliberately inexpensive.
           for (let layer = 0; layer < 3; layer++) {
-            brush.setId("dve_box").setXYZ(x, surfaceY - layer, z).paint();
+            brush.setId("dve_box");
+            brush.setXYZ(x, surfaceY - layer, z).paint();
           }
         }
       }

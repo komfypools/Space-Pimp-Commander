@@ -12,6 +12,7 @@ const loader = new GLTFLoader();
 let sourceScene = null, sourceInfo = null, voxelData = null;
 let sourceViewer = null, voxelViewer = null, voxelGroup = null;
 let conversionStats = null, outputMaterials = [];
+const visualSettings = { resolution: 1, exposure: 1, background: "#101b23", wireframe: false };
 
 function makeViewer(host) {
   const scene = new THREE.Scene();
@@ -21,13 +22,15 @@ function makeViewer(host) {
   const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 10000);
   camera.position.set(5, 4, 6);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * visualSettings.resolution, 3));
+  renderer.toneMappingExposure = visualSettings.exposure;
+  scene.background.set(visualSettings.background);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   host.replaceChildren(renderer.domElement);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.07;
-  const resize = () => { const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false); };
+  const resize = () => { const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * visualSettings.resolution, 3)); renderer.setSize(w, h, false); };
   const observer = new ResizeObserver(resize); observer.observe(host); resize();
   let active = true;
   const draw = () => { if (!active) return; controls.update(); renderer.render(scene, camera); requestAnimationFrame(draw); };
@@ -45,6 +48,16 @@ function initViewers() {
   sourceViewer?.dispose(); voxelViewer?.dispose();
   sourceViewer = makeViewer($("sourceView")); voxelViewer = makeViewer($("voxelView"));
   voxelGroup = new THREE.Group(); voxelViewer.scene.add(voxelGroup);
+}
+function applyVisualSettings() {
+  for (const viewer of [sourceViewer, voxelViewer]) {
+    if (!viewer) continue;
+    viewer.renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * visualSettings.resolution, 3));
+    viewer.renderer.toneMappingExposure = visualSettings.exposure;
+    viewer.scene.background.set(visualSettings.background);
+    viewer.renderer.setSize(viewer.renderer.domElement.parentElement.clientWidth, viewer.renderer.domElement.parentElement.clientHeight, false);
+  }
+  for (const child of voxelGroup?.children || []) if (child.material) child.material.wireframe = visualSettings.wireframe;
 }
 function clearVoxelGroup() {
   for (const child of [...voxelGroup.children]) {
@@ -231,7 +244,7 @@ function renderVoxelGrid(result) {
       dummy.position.set(base[0] + (cell.x + 0.5) * pitch[0], base[1] + (cell.y + 0.5) * pitch[1], base[2] + (cell.z + 0.5) * pitch[2]);
       dummy.updateMatrix(); instances.setMatrixAt(i, dummy.matrix);
     });
-    instances.instanceMatrix.needsUpdate = true; voxelGroup.add(instances);
+    instances.instanceMatrix.needsUpdate = true; material.wireframe = visualSettings.wireframe; voxelGroup.add(instances);
   }
   return { cells: voxelData.length, materialSlots: byMaterial.size, dimensions: grid.size, pitch, origin: base };
 }
@@ -303,7 +316,7 @@ function convertBaselineModel() {
     const mat = new THREE.MeshStandardMaterial({ color: m.color, roughness: m.roughness, metalness: m.metalness });
     const instances = new THREE.InstancedMesh(box, mat, cells.length);
     cells.forEach((cell, i) => { dummy.position.set((cell.x + 0.5) * pitch, (cell.y + 0.5) * pitch, (cell.z + 0.5) * pitch); dummy.updateMatrix(); instances.setMatrixAt(i, dummy.matrix); });
-    instances.instanceMatrix.needsUpdate = true; voxelGroup.add(instances);
+    instances.instanceMatrix.needsUpdate = true; material.wireframe = visualSettings.wireframe; voxelGroup.add(instances);
   }
   const elapsed = performance.now() - started;
   conversionStats = { algorithm: "SPC baseline triangle surface sampling + experimental parity fill", mode: $("sampling").value, pitch_m: pitch, source_meshes: sourceInfo.meshes, source_triangles: sourceInfo.triangles, surface_voxels: surfaceCount, output_voxels: voxelData.length, material_slots: materialList.length, chunks: 1, elapsed_ms: Number(elapsed.toFixed(2)), fill_limit_cells: 180000, bounds: sourceInfo.bounds, warnings: ["Baseline only: approximate surface sampling and unverified parity fill."] };
@@ -402,6 +415,10 @@ async function start() {
   $("export").addEventListener("click", exportBundle);
   $("model").addEventListener("change", () => { resetSourceViewer(); clearVoxelGroup(); voxelData = null; conversionStats = null; outputMaterials = []; $("voxelState").textContent = "Not converted"; $("voxelStats").textContent = "No voxel data."; $("export").disabled = true; });
   $("pitch").addEventListener("input", () => $("pitchValue").value = Number($("pitch").value).toFixed(2) + " m");
+  $("resolution").addEventListener("input", () => { visualSettings.resolution = Number($("resolution").value); $("resolutionValue").value = visualSettings.resolution.toFixed(2) + "× device scale"; applyVisualSettings(); });
+  $("exposure").addEventListener("input", () => { visualSettings.exposure = Number($("exposure").value); $("exposureValue").value = visualSettings.exposure.toFixed(2); applyVisualSettings(); });
+  $("background").addEventListener("change", () => { visualSettings.background = $("background").value; applyVisualSettings(); });
+  $("voxelWireframe").addEventListener("change", () => { visualSettings.wireframe = $("voxelWireframe").checked; applyVisualSettings(); });
   const preferred = ASSETS.town_barrel ? "town_barrel" : Object.keys(ASSETS)[0];
   $("model").value = preferred;
   loadAsset();

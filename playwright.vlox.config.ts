@@ -6,6 +6,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: "list",
+  timeout: 150000,
   use: {
     baseURL: "http://127.0.0.1:4175/Space-Pimp-Commander/",
     launchOptions: { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl"] },

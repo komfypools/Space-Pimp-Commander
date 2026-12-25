@@ -83,3 +83,8 @@ On 2026-12-24, ChatGPT added the independent GLB-to-voxel prototype on branch `t
 - `docs/TECHNOLOGY_LAB_IMPLEMENTATION.md` — explicit implementation scope and limitations.
 
 The converter is a baseline prototype, not a production voxelizer. Its surface sampling is approximate; optional solid fill is experimental and only uses a simplified X-axis parity scan. Texture baking, robust volume classification, collision, chunks, localized remeshing, semantic building extraction and structural behavior remain unimplemented. Three.js is used only in the lab prototype; it is not yet selected as the SPC production renderer.
+
+
+## External voxel technology candidate integration
+
+On 2026-12-24, ChatGPT added a separate benchmark track on `technology-lab/glb-voxel-pipeline`: `@voxel-tool/cli@0.1.2` is used for actual repository GLB-to-VOX conversions, and `@divinevoxel/vlox@0.0.86` plus `@divinevoxel/vlox-babylon@0.0.65` are wired into a standalone Babylon runtime smoke test. Worker code follows the published Vlox Getting Started guide. These are benchmark integrations, not a production technology selection. `andstor/voxelizer@1.0.0` was reviewed but not installed because its Three.js `^0.x.x` peer dependency and `three-mesh-bvh@^0.2.0` predate the repository's Three.js 0.182 stack. `nimadez/voxel-builder` remains an external GPL-3.0 reference only.

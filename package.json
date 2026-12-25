@@ -8,16 +8,23 @@
     "build": "npm run assets:fetch && tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test:e2e": "playwright test",
-    "assets:fetch": "node scripts/fetch-npc-assets.mjs"
+    "assets:fetch": "node scripts/fetch-npc-assets.mjs",
+    "benchmark:voxel-cli": "node scripts/benchmark-voxel-cli.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",
     "@babylonjs/loaders": "^8.0.0",
-    "three": "^0.182.0"
+    "three": "^0.182.0",
+    "@amodx/binary": "^0.0.21",
+    "@amodx/math": "^0.0.19",
+    "@amodx/threads": "^0.0.36",
+    "@divinevoxel/vlox": "0.0.86",
+    "@divinevoxel/vlox-babylon": "0.0.65"
   },
   "devDependencies": {
     "typescript": "^5.7.3",
     "vite": "^6.0.0",
-    "@playwright/test": "^1.58.2"
+    "@playwright/test": "^1.58.2",
+    "@voxel-tool/cli": "0.1.2"
   }
 }

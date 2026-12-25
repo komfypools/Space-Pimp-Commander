@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { mkdir, writeFile } from "node:fs/promises";
 
 test("GLB intake, inspection, voxel conversion and semantic export work", async ({ page }) => {
   const errors: string[] = [];
@@ -77,6 +78,8 @@ test("Margo voxelizer can process the complete 46-model repository library", asy
   expect(results).toHaveLength(46);
   expect(errors).toEqual([]);
   console.log("MARGO_46_ASSET_REPORT", JSON.stringify(results));
+  await mkdir("artifacts", { recursive: true });
+  await writeFile("artifacts/margo-46-asset-report.json", JSON.stringify(results, null, 2) + "\n");
   await testInfo.attach("margo-46-asset-report.json", { body: Buffer.from(JSON.stringify(results, null, 2)), contentType: "application/json" });
 });
 

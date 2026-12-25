@@ -21,6 +21,13 @@
       <button id="convert" disabled>Convert to voxels</button>
       <button id="export" class="secondary" disabled>Export bundle</button>
     </section>
+    <section class="visual-controls" aria-label="Viewport display settings">
+      <div class="visual-title"><strong>Viewport appearance</strong><span>These settings affect the preview, not the voxel data.</span></div>
+      <label>Render resolution <output id="resolutionValue">1.0× device scale</output><input id="resolution" type="range" min="0.5" max="2.5" step="0.25" value="1" /></label>
+      <label>Exposure <output id="exposureValue">1.00</output><input id="exposure" type="range" min="0.5" max="2" step="0.05" value="1" /></label>
+      <label>Viewport background<select id="background"><option value="#101b23">Deep space</option><option value="#263746">Slate</option><option value="#d5dde2">Studio grey</option><option value="#080a0e">Near black</option><option value="#f0e8d8">Warm studio</option></select></label>
+      <label class="check-label"><input id="voxelWireframe" type="checkbox" /> Show voxel wireframe</label>
+    </section>
     <section class="report-card candidate-strip"><h2>Candidate pipeline under test</h2><p><strong>Margo voxel-edit</strong> — Apache-2.0 mesh-to-grid converter with surface and solid modes, vertex/texture colour support; now integrated into the workbench. <strong>Vlox</strong> — MIT, Babylon voxel runtime; separately smoke-tested with real module workers. <strong>andstor/voxelizer</strong> — MIT but its Three.js 0.x peer dependency conflicts with our Three.js 0.182 stack. <strong>voxel-tool CLI</strong> — npm 0.1.2 rejected documented resolution flags; removed from active CI pending upstream clarification. <strong>Voxel Builder</strong> — GPL-3.0; external quality reference only.</p></section>
     <section class="view-grid">
       <article class="view-panel"><div class="panel-heading"><span>01 / SOURCE GLB</span><span id="sourceState">Waiting for model</span></div><div id="sourceView" class="viewport"><div class="empty">Load a source asset to inspect it.</div></div><div id="sourceStats" class="stats">No source loaded.</div></article>

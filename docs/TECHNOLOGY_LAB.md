@@ -4,6 +4,10 @@ Status: active research and prototype track
 Branch: `technology-lab/glb-voxel-pipeline`
 Updated: 2026-12-24
 
+## Working records
+
+Use the [Technology Lab Investigation Playbook](TECHNOLOGY_LAB_PLAYBOOK.md) for the required experiment, evidence and reproducibility workflow. The [Vlox Qualification Log](VLOX_QUALIFICATION_LOG.md) records the successful root-cause investigation, controlled deviations, exact test runs and remaining qualification gates. Keep these records current alongside code changes; do not rely on chat history as the only record.
+
 ## Purpose
 
 The current Space Pimp Commander game is a pre-beta prototype and is not the architecture that the technology work must preserve. The Technology Lab is an independently testable collection of reusable systems and benchmarks for the eventual rewrite.

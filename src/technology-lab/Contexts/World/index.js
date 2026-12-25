@@ -12,6 +12,10 @@ const radiusProfiles = {
   "medium-render-radius": { renderRadius: 64, generationRadius: 250, maxRadius: 300 },
   "medium-generation-radius": { renderRadius: 150, generationRadius: 128, maxRadius: 300 },
   "medium-max-radius": { renderRadius: 150, generationRadius: 250, maxRadius: 192 },
+  "balanced-96-160-224": { renderRadius: 96, generationRadius: 160, maxRadius: 224 },
+  "balanced-96-192-256": { renderRadius: 96, generationRadius: 192, maxRadius: 256 },
+  "balanced-128-192-256": { renderRadius: 128, generationRadius: 192, maxRadius: 256 },
+  "balanced-96-128-192": { renderRadius: 96, generationRadius: 128, maxRadius: 192 },
 };
 const worldRadii = radiusProfiles[workerProfile] || { renderRadius: 150, generationRadius: 250, maxRadius: 300 };
 

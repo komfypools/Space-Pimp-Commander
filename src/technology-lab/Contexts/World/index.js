@@ -53,6 +53,13 @@ async function startWorldWorker() {
         ? Array.from(registry.keys()).slice(0, 32)
         : [],
       active_sector_count: activeSectors?._sectors?.length ?? 0,
+      active_sector_samples: activeSectors?._sectors?.slice?.(0, 3).map((sector) => ({
+        keys: Object.keys(sector || {}),
+        position: sector?.position || sector?.origin || null,
+        state: sector?.state ?? null,
+        section_count: sector?.sections?.length ?? sector?._sections?.length ?? null,
+        section_keys: Object.keys(sector?.sections?.[0] || sector?._sections?.[0] || {}),
+      })) ?? [],
       generator_count: WorldSimulation._generators.length,
       dimension_tick: dimension?.getTick?.() ?? null,
     }];

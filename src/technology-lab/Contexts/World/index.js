@@ -17,7 +17,7 @@ Threads.registerTask("start-world", async () => {
   console.log("SPC Vlox start-world task received");
   const position = { x: 0, y: 0, z: 0 };
   WorldSimulation.doTickUpdates = false;
-  await WorldSimulation.Procedures.InitalLoad({
+  await WorldSimulation.Procedures.InitialLoad({
     genData: { position, renderRadius: 150, generationRadius: 250, maxRadius: 300 }
   });
   console.log("SPC Vlox initial load complete");

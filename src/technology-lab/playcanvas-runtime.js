@@ -101,7 +101,35 @@ try {
     }
   });
 
+  // Measure browser-presented frame cadence independently of engine update callbacks.
+  // This keeps the benchmark HUD alive even when an engine build changes its update event wiring.
+  let rafFrames = 0;
+  let rafWindowStart = performance.now();
+  let rafElapsedTotal = 0;
+  let rafFramesTotal = 0;
+  const sampleBrowserFrames = now => {
+    rafFrames++;
+    const windowElapsed = now - rafWindowStart;
+    rafElapsedTotal += windowElapsed;
+    rafFramesTotal += rafFrames;
+    if (windowElapsed >= 1000) {
+      const browserFps = rafFrames * 1000 / windowElapsed;
+      fpsNode.textContent = browserFps.toFixed(1);
+      avgNode.textContent = (rafFramesTotal * 1000 / rafElapsedTotal).toFixed(1);
+      report.browserFrameRate = {
+        measurement: "requestAnimationFrame cadence",
+        latest_fps: Number(browserFps.toFixed(2)),
+        average_fps: Number((rafFramesTotal * 1000 / rafElapsedTotal).toFixed(2))
+      };
+      reportNode.textContent = JSON.stringify(report, null, 2);
+      rafFrames = 0;
+      rafWindowStart = now;
+    }
+    requestAnimationFrame(sampleBrowserFrames);
+  };
+
   app.start();
+  requestAnimationFrame(sampleBrowserFrames);
   const backend = device.isWebGPU ? "WebGPU" : "WebGL2";
   backendNode.textContent = backend;
   objectsNode.textContent = String(boxes.length);

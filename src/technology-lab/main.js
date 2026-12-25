@@ -111,32 +111,29 @@ function triangleBoxOverlap(a, b, c, cx, cy, cz, half) {
     const p1=v[1][0]*test[0]+v[1][1]*test[1]+v[1][2]*test[2];
     const p2=v[2][0]*test[0]+v[2][1]*test[1]+v[2][2]*test[2];
     const r=half*(Math.abs(test[0])+Math.abs(test[1])+Math.abs(test[2]));
-    if (Math.min(p0,p1,p2)>r || Math.max(p0,p1,p2)<-r) { var separated=true; break; }
-    separated=false;
+    if (Math.min(p0,p1,p2)>r || Math.max(p0,p1,p2)<-r) return false;
   }
   return !separated;
 }
-function sampleTriangle(a,b,c,pitch,material,out) {
+function sampleTriangle(a,b,c,pitch,material,out,budget) {
   const minX=Math.floor(Math.min(a.x,b.x,c.x)/pitch), maxX=Math.floor(Math.max(a.x,b.x,c.x)/pitch);
   const minY=Math.floor(Math.min(a.y,b.y,c.y)/pitch), maxY=Math.floor(Math.max(a.y,b.y,c.y)/pitch);
   const minZ=Math.floor(Math.min(a.z,b.z,c.z)/pitch), maxZ=Math.floor(Math.max(a.z,b.z,c.z)/pitch);
-  let tests=0;
   for(let z=minZ;z<=maxZ;z++) for(let y=minY;y<=maxY;y++) for(let x=minX;x<=maxX;x++) {
-    tests++;
-    if(tests>5000000) throw new Error("Triangle voxelization exceeded the 5M candidate-cell safety limit. Increase voxel pitch.");
+    budget.count++;
+    if(budget.count>5000000) throw new Error("Triangle voxelization exceeded the 5M candidate-cell safety limit. Increase voxel pitch.");
     if(triangleBoxOverlap(a,b,c,(x+.5)*pitch,(y+.5)*pitch,(z+.5)*pitch,pitch*.5)) {
       const key=x+","+y+","+z;
       if(!out.has(key)) out.set(key,{x,y,z,material});
     }
   }
-  return tests;
 }
 function convertModel() {
   if (!sourceScene || !sourceInfo) return;
   const pitch = Number($("pitch").value), started = performance.now();
   sourceScene.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(sourceScene);
-  const occupied = new Map(), materialList = [], materialMap = new Map();\n  let candidateCellTests = 0;
+  const occupied = new Map(), materialList = [], materialMap = new Map();\n  const voxelizationBudget = { count: 0 };
   sourceScene.traverse(mesh => {
     if (!mesh.isMesh) return;
     const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
@@ -153,7 +150,7 @@ function convertModel() {
         const a = new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
         const b = new THREE.Vector3().fromBufferAttribute(position, i + 1).applyMatrix4(mesh.matrixWorld);
         const c = new THREE.Vector3().fromBufferAttribute(position, i + 2).applyMatrix4(mesh.matrixWorld);
-        candidateCellTests += sampleTriangle(a, b, c, pitch, material, occupied);
+        sampleTriangle(a, b, c, pitch, material, occupied, voxelizationBudget);
       }
     }
     if (geometry !== mesh.geometry) geometry.dispose();
@@ -191,7 +188,7 @@ function convertModel() {
     instances.instanceMatrix.needsUpdate = true; voxelGroup.add(instances);
   }
   const elapsed = performance.now() - started;
-  conversionStats = { algorithm: "triangle-AABB separating-axis voxelization + optional prototype parity fill",\n    candidate_cell_tests: candidateCellTests, mode: $("sampling").value, pitch_m: pitch, source_meshes: sourceInfo.meshes, source_triangles: sourceInfo.triangles, surface_voxels: surfaceCount, output_voxels: voxelData.length, material_slots: materialList.length, chunks: 1, elapsed_ms: Number(elapsed.toFixed(2)), fill_limit_cells: 180000, bounds: sourceInfo.bounds, warnings: $("sampling").value === "solid" ? ["Parity fill is a prototype; validate closed/manifold geometry before treating interiors as solid."] : ["Surface-only conversion does not create solid interiors."] };
+  conversionStats = { algorithm: "triangle-AABB separating-axis voxelization + optional prototype parity fill",\n    candidate_cell_tests: voxelizationBudget.count, mode: $("sampling").value, pitch_m: pitch, source_meshes: sourceInfo.meshes, source_triangles: sourceInfo.triangles, surface_voxels: surfaceCount, output_voxels: voxelData.length, material_slots: materialList.length, chunks: 1, elapsed_ms: Number(elapsed.toFixed(2)), fill_limit_cells: 180000, bounds: sourceInfo.bounds, warnings: $("sampling").value === "solid" ? ["Parity fill is a prototype; validate closed/manifold geometry before treating interiors as solid."] : ["Surface-only conversion does not create solid interiors."] };
   voxelViewer.frame(voxelGroup);
   $("voxelState").textContent = "Converted · " + voxelData.length.toLocaleString() + " voxels";
   $("voxelStats").textContent = voxelData.length.toLocaleString() + " occupied cells · " + materialList.length + " material groups · " + elapsed.toFixed(1) + " ms";

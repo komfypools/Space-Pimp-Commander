@@ -36,3 +36,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Run GLB and voxel browser tests
         run: npx playwright test --config=playwright.technology-lab.config.ts
+      - name: Upload converted VOX files and benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voxel-tool-cli-benchmark
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 14

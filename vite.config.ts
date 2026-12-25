@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 
 export default defineConfig({
   base: "/Space-Pimp-Commander/",
+  worker: { format: "es" },
   build: {
     rollupOptions: {
       input: {

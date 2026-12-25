@@ -7,15 +7,12 @@ const root = process.cwd();
 const outputDir = join(root, "artifacts");
 await mkdir(outputDir, { recursive: true });
 const cli = join(root, "node_modules", "@voxel-tool", "cli", "bin", "voxel-export.mjs");
-const manifestUrl = "https://raw.githubusercontent.com/komfypools/Space-Pimp-Commander/main/public/assets/copperbluff/asset-manifest.json";
-const manifestResponse = await fetch(manifestUrl);
-if (!manifestResponse.ok) throw new Error("Asset manifest download failed: HTTP " + manifestResponse.status);
-const manifest = await manifestResponse.json();
+const assetRoot = join(root, "public", "assets", "copperbluff");
+const manifest = JSON.parse(await readFile(join(assetRoot, "asset-manifest.json"), "utf8"));
 if (!Array.isArray(manifest.assets) || manifest.assets.length !== 46) {
   throw new Error("Expected 46 repository GLBs, found " + (manifest.assets?.length ?? "no asset list"));
 }
 const detailed = new Set(["town_barrel.glb", "town_wall_door.glb", "town_saloon.glb"]);
-const base = "https://raw.githubusercontent.com/komfypools/Space-Pimp-Commander/main/public/assets/copperbluff/models/";
 const results = [];
 
 for (const asset of manifest.assets) {

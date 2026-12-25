@@ -5,9 +5,12 @@ import { Threads } from "@amodx/threads";
 import { VoxelLUT } from "@divinevoxel/vlox/Voxels/Data/VoxelLUT";
 
 const workerProfile = new URLSearchParams(self.location.search).get("profile") || "official";
-const worldRadii = workerProfile === "reduced-radii-centered"
-  ? { renderRadius: 8, generationRadius: 12, maxRadius: 16 }
-  : { renderRadius: 150, generationRadius: 250, maxRadius: 300 };
+const radiusProfiles = {
+  "small-render-radius": { renderRadius: 8, generationRadius: 250, maxRadius: 300 },
+  "small-generation-radius": { renderRadius: 150, generationRadius: 12, maxRadius: 300 },
+  "small-max-radius": { renderRadius: 150, generationRadius: 250, maxRadius: 16 },
+};
+const worldRadii = radiusProfiles[workerProfile] || { renderRadius: 150, generationRadius: 250, maxRadius: 300 };
 
 async function startWorldWorker() {
   const DVEW = await StartWorld();

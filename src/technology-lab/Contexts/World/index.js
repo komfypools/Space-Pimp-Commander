@@ -3,6 +3,9 @@ import { WorldSimulation } from "@divinevoxel/vlox/WorldSimulation";
 import { TickInterval } from "@divinevoxel/vlox/Util/TickInterval";
 import { Threads } from "@amodx/threads";
 
+let worldTaskError = null;
+const worldTaskStages = [];
+
 async function startWorldContext() {
 const DVEW = await StartWorld();
 console.log("SPC Vlox world worker initialized");
@@ -13,6 +16,8 @@ WorldSimulation.init({
 });
 Threads.registerTask("debug-world-state", () => ({
   generator_count: WorldSimulation._generators.length,
+  task_error: worldTaskError,
+  task_stages: worldTaskStages,
   task_counts: WorldSimulation.logTasks(),
   do_build_update: WorldSimulation.doBuildUpdate,
   do_tick_updates: WorldSimulation.doTickUpdates
@@ -20,12 +25,16 @@ Threads.registerTask("debug-world-state", () => ({
 const tickInterval = new TickInterval(() => WorldSimulation.tick(), 50);
 
 Threads.registerTask("start-world", async () => {
+  try {
+  worldTaskStages.push("start-world-received");
   console.log("SPC Vlox start-world task received");
   const position = { x: 0, y: 0, z: 0 };
   WorldSimulation.doTickUpdates = false;
+  if (typeof WorldSimulation.Procedures.InitialLoad !== "function") throw new Error("WorldSimulation.Procedures.InitialLoad is unavailable");
   await WorldSimulation.Procedures.InitialLoad({
     genData: { position, renderRadius: 32, generationRadius: 48, maxRadius: 64 }
   });
+  worldTaskStages.push("initial-load-complete");
   console.log("SPC Vlox initial load complete");
   const generator = WorldSimulation.createGenerator({
     position, renderRadius: 32, generationRadius: 48, maxRadius: 64
@@ -36,6 +45,12 @@ Threads.registerTask("start-world", async () => {
   WorldSimulation.tick();
   console.log("SPC Vlox generator attached and first tick executed");
   tickInterval.start();
+  worldTaskStages.push("tick-interval-started");
+  } catch (error) {
+    worldTaskError = error?.stack || String(error);
+    console.error("SPC Vlox world task failed", worldTaskError);
+    throw error;
+  }
 });
 }
 startWorldContext().catch(error => { setTimeout(() => { throw error; }); });

@@ -2,6 +2,7 @@ import { StartWorld } from "@divinevoxel/vlox/Init/StartWorld";
 import { WorldSimulation } from "@divinevoxel/vlox/WorldSimulation";
 import { TickInterval } from "@divinevoxel/vlox/Util/TickInterval";
 import { Threads } from "@amodx/threads";
+import { VoxelLUT } from "@divinevoxel/vlox/Voxels/Data/VoxelLUT";
 
 let worldTaskError = null;
 const worldTaskStages = [];
@@ -51,7 +52,7 @@ Threads.registerTask("start-world", async () => {
   WorldSimulation.tick();
   console.log("SPC Vlox generator attached and first tick executed");
   const dimension = WorldSimulation.getDimension(0);
-  console.log("SPC Vlox simulation diagnostics", JSON.stringify({ active_sectors: dimension?.activeSectors?._sectors?.length ?? 0, generator_count: WorldSimulation._generators.length, task_counts: WorldSimulation.logTasks(), do_build_update: WorldSimulation.doBuildUpdate, do_tick_updates: WorldSimulation.doTickUpdates }));
+  console.log("SPC Vlox simulation diagnostics", JSON.stringify({ active_sectors: dimension?.activeSectors?._sectors?.length ?? 0, generator_count: WorldSimulation._generators.length, task_counts: WorldSimulation.logTasks(), voxel_registered: VoxelLUT.voxelIdToNameMap.has("spc_test_block"), voxel_name: VoxelLUT.voxelIdToNameMap.get("spc_test_block"), do_build_update: WorldSimulation.doBuildUpdate, do_tick_updates: WorldSimulation.doTickUpdates }));
   tickInterval.start();
   worldTaskStages.push("tick-interval-started");
   } catch (error) {

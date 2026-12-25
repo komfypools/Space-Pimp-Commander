@@ -6,6 +6,7 @@ export class WorldGen {
     this.brush = WorldGeneration.getBrush();
   }
   async generate(dimension, cx, y, cz) {
+    console.log("SPC Vlox generate section", dimension, cx, y, cz);
     const brush = this.brush;
     brush.start(dimension, cx, y, cz);
     const width = WorldSpaces.section.bounds.x;

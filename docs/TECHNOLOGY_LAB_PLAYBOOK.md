@@ -77,3 +77,15 @@ For every material experiment, record:
 - `docs/CODE-PROVENANCE.md`: external code provenance and license review.
 
 Every material experiment should update the relevant log in the same branch/commit series as the implementation. Keep a short "current status / next action" section near the top so a future session can resume quickly.
+
+## Static-page publication checks
+
+For every standalone lab page, verify all of the following before calling it published or usable:
+
+1. The HTML file is included in the Vite multi-page `build.rollupOptions.input` list.
+2. The referenced module entry file exists at the exact case-sensitive path.
+3. The Pages deployment workflow watches the HTML path as well as the associated source paths.
+4. The built `dist` contains the HTML page and its emitted JS chunks.
+5. A browser test opens the exact deployed URL and confirms the expected UI, application-ready state, rendered canvas/geometry, and no page or console errors.
+
+A successful source-level Playwright test on a feature branch does not prove that GitHub Pages is serving that branch. Keep public deployment status distinct from branch CI status.

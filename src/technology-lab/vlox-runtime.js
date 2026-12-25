@@ -17,6 +17,7 @@ const profiles = {
   "no-shared-memory": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "disabled", startup: "fire-and-forget" },
   "await-startup": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "await-runTaskAsync" },
   "await-before-render-loop": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "await-before-render-loop" },
+  "custom-task-result": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "await-with-custom-task-result" },
 };
 const profile = profiles[requestedProfile] ? requestedProfile : "official";
 const profileConfig = profiles[profile];
@@ -167,7 +168,11 @@ async function start() {
     stage("babylon-render-loop-started");
 
     setState("Starting official minimal world…");
-    if (worldStartedBeforeRenderLoop) {
+    if (profile === "custom-task-result") {
+      const startedAt = performance.now();
+      report.world_start_result = await DVER.threads.world.runTaskAsync("start-world", []);
+      stage("world-start-task-awaited-with-custom-result", { duration_ms: Math.round(performance.now() - startedAt) });
+    } else if (worldStartedBeforeRenderLoop) {
       // The world task was deliberately awaited before render-loop startup.
     } else if (profile === "await-startup") {
       const startedAt = performance.now();

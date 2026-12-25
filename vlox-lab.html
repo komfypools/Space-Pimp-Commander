@@ -1,20 +1,30 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101820"><title>SPC Technology Lab — Vlox Runtime Benchmark</title>
-<style>
-:root{color-scheme:dark;font:14px system-ui,sans-serif;background:#101820;color:#eaf2ef}*{box-sizing:border-box}body{margin:0;min-height:100vh}main{max-width:1100px;margin:auto;padding:24px 16px 40px}header{display:flex;justify-content:space-between;gap:16px;align-items:start}h1{font-size:clamp(24px,4vw,38px);margin:5px 0}.eyebrow{font-size:10px;letter-spacing:.15em;color:#8ed5b6;font-weight:800}p{color:#a9bfba;line-height:1.5}.tag{border:1px solid #52706b;border-radius:30px;padding:8px 12px;font-size:10px;color:#8ed5b6;white-space:nowrap}.toolbar,.panel{background:#17252b;border:1px solid #38524f;border-radius:13px;padding:14px;margin-top:14px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button{background:#174b3d;color:#fff;border:1px solid #6ab99c;padding:11px 15px;border-radius:8px;font-weight:750}button:disabled{opacity:.4}#status{color:#9ce1be;margin:12px 0}#view{height:min(62vh,600px);min-height:300px;background:#233840;border-radius:10px;overflow:hidden}#view canvas{width:100%;height:100%;display:block;touch-action:none}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.metric{background:#1d3035;padding:10px;border-radius:8px}.metric small{display:block;color:#93aaa5;font-size:10px}.metric b{font-size:19px;font-variant-numeric:tabular-nums}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,monospace;color:#b6c9c5;max-height:260px;overflow:auto}a{color:#8ed5b6}@media(max-width:650px){header{display:block}.tag{display:inline-block;margin-top:10px}.metrics{grid-template-columns:repeat(2,1fr)}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101820" />
+  <title>SPC Technology Lab — Vlox Runtime</title>
 </head>
-<body><main>
-<header><div><div class="eyebrow">SPACE PIMP COMMANDER / REWRITE R&amp;D</div><h1>Vlox runtime benchmark</h1><p>Real Vlox worker-backed voxel world running inside Babylon.js. This measures world startup, generation, rendering and sustained frame rate. It is separate from the GLB voxelizer: Vlox does not currently provide a documented arbitrary-GLB import path.</p></div><div class="tag">CANDIDATE ENGINE · NOT SELECTED</div></header>
-<section class="toolbar"><button type="button" id="start">START VLOX WORLD</button><button type="button" id="copy" disabled>COPY REPORT</button><button type="button" id="reset">RESET PAGE</button></section>
-<div id="status">Not started. Start to initialize the Vlox workers and world. Baseline generator: a lightweight undulating terrain surface.</div>
-<section class="panel"><div id="view"></div><div class="metrics">
-<div class="metric"><small>ENGINE</small><b id="engine">—</b></div><div class="metric"><small>LIVE FPS</small><b id="fps">—</b></div>
-<div class="metric"><small>STARTUP</small><b id="startup">—</b></div><div class="metric"><small>THREADS</small><b id="threads">—</b></div>
-</div></section>
-<section class="panel"><b>Benchmark report</b><pre id="report">No run yet.</pre></section>
-<p>Comparison targets: <a href="./technology-lab.html">GLB → voxel workbench</a> · <a href="./voxel-volume.html">current voxel-volume stress test</a> · <a href="./graphics-frontier.html">graphics benchmark</a> · <a href="./">game</a></p>
-</main><script type="module" src="./src/vlox-lab/main.js"></script></body></html>
+<body>
+  <main class="lab-shell">
+    <header class="topbar">
+      <div><div class="eyebrow">SPACE PIMP COMMANDER / REWRITE R&amp;D</div><h1>Vlox runtime compatibility test</h1><p>Real Babylon.js scene, Vlox core and module workers. This is isolated from the game.</p></div>
+      <div class="lab-tag">TECHNOLOGY LAB · SLICE 02</div>
+    </header>
+    <section class="toolbar">
+      <a href="./technology-lab.html">← GLB voxelizer workbench</a>
+      <button id="restartVlox" class="secondary" type="button">Restart Vlox test</button>
+      <button id="copyVloxReport" class="secondary" type="button">Copy diagnostics</button>
+      <span id="vloxState" role="status">Initializing Babylon scene…</span>
+    </section>
+    <section class="view-panel">
+      <div class="panel-heading"><span>VLOX + BABYLON RUNTIME</span><span id="vloxDetail">Waiting for worker startup</span></div>
+      <div id="vloxView" class="viewport"><canvas id="vloxCanvas"></canvas></div>
+      <pre id="vloxReport" class="stats">Vlox runtime test has not started.</pre>
+    </section>
+    <footer>Runtime integration is a compatibility proof, not a production stack selection. Vlox uses its default memory configuration in this baseline.</footer>
+  </main>
+  <script type="module" src="./src/technology-lab/vlox-runtime.js"></script>
+</body>
+</html>

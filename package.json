@@ -8,7 +8,9 @@
     "build": "npm run assets:fetch && tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test:e2e": "playwright test",
-    "assets:fetch": "node scripts/fetch-npc-assets.mjs"
+    "assets:fetch": "node scripts/fetch-npc-assets.mjs",
+    "benchmark:margo-voxelize": "node scripts/benchmark-margo-voxelize.mjs",
+    "benchmark:technology-lab": "npm run benchmark:margo-voxelize && npx playwright test --config=playwright.technology-lab.config.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",
@@ -16,7 +18,9 @@
     "@amodx/suite": "^0.0.1",
     "@divinevoxel/vlox": "^0.0.86",
     "@divinevoxel/vlox-babylon": "^0.0.65",
-    "three": "^0.182.0"
+    "three": "^0.182.0",
+    "@margoengine/voxel-edit": "1.0.1",
+    "@amodx/threads": "^0.0.36"
   },
   "devDependencies": {
     "typescript": "^5.7.3",

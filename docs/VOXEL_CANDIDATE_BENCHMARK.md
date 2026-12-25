@@ -20,7 +20,7 @@ The Margo API smoke test uses a closed tetrahedron to verify surface and solid m
 
 ## Vlox runtime test
 
-The Vlox lab starts a real Babylon scene, Vlox renderer, world worker, generator worker and mesher worker(s), with shared memory disabled for broad browser compatibility. It starts a generated test floor and verifies the worker task acknowledgement. This validates package and worker integration, not mobile performance or a production world design.
+The Vlox lab uses the official `@divinevoxel/vlox-babylon` adapter with Babylon.js 8, Vlox world/generator/mesher workers and strict non-skybox geometry checks. The official package-default shared-memory configuration and an explicitly disabled shared-memory profile both work in tested Chromium runs. A reduced-radius configuration caused the original blank-scene symptom; see [VLOX_QUALIFICATION_LOG.md](VLOX_QUALIFICATION_LOG.md) for the controlled root-cause investigation, exact profile results and reproduction links. The current 96/192/256 radius profile is a candidate only. This validates a simple generated test plane, not mobile performance or a production world design.
 
 ## Decision rules
 

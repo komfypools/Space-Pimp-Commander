@@ -7,6 +7,7 @@ import { StartRenderer } from "@divinevoxel/vlox/Init/StartRenderer";
 const $ = (id) => document.getElementById(id);
 const requestedProfile = new URLSearchParams(location.search).get("profile") || "official";
 const profiles = {
+  "terrain-heightmap": { radii: { render: 96, generation: 192, max: 256 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   official: { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "small-render-radius": { radii: { render: 8, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "small-generation-radius": { radii: { render: 150, generation: 12, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
@@ -219,7 +220,7 @@ async function start() {
     // Candidate radius profiles use a fixed observation window so their
     // mesh counts are comparable. The first mesh can appear long before
     // generation has finished, so do not sample candidates at first arrival.
-    const benchmarkProfile = profile.startsWith("balanced-");
+    const benchmarkProfile = profile.startsWith("balanced-") || profile === "terrain-heightmap";
     const observationStart = performance.now();
     const observationDuration = benchmarkProfile ? 15000 : 30000;
     const renderDeadline = observationStart + observationDuration;

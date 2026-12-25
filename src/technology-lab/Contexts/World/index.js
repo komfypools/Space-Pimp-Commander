@@ -3,6 +3,7 @@ import { WorldSimulation } from "@divinevoxel/vlox/WorldSimulation";
 import { TickInterval } from "@divinevoxel/vlox/Util/TickInterval";
 import { Threads } from "@amodx/threads";
 
+async function startWorldContext() {
 const DVEW = await StartWorld();
 WorldSimulation.init({
   parent: DVEW.threads.parent,
@@ -23,3 +24,5 @@ Threads.registerTask("start-world", async () => {
   WorldSimulation.addGenerator(generator);
   tickInterval.start();
 });
+}
+startWorldContext().catch(error => { setTimeout(() => { throw error; }); });

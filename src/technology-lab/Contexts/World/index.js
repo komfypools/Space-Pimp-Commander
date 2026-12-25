@@ -20,8 +20,8 @@ async function startWorldContext() {
     return {
       active_sector_count: dimension?.activeSectors?._sectors?.length ?? 0,
       generator_count: WorldSimulation._generators.length,
-      voxel_registered: VoxelLUT.voxelNameToIdMap.has("spc_test_block"),
-      voxel_id: VoxelLUT.voxelNameToIdMap.get("spc_test_block") ?? null,
+      voxel_registered: (VoxelLUT.voxelNameToIdMap?.has("spc_test_block") ?? false),
+      voxel_id: (VoxelLUT.voxelNameToIdMap?.get("spc_test_block") ?? null),
       task_error: worldTaskError,
       task_stages: worldTaskStages,
       task_counts: WorldSimulation.logTasks(),
@@ -57,8 +57,8 @@ async function startWorldContext() {
       console.log("SPC Vlox simulation diagnostics", JSON.stringify({
         active_sectors: dimension?.activeSectors?._sectors?.length ?? 0,
         generator_count: WorldSimulation._generators.length,
-        voxel_registered: VoxelLUT.voxelNameToIdMap.has("spc_test_block"),
-        voxel_id: VoxelLUT.voxelNameToIdMap.get("spc_test_block") ?? null,
+        voxel_registered: (VoxelLUT.voxelNameToIdMap?.has("spc_test_block") ?? false),
+        voxel_id: (VoxelLUT.voxelNameToIdMap?.get("spc_test_block") ?? null),
         task_counts: WorldSimulation.logTasks(),
         do_build_update: WorldSimulation.doBuildUpdate,
         do_tick_updates: WorldSimulation.doTickUpdates

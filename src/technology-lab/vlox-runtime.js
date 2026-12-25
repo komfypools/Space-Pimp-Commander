@@ -80,6 +80,9 @@ async function start() {
     report.active_mesh_count = scene.getActiveMeshes().length;
     report.worker_errors = workerErrors;
     stage("rendered-world-sample", { meshes: report.rendered_mesh_count, vertices: report.rendered_vertex_count, active_meshes: report.active_mesh_count, worker_errors: workerErrors });
+    if (report.rendered_mesh_count === 0 || report.rendered_vertex_count === 0) {
+      throw new Error("Vlox workers acknowledged startup but produced no Babylon scene geometry. Diagnostics: " + JSON.stringify({ workerErrors, workers: report.workers, stages: report.stages }));
+    }
     setState("Vlox runtime ready", "World, generator and mesher workers started");
     report.result = "ready";
     report.note = "A Vlox world worker accepted the start-world task; inspect the rendered canvas and worker logs for runtime health.";

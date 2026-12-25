@@ -14,7 +14,7 @@ Status: implementation and verification in progress. No production engine select
 
 ## Benchmark corpus
 
-The Margo API smoke test uses a closed tetrahedron to verify surface and solid modes, occupancy arrays and palette output. The browser suite converts the repository's actual Copperbluff GLBs through the Margo adapter, including thin doors and assembled buildings. Conversion time, occupied cells, palette, dimensions and open-row diagnostics are recorded. This is a functional test, not yet a quality ranking.
+The Margo API smoke test uses a closed tetrahedron to verify surface and solid modes, occupancy arrays and palette output. The browser suite converts **all 46** repository Copperbluff GLBs through the Margo adapter, including thin doors and assembled buildings, and attaches per-asset voxel counts and conversion times to the Playwright run. A same-asset A/B test also compares Margo against the retained SPC baseline. Conversion time, occupied cells, palette, dimensions and open-row diagnostics are recorded. This is a functional test, not yet a quality ranking.
 
 `@voxel-tool/cli@0.1.2` was also tested, but the installed npm package rejected both the documented `-r` and `--resolution` flags. That mismatch prevented a reproducible GLB-to-VOX run, so it has been removed from the active CI path pending upstream package clarification.
 

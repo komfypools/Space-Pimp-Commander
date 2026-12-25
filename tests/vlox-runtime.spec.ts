@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const profiles = [
   { id: "official", expectedStage: "world-start-task-dispatched" },
-  { id: "reduced-radii", expectedStage: "world-start-task-dispatched" },
+  { id: "reduced-radii-centered", expectedStage: "world-start-task-dispatched" },
   { id: "no-shared-memory", expectedStage: "world-start-task-dispatched" },
   { id: "await-startup", expectedStage: "world-start-task-awaited" },
 ];

@@ -20,14 +20,14 @@ async function startWorldWorker() {
     try {
       WorldSimulation.doTickUpdates = false;
       sendStatus("initial-load-started", {
-        radii: { render: 32, generation: 48, max: 64 },
+        radii: { render: 8, generation: 12, max: 16 },
       });
       await WorldSimulation.Procedures.InitalLoad({
-        genData: { position, renderRadius: 32, generationRadius: 48, maxRadius: 64 },
+        genData: { position, renderRadius: 8, generationRadius: 12, maxRadius: 16 },
       });
       sendStatus("initial-load-completed");
       const generator = WorldSimulation.createGenerator({
-        position, renderRadius: 32, generationRadius: 48, maxRadius: 64,
+        position, renderRadius: 8, generationRadius: 12, maxRadius: 16,
       });
       WorldSimulation.addGenerator(generator);
       sendStatus("generator-added", {

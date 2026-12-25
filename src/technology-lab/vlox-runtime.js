@@ -196,7 +196,7 @@ async function start() {
     });
     report.worker_errors = workerErrors;
     stage("rendered-world-sample", {
-      world_state, meshes: report.rendered_mesh_count,
+      world_state: worldState, meshes: report.rendered_mesh_count,
       vertices: report.rendered_vertex_count, active_meshes: report.active_mesh_count,
       mesh_bounds: report.mesh_bounds, worker_errors: workerErrors,
     });

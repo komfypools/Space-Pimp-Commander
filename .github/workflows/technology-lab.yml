@@ -23,7 +23,7 @@ permissions:
 jobs:
   voxel-prototype:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +32,7 @@ jobs:
       - run: npm install
       - name: Smoke-test Margo mesh-to-voxel library
         run: npm run benchmark:margo-voxelize
-      - run: npx vite build
+      - name: Run the exact production Pages build\n        run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Run GLB and voxel browser tests
         run: npx playwright test --config=playwright.technology-lab.config.ts

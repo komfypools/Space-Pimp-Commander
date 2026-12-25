@@ -43,11 +43,31 @@ async function startWorldWorker() {
       throw error;
     }
   });
-  Threads.registerTask("debug-world-state", () => ({
-    voxel_registered: VoxelLUT.voxelNameToIdMap.has("dve_box"),
-    voxel_id: VoxelLUT.voxelNameToIdMap.get("dve_box") ?? null,
-    active_sector_count: WorldSimulation.getDimension(0)?.activeSectors?._sectors?.length ?? 0,
-    generator_count: WorldSimulation._generators.length,
-  }));
+  Threads.registerTask("debug-world-state", () => {
+    const lut = VoxelLUT;
+    const lutKeys = lut && typeof lut === "object" ? Object.keys(lut) : [];
+    const registry = lut?.voxelNameToIdMap;
+    const registryType = registry == null ? String(registry) : Object.prototype.toString.call(registry);
+    const voxelId = registry && typeof registry.get === "function"
+      ? registry.get("dve_box") ?? null
+      : null;
+    const dimension = WorldSimulation.getDimension(0);
+    const activeSectors = dimension?.activeSectors;
+    return {
+      voxel_registered: voxelId !== null,
+      voxel_id: voxelId,
+      voxel_lut_keys: lutKeys,
+      voxel_registry_type: registryType,
+      voxel_registry_keys: registry && typeof registry.keys === "function"
+        ? Array.from(registry.keys()).slice(0, 32)
+        : [],
+      active_sector_count: Array.isArray(activeSectors?._sectors)
+        ? activeSectors._sectors.length
+        : Array.isArray(activeSectors)
+          ? activeSectors.length
+          : 0,
+      generator_count: WorldSimulation._generators.length,
+    };
+  });
 }
 startWorldWorker().catch((error) => setTimeout(() => { throw error; }));

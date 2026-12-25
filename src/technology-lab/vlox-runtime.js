@@ -36,7 +36,8 @@ async function start() {
   engine.enableOfflineSupport = false;
   const scene = new BABYLON.Scene(engine);
   scene.clearColor.set(1, 1, 1, 0);
-  new BABYLON.HemisphericLight("", new BABYLON.Vector3(0, 0, 0), scene);
+  const light = new BABYLON.HemisphericLight("", new BABYLON.Vector3(0, 1, 0), scene);
+  light.intensity = 1.15;
 
   // Qualification baseline deliberately uses one worker per role. Hardware
   // concurrency scaling belongs in a later throughput benchmark, not this
@@ -148,8 +149,10 @@ async function start() {
     }
 
     InitSkybox({ renderer });
-    const camera = new BABYLON.FreeCamera("", new BABYLON.Vector3(-1, 64, -1), scene);
-    camera.setTarget(new BABYLON.Vector3(8, 0, 8));
+    // WorldGen places the test plane at y=60. Frame that actual generated
+    // elevation from outside the 16x16 starter patch (rather than aiming at y=0).
+    const camera = new BABYLON.FreeCamera("", new BABYLON.Vector3(32, 88, -34), scene);
+    camera.setTarget(new BABYLON.Vector3(8, 60, 8));
     camera.speed = 2;
     camera.maxZ = 500;
     camera.minZ = 0.01;
@@ -195,12 +198,26 @@ async function start() {
     report.rendered_mesh_count = scene.meshes.length;
     report.rendered_vertex_count = scene.meshes.reduce((sum, mesh) => sum + (mesh.getTotalVertices?.() || 0), 0);
     report.active_mesh_count = scene.getActiveMeshes().length;
+    report.mesh_bounds = scene.meshes.map((mesh) => {
+      mesh.computeWorldMatrix(true);
+      const bounds = mesh.getBoundingInfo().boundingBox;
+      return {
+        name: mesh.name,
+        enabled: mesh.isEnabled(),
+        visible: mesh.isVisible,
+        min: bounds.minimumWorld.asArray(),
+        max: bounds.maximumWorld.asArray(),
+        vertices: mesh.getTotalVertices(),
+        material: mesh.material?.name || null,
+      };
+    });
     report.worker_errors = workerErrors;
     stage("rendered-world-sample", {
       world_state: report.world_state,
       meshes: report.rendered_mesh_count,
       vertices: report.rendered_vertex_count,
       active_meshes: report.active_mesh_count,
+      mesh_bounds: report.mesh_bounds,
       worker_errors: workerErrors,
     });
 

@@ -1,13 +1,15 @@
 import { expect, test } from "@playwright/test";
 
-test("Vlox starts against the repository Babylon.js 8 stack using module workers", async ({ page }) => {
+test("Vlox starts against the repository Babylon.js 8 stack using module workers", async ({ page }, testInfo) => {
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
+  const consoleMessages: Array<{ type: string; text: string }> = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("console", message => { consoleMessages.push({ type: message.type(), text: message.text() }); if (message.type() === "error") consoleErrors.push(message.text()); });
   await page.goto("vlox-lab.html");
   await expect(page.locator("#vloxState")).toContainText("Vlox runtime ready", { timeout: 90000 });
   const result = await page.evaluate(() => (window as any).__VLOX_TEST__);
+  await testInfo.attach("vlox-runtime-report.json", { body: Buffer.from(JSON.stringify({ report: result?.report, console: consoleMessages }, null, 2)), contentType: "application/json" });
   expect(result?.ready).toBe(true);
   expect(result.report.result).toBe("ready");
   expect(result.report.stages.map((s: any) => s.name)).toContain("world-generation-task-acknowledged");

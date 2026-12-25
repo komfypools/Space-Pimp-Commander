@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 
 export default defineConfig({
   base: "/Space-Pimp-Commander/",
+  // Technology Lab renderer candidates are isolated multi-page entries.
   build: {
     rollupOptions: {
       input: {

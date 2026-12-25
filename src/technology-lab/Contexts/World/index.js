@@ -18,11 +18,11 @@ Threads.registerTask("start-world", async () => {
   const position = { x: 0, y: 0, z: 0 };
   WorldSimulation.doTickUpdates = false;
   await WorldSimulation.Procedures.InitialLoad({
-    genData: { position, renderRadius: 150, generationRadius: 250, maxRadius: 300 }
+    genData: { position, renderRadius: 32, generationRadius: 48, maxRadius: 64 }
   });
   console.log("SPC Vlox initial load complete");
   const generator = WorldSimulation.createGenerator({
-    position, renderRadius: 150, generationRadius: 250, maxRadius: 300
+    position, renderRadius: 32, generationRadius: 48, maxRadius: 64
   });
   WorldSimulation.addGenerator(generator);
   console.log("SPC Vlox generator attached");

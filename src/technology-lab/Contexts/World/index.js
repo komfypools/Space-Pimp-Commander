@@ -13,61 +13,49 @@ async function startWorldWorker() {
   });
   const tickInterval = new TickInterval(() => WorldSimulation.tick(), 50);
   Threads.registerTask("start-world", async () => {
-    const sendStatus = (stage, detail = {}) => self.postMessage({
-      __vlox_world_status: true, stage, at: performance.now(), ...detail,
-    });
     const position = { x: 0, y: 0, z: 0 };
     try {
       WorldSimulation.doTickUpdates = false;
-      sendStatus("initial-load-started", {
-        radii: { render: 8, generation: 12, max: 16 },
-      });
       await WorldSimulation.Procedures.InitalLoad({
         genData: { position, renderRadius: 8, generationRadius: 12, maxRadius: 16 },
       });
-      sendStatus("initial-load-completed");
       const generator = WorldSimulation.createGenerator({
         position, renderRadius: 8, generationRadius: 12, maxRadius: 16,
       });
       WorldSimulation.addGenerator(generator);
-      sendStatus("generator-added", {
-        generator_count: WorldSimulation._generators.length,
-      });
       tickInterval.start();
-      sendStatus("tick-loop-started");
+      // @amodx/threads task handlers must return [data, transferables?].
+      // A raw object is treated as no task result by the message protocol.
+      return [{
+        stage: "tick-loop-started",
+        generator_count: WorldSimulation._generators.length,
+        dimension_id: 0,
+      }];
     } catch (error) {
-      sendStatus("start-world-error", {
+      return [{
+        stage: "start-world-error",
         message: error?.message || String(error),
         stack: error?.stack || null,
-      });
-      throw error;
+      }];
     }
   });
   Threads.registerTask("debug-world-state", () => {
-    const lut = VoxelLUT;
-    const lutKeys = lut && typeof lut === "object" ? Object.keys(lut) : [];
-    const registry = lut?.voxelNameToIdMap;
-    const registryType = registry == null ? String(registry) : Object.prototype.toString.call(registry);
-    const voxelId = registry && typeof registry.get === "function"
-      ? registry.get("dve_box") ?? null
-      : null;
+    const registry = VoxelLUT.voxelNametoIdMap;
+    const voxelId = registry?.get("dve_box") ?? null;
     const dimension = WorldSimulation.getDimension(0);
     const activeSectors = dimension?.activeSectors;
-    return {
+    return [{
       voxel_registered: voxelId !== null,
       voxel_id: voxelId,
-      voxel_lut_keys: lutKeys,
-      voxel_registry_type: registryType,
+      voxel_lut_keys: Object.keys(VoxelLUT),
+      voxel_registry_type: registry == null ? String(registry) : Object.prototype.toString.call(registry),
       voxel_registry_keys: registry && typeof registry.keys === "function"
         ? Array.from(registry.keys()).slice(0, 32)
         : [],
-      active_sector_count: Array.isArray(activeSectors?._sectors)
-        ? activeSectors._sectors.length
-        : Array.isArray(activeSectors)
-          ? activeSectors.length
-          : 0,
+      active_sector_count: activeSectors?._sectors?.length ?? 0,
       generator_count: WorldSimulation._generators.length,
-    };
+      dimension_tick: dimension?.getTick?.() ?? null,
+    }];
   });
 }
 startWorldWorker().catch((error) => setTimeout(() => { throw error; }));

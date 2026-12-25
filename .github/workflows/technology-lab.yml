@@ -30,6 +30,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Benchmark GLB to VOX with voxel-tool CLI
+        run: npm run benchmark:voxel-cli
       - run: npx vite build
       - run: npx playwright install --with-deps chromium
       - name: Run GLB and voxel browser tests

@@ -35,6 +35,9 @@ async function startWorldWorker() {
     });
     WorldSimulation.addGenerator(generator);
     tickInterval.start();
+    if (workerProfile === "custom-task-result") {
+      return [{ stage: "tick-loop-started", generator_count: WorldSimulation._generators.length, dimension_id: 0 }];
+    }
   });
 
   // Test-only readout; the official minimal demo does not need this task.

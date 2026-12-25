@@ -64,7 +64,8 @@ async function start() {
   try {
     setState("Initializing Vlox Babylon renderer…");
     const renderer = await InitDVEBRClassic({ textureTypes: [], substances: [], scene, textureData });
-    stage("vlox-babylon-renderer-created");
+    scene.onBeforeRenderObservable.add(() => renderer.beforeRender?.());
+    stage("vlox-babylon-renderer-created", { renderer_type: renderer.constructor?.name || "unknown", buffer_mode: renderer.sectorMeshes?.constructor?.name || "unknown" });
     setState("Starting Vlox worker runtime…");
     let rendererTimer;
     const DVER = await Promise.race([

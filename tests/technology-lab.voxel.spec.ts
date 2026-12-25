@@ -46,6 +46,11 @@ test("architectural GLB can be loaded and voxelized", async ({ page }) => {
   await expect(page.locator("#voxelState")).toContainText("Margo converted", { timeout: 60000 });
   const report = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
   expect(report.output_voxels).toBeGreaterThan(100);
+  expect(report.color_sources.texture_vertices, "saloon GLB should contribute sampled texture colours").toBeGreaterThan(0);
+  expect(report.texture_sampled_vertices).toBeGreaterThan(0);
+  expect(report.palette_color_count).toBeGreaterThan(1);
+  expect(report.palette_preview.some((entry: { color: string }) => entry.color.toLowerCase() !== "#ffffff"),
+    "voxel palette must retain non-white source appearance").toBe(true);
   await mkdir("artifacts", { recursive: true });
   await page.screenshot({ path: "artifacts/margo-saloon-voxel.png", fullPage: true });
 });

@@ -67,6 +67,10 @@ async function start() {
     stage("vlox-start-renderer-resolved");
     await DVER.threads.world.runTask("start-world", []);
     stage("world-generation-task-acknowledged");
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    report.rendered_mesh_count = scene.meshes.length;
+    report.rendered_vertex_count = scene.meshes.reduce((sum, mesh) => sum + (mesh.getTotalVertices?.() || 0), 0);
+    stage("rendered-world-sample", { meshes: report.rendered_mesh_count, vertices: report.rendered_vertex_count });
     setState("Vlox runtime ready", "World, generator and mesher workers started");
     report.result = "ready";
     report.note = "A Vlox world worker accepted the start-world task; inspect the rendered canvas and worker logs for runtime health.";

@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npx vite build
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Run GLB and voxel browser tests
         run: npx playwright test --config=playwright.technology-lab.config.ts

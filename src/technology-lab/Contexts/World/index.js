@@ -36,12 +36,12 @@ Threads.registerTask("start-world", async () => {
   WorldSimulation.doTickUpdates = false;
   if (typeof WorldSimulation.Procedures.InitialLoad !== "function") throw new Error("WorldSimulation.Procedures.InitialLoad is unavailable");
   await WorldSimulation.Procedures.InitialLoad({
-    genData: { position, renderRadius: 32, generationRadius: 48, maxRadius: 64 }
+    genData: { position, renderRadius: 32, generationRadius: 48, tickRadius: 32, maxRadius: 64 }
   });
   worldTaskStages.push("initial-load-complete");
   console.log("SPC Vlox initial load complete");
   const generator = WorldSimulation.createGenerator({
-    position, renderRadius: 32, generationRadius: 48, maxRadius: 64
+    position, renderRadius: 32, generationRadius: 48, tickRadius: 32, maxRadius: 64
   });
   WorldSimulation.addGenerator(generator);
   WorldSimulation.doTickUpdates = true;

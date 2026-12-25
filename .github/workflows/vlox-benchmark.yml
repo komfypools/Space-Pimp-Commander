@@ -1,0 +1,34 @@
+name: Technology Lab — Vlox runtime
+on:
+  push:
+    branches: [technology-lab/vlox-and-preview]
+    paths:
+      - "vlox-lab.html"
+      - "src/vlox-lab/**"
+      - "src/technology-lab/**"
+      - "technology-lab.html"
+      - "tests/technology-lab.voxel.spec.ts"
+      - "tests/vlox-lab.spec.ts"
+      - "playwright.vlox.config.ts"
+      - "package.json"
+      - "vite.config.ts"
+      - ".github/workflows/vlox-benchmark.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vlox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Test Vlox worker startup in Chromium
+        run: npx playwright test --config=playwright.vlox.config.ts
+
+# Build verification refreshed after ESNext worker target update.

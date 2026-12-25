@@ -1,0 +1,35 @@
+name: Technology Lab — GLB voxel pipeline
+
+on:
+  push:
+    branches: [technology-lab/vlox-and-preview]
+    paths:
+      - "technology-lab.html"
+      - "src/technology-lab/**"
+      - "tests/technology-lab.voxel.spec.ts"
+      - "playwright.technology-lab.config.ts"
+      - "vite.config.ts"
+      - "package.json"
+      - "vite.config.ts"
+      - ".github/workflows/technology-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  voxel-prototype:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Run GLB and voxel browser tests
+        run: npx playwright test --config=playwright.technology-lab.config.ts
+
+# Build verification refreshed after ESNext worker target update.

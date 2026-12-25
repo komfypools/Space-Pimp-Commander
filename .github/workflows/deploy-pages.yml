@@ -11,6 +11,8 @@ on:
       - "index.html"
       - "benchmark.html"
       - "voxel-volume.html"
+      - "technology-lab.html"
+      - "vlox-lab.html"
       - "graphics-frontier.html"
       - "combined-frontier.html"
       - "README.md"

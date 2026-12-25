@@ -1,0 +1,35 @@
+name: Technology Lab release verification
+on:
+  push:
+    branches: [release/technology-lab-textured-voxels]
+  pull_request:
+    branches: [main]
+    paths:
+      - "technology-lab.html"
+      - "vlox-lab.html"
+      - "src/technology-lab/**"
+      - "tests/technology-lab.voxel.spec.ts"
+      - "tests/vlox-runtime.spec.ts"
+      - "playwright.technology-lab.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - ".github/workflows/technology-lab-release.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run build
+      - run: npm run benchmark:margo-voxelize
+      - run: npx playwright install chromium
+      - run: npx playwright test --config=playwright.technology-lab.config.ts

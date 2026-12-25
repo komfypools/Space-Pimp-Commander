@@ -357,6 +357,9 @@ async function convertMargoModel() {
     elapsed_ms: Number(elapsed.toFixed(2)),
     source_bounds: sourceInfo.bounds,
     color_sources: input.colorSources,
+    texture_sampled_vertices: input.colorSources.texture_vertices,
+    palette_color_count: outputMaterials.length,
+    palette_preview: outputMaterials.slice(0, 16).map(material => ({ index: material.index, name: material.name, color: "#" + material.color.toString(16).padStart(6, "0") })),
     warnings: $("sampling").value === "solid" && openRows ? ["The source has open X scan rows; solid mode may contain cavities or leaks."] : []
   };
   voxelViewer.frame(voxelGroup);

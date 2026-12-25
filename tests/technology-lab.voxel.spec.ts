@@ -21,6 +21,8 @@ test("GLB intake, inspection, voxel conversion and semantic export work", async 
   expect(report.conversion.output_voxels).toBeGreaterThan(0);
   expect(report.conversion.elapsed_ms).toBeGreaterThanOrEqual(0);
   expect(report.conversion.material_slots).toBeGreaterThan(0);
+  await mkdir("artifacts", { recursive: true });
+  await page.screenshot({ path: "artifacts/margo-barrel-voxel.png", fullPage: true });
 
   await page.locator("#role").selectOption("prop");
   await page.locator("#assetId").fill("spc.asset.test-rock");
@@ -44,6 +46,8 @@ test("architectural GLB can be loaded and voxelized", async ({ page }) => {
   await expect(page.locator("#voxelState")).toContainText("Margo converted", { timeout: 60000 });
   const report = JSON.parse(await page.locator("#report").textContent() || "{}").conversion;
   expect(report.output_voxels).toBeGreaterThan(100);
+  await mkdir("artifacts", { recursive: true });
+  await page.screenshot({ path: "artifacts/margo-saloon-voxel.png", fullPage: true });
 });
 
 test("Margo voxelizer can process the complete 46-model repository library", async ({ page }, testInfo) => {

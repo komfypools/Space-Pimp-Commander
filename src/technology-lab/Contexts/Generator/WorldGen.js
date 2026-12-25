@@ -1,6 +1,17 @@
 import { WorldGeneration } from "@divinevoxel/vlox/Tasks/WorldGeneration/WorldGeneration";
 import { WorldSpaces } from "@divinevoxel/vlox/World/WorldSpaces";
 
+const workerProfile = new URLSearchParams(self.location.search).get("profile") || "official";
+
+function terrainHeight(x, z) {
+  // Deterministic, continuous multi-scale hills. No random state: a given
+  // world coordinate always produces the same elevation.
+  const broad = Math.sin(x * 0.021) * 5.5 + Math.cos(z * 0.024) * 4.5;
+  const rolling = Math.sin((x + z) * 0.047) * 2.5 + Math.cos((x - z) * 0.039) * 2;
+  const detail = Math.sin(x * 0.11 + z * 0.07) * 1.25;
+  return Math.round(broad + rolling + detail);
+}
+
 export class WorldGen {
   static instance;
 
@@ -18,11 +29,26 @@ export class WorldGen {
     brush.start(dimension, cx, y, cz);
     const chunkWidth = WorldSpaces.section.bounds.x;
     const chunkDepth = WorldSpaces.section.bounds.z;
-    const startY = 60;
-    brush.setId("dve_box");
-    for (let x = cx; x < cx + chunkWidth; x++) {
-      for (let z = cz; z < cz + chunkDepth; z++) {
-        brush.setXYZ(x, startY + y, z).paint();
+    const baseY = 60 + y;
+
+    if (workerProfile === "terrain-heightmap") {
+      for (let x = cx; x < cx + chunkWidth; x++) {
+        for (let z = cz; z < cz + chunkDepth; z++) {
+          const surfaceY = baseY + terrainHeight(x, z);
+          // A three-voxel crust gives the height field visible side faces
+          // while keeping this first terrain test deliberately inexpensive.
+          for (let layer = 0; layer < 3; layer++) {
+            brush.setId("dve_box").setXYZ(x, surfaceY - layer, z).paint();
+          }
+        }
+      }
+    } else {
+      // Retained flat control profile matching the upstream minimal example.
+      brush.setId("dve_box");
+      for (let x = cx; x < cx + chunkWidth; x++) {
+        for (let z = cz; z < cz + chunkDepth; z++) {
+          brush.setXYZ(x, baseY, z).paint();
+        }
       }
     }
     brush.stop();

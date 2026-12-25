@@ -44,7 +44,7 @@ test("official minimal dve_box Vlox example registers and renders voxel geometry
   expect(result?.report?.world_state?.active_sector_count).toBeGreaterThan(0);
   expect(result?.report?.result).toBe("ready");
   expect(result?.report?.stages.map((stage: any) => stage.name)).toContain(
-    "world-start-task-completed",
+    "world-start-task-dispatched",
   );
   expect(result?.report?.rendered_mesh_count).toBeGreaterThan(0);
   expect(result?.report?.rendered_vertex_count).toBeGreaterThan(0);

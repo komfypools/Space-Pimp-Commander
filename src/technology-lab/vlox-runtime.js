@@ -72,20 +72,36 @@ async function start() {
   const light = new BABYLON.HemisphericLight("", new BABYLON.Vector3(0, 1, 0), scene);
   light.intensity = 1.15;
 
-  const worldWorkerUrl = new URL("./Contexts/World/index.js", import.meta.url);
-  worldWorkerUrl.searchParams.set("profile", profile);
-  const worldWorker = new Worker(worldWorkerUrl, { type: "module" });
-  const mesherWorkers = [new Worker(new URL("./Contexts/Mesher/index.js", import.meta.url), { type: "module" })];
-  const generatorWorkerUrl = new URL("./Contexts/Generator/index.js", import.meta.url);
-  generatorWorkerUrl.searchParams.set("profile", profile);
-  const generatorWorkers = [new Worker(generatorWorkerUrl, { type: "module" })];
+  // Keep each worker URL literal inside the Worker constructor. Vite's
+  // production worker scanner cannot reliably bundle URL objects assembled
+  // in intermediate variables. Worker.name carries the selected profile
+  // without making the worker entry URL dynamic.
+  const worldWorker = new Worker(
+    new URL("./Contexts/World/index.js", import.meta.url),
+    { type: "module", name: profile },
+  );
+  const mesherWorkers = [new Worker(
+    new URL("./Contexts/Mesher/index.js", import.meta.url),
+    { type: "module", name: "mesher" },
+  )];
+  const generatorWorkers = [new Worker(
+    new URL("./Contexts/Generator/index.js", import.meta.url),
+    { type: "module", name: profile },
+  )];
   for (const [kind, worker] of [
     ["world", worldWorker],
     ...mesherWorkers.map((worker) => ["mesher", worker]),
     ...generatorWorkers.map((worker) => ["generator", worker]),
   ]) {
     worker.addEventListener("error", (event) => {
-      workerErrors.push({ kind, message: event.message, filename: event.filename, line: event.lineno });
+      workerErrors.push({
+        kind,
+        worker_name: worker.name,
+        message: event.message || "Worker script failed to load or execute",
+        filename: event.filename || null,
+        line: event.lineno || null,
+        column: event.colno || null,
+      });
       report.worker_errors = workerErrors;
       stage("worker-error", workerErrors[workerErrors.length - 1]);
     });

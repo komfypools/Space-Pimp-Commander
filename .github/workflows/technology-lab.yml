@@ -36,7 +36,9 @@ jobs:
         run: npm run benchmark:margo-voxelize
       - name: Run the exact production Pages build
         run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium for browser tests
+        run: npx playwright install chromium
+        timeout-minutes: 5
       - name: Run GLB and voxel browser tests
         run: npx playwright test --config=playwright.technology-lab.config.ts
       - name: Upload converted VOX files and benchmark report

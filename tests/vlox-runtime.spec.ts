@@ -10,6 +10,7 @@ const profiles = [
   { id: "medium-max-radius", expectedStage: "world-start-task-dispatched" },
   { id: "no-shared-memory", expectedStage: "world-start-task-dispatched" },
   { id: "await-startup", expectedStage: "world-start-task-awaited" },
+  { id: "await-before-render-loop", expectedStage: "world-start-task-awaited-before-render-loop" },
 ];
 
 for (const profile of profiles) {

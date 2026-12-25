@@ -12,6 +12,8 @@ test("official minimal dve_box Vlox example registers and renders voxel geometry
   });
 
   await page.goto("vlox-lab.html");
+  await expect(page.locator("#restartVlox")).toBeVisible();
+  await expect(page.locator("#copyVloxReport")).toBeVisible();
   await expect(page.locator("#vloxState")).toContainText(
     /Official Vlox baseline rendered|Vlox baseline failed/,
     { timeout: 120000 },

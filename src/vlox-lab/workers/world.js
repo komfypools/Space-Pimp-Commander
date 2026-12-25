@@ -9,8 +9,8 @@ const tickInterval=new TickInterval(()=>WorldSimulation.tick(),50);
 Threads.registerTask("start-world",async()=>{
  const position={x:0,y:0,z:0};
  WorldSimulation.doTickUpdates=false;
- await WorldSimulation.Procedures.InitalLoad({genData:{position,renderRadius:48,generationRadius:64,maxRadius:80}});
- const generator=WorldSimulation.createGenerator({position,renderRadius:48,generationRadius:64,maxRadius:80});
+ await WorldSimulation.Procedures.InitalLoad({genData:{position,renderRadius:16,generationRadius:24,maxRadius:32}});
+ const generator=WorldSimulation.createGenerator({position,renderRadius:16,generationRadius:24,maxRadius:32});
  WorldSimulation.addGenerator(generator);
  tickInterval.start();
 });

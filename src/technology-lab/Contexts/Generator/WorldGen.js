@@ -2,6 +2,7 @@ import { WorldGeneration } from "@divinevoxel/vlox/Tasks/WorldGeneration/WorldGe
 import { WorldSpaces } from "@divinevoxel/vlox/World/WorldSpaces";
 
 let loggedFirstSection = false;
+let firstPaintProbeDone = false;
 
 export class WorldGen {
   static instance;

@@ -14,14 +14,18 @@ WorldSimulation.init({
   meshers: DVEW.threads.meshers,
   generators: DVEW.threads.generators
 });
-Threads.registerTask("debug-world-state", () => ({
+Threads.registerTask("debug-world-state", () => {
+  const dimension = WorldSimulation.getDimension(0);
+  return {
+  active_sector_count: dimension?.activeSectors?._sectors?.length ?? 0,
   generator_count: WorldSimulation._generators.length,
   task_error: worldTaskError,
   task_stages: worldTaskStages,
   task_counts: WorldSimulation.logTasks(),
   do_build_update: WorldSimulation.doBuildUpdate,
   do_tick_updates: WorldSimulation.doTickUpdates
-}));
+  };
+});
 const tickInterval = new TickInterval(() => WorldSimulation.tick(), 50);
 
 Threads.registerTask("start-world", async () => {

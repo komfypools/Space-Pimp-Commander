@@ -50,6 +50,8 @@ Threads.registerTask("start-world", async () => {
   WorldSimulation.doBuildUpdate = true;
   WorldSimulation.tick();
   console.log("SPC Vlox generator attached and first tick executed");
+  const dimension = WorldSimulation.getDimension(0);
+  console.log("SPC Vlox simulation diagnostics", JSON.stringify({ active_sectors: dimension?.activeSectors?._sectors?.length ?? 0, generator_count: WorldSimulation._generators.length, task_counts: WorldSimulation.logTasks(), do_build_update: WorldSimulation.doBuildUpdate, do_tick_updates: WorldSimulation.doTickUpdates }));
   tickInterval.start();
   worldTaskStages.push("tick-interval-started");
   } catch (error) {

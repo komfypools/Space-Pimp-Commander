@@ -1,4 +1,5 @@
 name: Technology Lab — GLB voxel pipeline
+# Re-run qualification after matching the official Vlox background-task startup semantics.
 
 on:
   push:

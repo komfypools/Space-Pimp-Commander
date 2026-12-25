@@ -1,0 +1,17 @@
+import { expect, test } from "@playwright/test";
+
+test("Vlox starts against the repository Babylon.js 8 stack using module workers", async ({ page }) => {
+  const pageErrors: string[] = [];
+  const consoleErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  await page.goto("vlox-lab.html");
+  await expect(page.locator("#vloxState")).toContainText("Vlox runtime ready", { timeout: 90000 });
+  const result = await page.evaluate(() => (window as any).__VLOX_TEST__);
+  expect(result?.ready).toBe(true);
+  expect(result.report.result).toBe("ready");
+  expect(result.report.stages.map((s: any) => s.name)).toContain("world-generation-task-acknowledged");
+  await expect(page.locator("#vloxCanvas")).toBeVisible();
+  expect(pageErrors).toEqual([]);
+  expect(consoleErrors.filter(x => !/favicon/i.test(x))).toEqual([]);
+});

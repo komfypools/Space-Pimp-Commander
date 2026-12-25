@@ -31,3 +31,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Run GLB and voxel browser tests
         run: npx playwright test --config=playwright.technology-lab.config.ts
+
+# Build verification refreshed after ESNext worker target update.

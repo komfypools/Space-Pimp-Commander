@@ -46,8 +46,15 @@ test("official minimal dve_box Vlox example registers and renders voxel geometry
   expect(result?.report?.stages.map((stage: any) => stage.name)).toContain(
     "world-start-task-completed",
   );
+  // The Babylon skybox is not world geometry. Require actual Vlox meshes.
+  expect(result?.report?.scene_mesh_count).toBeGreaterThan(0);
   expect(result?.report?.rendered_mesh_count).toBeGreaterThan(0);
   expect(result?.report?.rendered_vertex_count).toBeGreaterThan(0);
+  expect(result?.report?.mesh_bounds?.length).toBeGreaterThan(0);
+  expect(result?.report?.mesh_bounds?.every((mesh: any) =>
+    mesh.name?.toLowerCase() !== "skybox" &&
+    mesh.material?.toLowerCase() !== "skybox"
+  )).toBe(true);
 
   const canvasBounds = await page.locator("#vloxCanvas").boundingBox();
   expect(canvasBounds?.width).toBeGreaterThan(200);

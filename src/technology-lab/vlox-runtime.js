@@ -66,12 +66,19 @@ async function start() {
     const renderer = await InitDVEBRClassic({ textureTypes: [], substances: [], scene, textureData });
     stage("vlox-babylon-renderer-created");
     setState("Starting Vlox worker runtime…");
-    const DVER = await StartRenderer({
-      renderer, worldWorker, mesherWorkers, generatorWorkers, voxels,
-      memoryAndCPU: { useSharedMemory: false }
-    });
+    let rendererTimer;
+    const DVER = await Promise.race([
+      StartRenderer({ renderer, worldWorker, mesherWorkers, generatorWorkers, voxels, memoryAndCPU: { useSharedMemory: false } }),
+      new Promise((_, reject) => { rendererTimer = setTimeout(() => reject(new Error("Vlox StartRenderer timed out. Worker errors: " + JSON.stringify(workerErrors))), 30000); })
+    ]);
+    clearTimeout(rendererTimer);
     stage("vlox-start-renderer-resolved");
-    await DVER.threads.world.runTask("start-world", []);
+    let worldTimer;
+    await Promise.race([
+      DVER.threads.world.runTask("start-world", []),
+      new Promise((_, reject) => { worldTimer = setTimeout(() => reject(new Error("Vlox world initialization timed out. Worker errors: " + JSON.stringify(workerErrors))), 45000); })
+    ]);
+    clearTimeout(worldTimer);
     stage("world-generation-task-acknowledged");
     const renderDeadline = performance.now() + 20000;
     while (scene.meshes.length === 0 && performance.now() < renderDeadline) await new Promise(resolve => setTimeout(resolve, 250));

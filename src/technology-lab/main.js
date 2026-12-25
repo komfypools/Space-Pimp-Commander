@@ -316,7 +316,7 @@ function convertBaselineModel() {
     const mat = new THREE.MeshStandardMaterial({ color: m.color, roughness: m.roughness, metalness: m.metalness });
     const instances = new THREE.InstancedMesh(box, mat, cells.length);
     cells.forEach((cell, i) => { dummy.position.set((cell.x + 0.5) * pitch, (cell.y + 0.5) * pitch, (cell.z + 0.5) * pitch); dummy.updateMatrix(); instances.setMatrixAt(i, dummy.matrix); });
-    instances.instanceMatrix.needsUpdate = true; material.wireframe = visualSettings.wireframe; voxelGroup.add(instances);
+    instances.instanceMatrix.needsUpdate = true; mat.wireframe = visualSettings.wireframe; voxelGroup.add(instances);
   }
   const elapsed = performance.now() - started;
   conversionStats = { algorithm: "SPC baseline triangle surface sampling + experimental parity fill", mode: $("sampling").value, pitch_m: pitch, source_meshes: sourceInfo.meshes, source_triangles: sourceInfo.triangles, surface_voxels: surfaceCount, output_voxels: voxelData.length, material_slots: materialList.length, chunks: 1, elapsed_ms: Number(elapsed.toFixed(2)), fill_limit_cells: 180000, bounds: sourceInfo.bounds, warnings: ["Baseline only: approximate surface sampling and unverified parity fill."] };

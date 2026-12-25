@@ -113,3 +113,22 @@ test("Margo solid mode voxelizes a real repository asset and reports closure dia
   expect(conversion.output_voxels).toBeGreaterThan(0);
   expect(conversion.open_rows).not.toBeUndefined();
 });
+
+
+test("viewport resolution and appearance controls update the live previews", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("technology-lab.html");
+  await expect(page.locator("#sourceState")).toContainText("Loaded", { timeout: 30000 });
+  const canvas = page.locator("#sourceView canvas");
+  const cssWidth = await canvas.evaluate(el => el.getBoundingClientRect().width);
+  await page.locator("#resolution").evaluate((el: HTMLInputElement) => { el.value = "2"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  const renderWidth = await canvas.evaluate(el => (el as HTMLCanvasElement).width);
+  expect(renderWidth).toBeGreaterThan(cssWidth * 1.5);
+  await page.locator("#exposure").evaluate((el: HTMLInputElement) => { el.value = "1.5"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.locator("#background").selectOption("#d5dde2");
+  await page.locator("#convert").click();
+  await expect(page.locator("#voxelState")).toContainText("Margo converted", { timeout: 60000 });
+  await page.locator("#voxelWireframe").check();
+  expect(errors).toEqual([]);
+});

@@ -18,7 +18,7 @@ export class WorldGen {
     brush.start(dimension, cx, y, cz);
     const width = WorldSpaces.section.bounds.x;
     const depth = WorldSpaces.section.bounds.z;
-    const floorY = 60;
+    const floorY = 1;
     brush.setId("spc_test_block");
     for (let x = cx; x < cx + width; x++) {
       for (let z = cz; z < cz + depth; z++) {

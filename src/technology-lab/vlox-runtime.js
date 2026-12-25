@@ -60,7 +60,9 @@ async function start() {
   const light = new BABYLON.HemisphericLight("", new BABYLON.Vector3(0, 1, 0), scene);
   light.intensity = 1.15;
 
-  const worldWorker = new Worker(new URL("./Contexts/World/index.js", import.meta.url), { type: "module" });
+  const worldWorkerUrl = new URL("./Contexts/World/index.js", import.meta.url);
+  worldWorkerUrl.searchParams.set("profile", profile);
+  const worldWorker = new Worker(worldWorkerUrl, { type: "module" });
   const mesherWorkers = [new Worker(new URL("./Contexts/Mesher/index.js", import.meta.url), { type: "module" })];
   const generatorWorkers = [new Worker(new URL("./Contexts/Generator/index.js", import.meta.url), { type: "module" })];
   for (const [kind, worker] of [

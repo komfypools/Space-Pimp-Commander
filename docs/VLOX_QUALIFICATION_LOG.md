@@ -128,3 +128,29 @@ Key implementation files:
 6. Compare Vlox core output with an alternate renderer or renderer-neutral extraction path before committing to Babylon.
 7. Repeat radius comparisons across multiple runs with the same seed, fixed warm-up and fixed camera path.
 8. Keep Vlox as a candidate until these gates pass. Do not merge the lab branch or change production Pages without explicit approval.
+
+
+## Next vertical-slice experiment: deterministic height-field terrain
+
+Date: 2026-12-24
+Status: implemented on the isolated branch; CI/browser result pending.
+
+### Question and acceptance gate
+
+Does the Vlox generator path produce visibly non-flat, deterministic terrain rather than only the upstream flat test plane? Acceptance requires real non-skybox voxel meshes, a measurable vertical range across generated mesh bounds, registered voxel data, and zero browser/worker errors.
+
+### Controlled design
+
+- Kept the original `official` flat-plane profile unchanged as the control.
+- Added a separate `terrain-heightmap` profile using the previously observed 96/192/256 candidate radii.
+- The height function combines fixed sine/cosine scales and rounds to integer voxel elevations. It is coordinate-derived and has no random seed/state, so repeated generation at a coordinate is deterministic.
+- Each sampled column paints a three-voxel-thick crust. This is intentionally a lightweight first test, not a finished terrain material/strata system.
+- The Playwright assertion checks the combined rendered mesh-bound Y range exceeds 8 world units, in addition to the existing strict non-skybox mesh/vertex checks.
+
+### Limitations
+
+This test does not yet prove filled terrain volume, chunk seam continuity, caves, overhangs, biome/material transitions, collision, player traversal, streaming or mobile performance. The three-layer crust may reveal the height field but is not an acceptable final terrain representation by itself.
+
+### Evidence and next step
+
+The implementation commit triggers the Technology Lab workflow. Record the resulting run ID, commit, logs and artifacts here after the workflow completes. If the terrain profile fails, preserve the failure and isolate whether the generator coordinates, brush API or mesh-bounds assertion caused it before changing the known-good flat control.

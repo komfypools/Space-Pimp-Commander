@@ -72,11 +72,34 @@ function cloneForSource(root) {
   clone.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
   return clone;
 }
+function disposeSource(root) {
+  if (!root) return;
+  const textures = new Set();
+  root.traverse(node => {
+    if (!node.isMesh) return;
+    node.geometry?.dispose();
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    for (const material of materials) {
+      if (!material) continue;
+      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+      material.dispose();
+    }
+  });
+  for (const texture of textures) texture.dispose();
+}
+function resetSourceViewer() {
+  sourceViewer.scene.clear();
+  sourceViewer.scene.add(new THREE.HemisphereLight(0xd9efff, 0x34404a, 2));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5, 8, 6); sourceViewer.scene.add(key);
+}
 function loadAsset() {
   const asset = ASSETS[$("model").value];
   if (!asset) return;
   $("sourceState").textContent = "Loading…"; $("load").disabled = true; $("convert").disabled = true; $("export").disabled = true;
   $("sourceStats").textContent = "Fetching and parsing GLB…";
+  resetSourceViewer();
+  disposeSource(sourceScene);
+  sourceScene = null; sourceInfo = null;
   loader.load(asset.url, gltf => {
     sourceScene = gltf.scene;
     sourceInfo = inspect(sourceScene, asset);
@@ -372,7 +395,7 @@ async function start() {
   $("load").addEventListener("click", loadAsset);
   $("convert").addEventListener("click", convertModel);
   $("export").addEventListener("click", exportBundle);
-  $("model").addEventListener("change", () => { sourceViewer.scene.clear(); sourceViewer.scene.add(new THREE.HemisphereLight(0xd9efff, 0x34404a, 2)); const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5,8,6); sourceViewer.scene.add(key); clearVoxelGroup(); voxelData = null; conversionStats = null; outputMaterials = []; $("voxelState").textContent = "Not converted"; $("voxelStats").textContent = "No voxel data."; $("export").disabled = true; });
+  $("model").addEventListener("change", () => { resetSourceViewer(); clearVoxelGroup(); voxelData = null; conversionStats = null; outputMaterials = []; $("voxelState").textContent = "Not converted"; $("voxelStats").textContent = "No voxel data."; $("export").disabled = true; });
   $("pitch").addEventListener("input", () => $("pitchValue").value = Number($("pitch").value).toFixed(2) + " m");
   const preferred = ASSETS.town_barrel ? "town_barrel" : Object.keys(ASSETS)[0];
   $("model").value = preferred;

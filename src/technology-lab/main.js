@@ -113,7 +113,7 @@ function triangleBoxOverlap(a, b, c, cx, cy, cz, half) {
     const r=half*(Math.abs(test[0])+Math.abs(test[1])+Math.abs(test[2]));
     if (Math.min(p0,p1,p2)>r || Math.max(p0,p1,p2)<-r) return false;
   }
-  return !separated;
+  return true;
 }
 function sampleTriangle(a,b,c,pitch,material,out,budget) {
   const minX=Math.floor(Math.min(a.x,b.x,c.x)/pitch), maxX=Math.floor(Math.max(a.x,b.x,c.x)/pitch);
@@ -133,7 +133,8 @@ function convertModel() {
   const pitch = Number($("pitch").value), started = performance.now();
   sourceScene.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(sourceScene);
-  const occupied = new Map(), materialList = [], materialMap = new Map();\n  const voxelizationBudget = { count: 0 };
+  const occupied = new Map(), materialList = [], materialMap = new Map();
+  const voxelizationBudget = { count: 0 };
   sourceScene.traverse(mesh => {
     if (!mesh.isMesh) return;
     const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();

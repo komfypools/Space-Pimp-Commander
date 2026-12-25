@@ -189,7 +189,8 @@ function convertModel() {
     instances.instanceMatrix.needsUpdate = true; voxelGroup.add(instances);
   }
   const elapsed = performance.now() - started;
-  conversionStats = { algorithm: "triangle-AABB separating-axis voxelization + optional prototype parity fill",\n    candidate_cell_tests: voxelizationBudget.count, mode: $("sampling").value, pitch_m: pitch, source_meshes: sourceInfo.meshes, source_triangles: sourceInfo.triangles, surface_voxels: surfaceCount, output_voxels: voxelData.length, material_slots: materialList.length, chunks: 1, elapsed_ms: Number(elapsed.toFixed(2)), fill_limit_cells: 180000, bounds: sourceInfo.bounds, warnings: $("sampling").value === "solid" ? ["Parity fill is a prototype; validate closed/manifold geometry before treating interiors as solid."] : ["Surface-only conversion does not create solid interiors."] };
+  conversionStats = { algorithm: "triangle-AABB separating-axis voxelization + optional prototype parity fill",
+    candidate_cell_tests: voxelizationBudget.count, mode: $("sampling").value, pitch_m: pitch, source_meshes: sourceInfo.meshes, source_triangles: sourceInfo.triangles, surface_voxels: surfaceCount, output_voxels: voxelData.length, material_slots: materialList.length, chunks: 1, elapsed_ms: Number(elapsed.toFixed(2)), fill_limit_cells: 180000, bounds: sourceInfo.bounds, warnings: $("sampling").value === "solid" ? ["Parity fill is a prototype; validate closed/manifold geometry before treating interiors as solid."] : ["Surface-only conversion does not create solid interiors."] };
   voxelViewer.frame(voxelGroup);
   $("voxelState").textContent = "Converted · " + voxelData.length.toLocaleString() + " voxels";
   $("voxelStats").textContent = voxelData.length.toLocaleString() + " occupied cells · " + materialList.length + " material groups · " + elapsed.toFixed(1) + " ms";

@@ -6,6 +6,7 @@ import { VoxelLUT } from "@divinevoxel/vlox/Voxels/Data/VoxelLUT";
 
 const workerProfile = new URLSearchParams(self.location.search).get("profile") || "official";
 const radiusProfiles = {
+  "terrain-heightmap": { renderRadius: 96, generationRadius: 192, maxRadius: 256 },
   "small-render-radius": { renderRadius: 8, generationRadius: 250, maxRadius: 300 },
   "small-generation-radius": { renderRadius: 150, generationRadius: 12, maxRadius: 300 },
   "small-max-radius": { renderRadius: 150, generationRadius: 250, maxRadius: 16 },

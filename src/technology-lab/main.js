@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { voxelizeMesh } from "@margoengine/voxel-edit/voxelize";
 import "./lab.css";
 
 const BASE = import.meta.env.BASE_URL;
@@ -45,6 +46,14 @@ function initViewers() {
   sourceViewer = makeViewer($("sourceView")); voxelViewer = makeViewer($("voxelView"));
   voxelGroup = new THREE.Group(); voxelViewer.scene.add(voxelGroup);
 }
+function clearVoxelGroup() {
+  for (const child of [...voxelGroup.children]) {
+    child.geometry?.dispose();
+    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    for (const material of materials) material?.dispose();
+  }
+  voxelGroup.clear();
+}
 function countTriangles(mesh) {
   const geometry = mesh.geometry;
   if (geometry.index) return geometry.index.count / 3;
@@ -79,6 +88,118 @@ function loadAsset() {
     $("convert").disabled = false; $("load").disabled = false;
   }, undefined, error => { $("sourceState").textContent = "Load failed"; $("sourceStats").textContent = String(error); $("report").textContent = String(error); $("load").disabled = false; });
 }
+function texturePixels(texture, cache) {
+  if (!texture) return null;
+  if (cache.has(texture)) return cache.get(texture);
+  const image = texture.image || texture.source?.data;
+  if (!image) { cache.set(texture, null); return null; }
+  try {
+    if (image.data && image.width && image.height) {
+      const result = { width: image.width, height: image.height, data: image.data };
+      cache.set(texture, result); return result;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width || image.videoWidth || 0;
+    canvas.height = image.height || image.videoHeight || 0;
+    if (!canvas.width || !canvas.height) { cache.set(texture, null); return null; }
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const result = { width: canvas.width, height: canvas.height, data: context.getImageData(0, 0, canvas.width, canvas.height).data };
+    cache.set(texture, result); return result;
+  } catch {
+    cache.set(texture, null); return null;
+  }
+}
+function vertexColor(mesh, geometry, index, material, cache) {
+  const base = material?.color?.clone() || new THREE.Color(1, 1, 1);
+  const colors = geometry.attributes.color;
+  if (colors) base.multiply(new THREE.Color().fromBufferAttribute(colors, index));
+  const uvAttr = geometry.attributes.uv;
+  const tex = material?.map;
+  const pixels = tex && uvAttr ? texturePixels(tex, cache) : null;
+  if (pixels) {
+    const uv = new THREE.Vector2().fromBufferAttribute(uvAttr, index);
+    tex.updateMatrix();
+    tex.transformUv(uv);
+    const x = Math.max(0, Math.min(pixels.width - 1, Math.floor(uv.x * pixels.width)));
+    const y = Math.max(0, Math.min(pixels.height - 1, Math.floor(uv.y * pixels.height)));
+    const p = (y * pixels.width + x) * 4;
+    base.multiply(new THREE.Color(pixels.data[p] / 255, pixels.data[p + 1] / 255, pixels.data[p + 2] / 255));
+  }
+  return [base.r, base.g, base.b, 1];
+}
+function collectVoxelInput(root) {
+  root.updateMatrixWorld(true);
+  const positions = [], colors = [], indices = [], textureCache = new Map();
+  const point = new THREE.Vector3();
+  root.traverse(mesh => {
+    if (!mesh.isMesh || !mesh.geometry?.attributes?.position) return;
+    const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+    const position = geometry.attributes.position;
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const groups = geometry.groups.length ? geometry.groups : [{ start: 0, count: position.count, materialIndex: 0 }];
+    for (const group of groups) {
+      const material = materials[group.materialIndex] || materials[0];
+      const end = Math.min(position.count, group.start + group.count);
+      for (let i = group.start; i + 2 < end; i += 3) {
+        for (let j = 0; j < 3; j++) {
+          const sourceIndex = i + j;
+          point.fromBufferAttribute(position, sourceIndex).applyMatrix4(mesh.matrixWorld);
+          positions.push(point.x, point.y, point.z);
+          colors.push(...vertexColor(mesh, geometry, sourceIndex, material, textureCache));
+          indices.push(indices.length);
+        }
+      }
+    }
+    if (geometry !== mesh.geometry) geometry.dispose();
+  });
+  if (!positions.length) throw new Error("The selected GLB contains no triangle geometry.");
+  return {
+    positions: new Float32Array(positions),
+    indices: new Uint32Array(indices),
+    colors: new Uint8Array(colors.map(value => Math.max(0, Math.min(255, Math.round(value * 255)))))
+  };
+}
+function paletteRGBA(palette, index) {
+  if (ArrayBuffer.isView(palette) || Array.isArray(palette)) {
+    const stride = palette.length % 4 === 0 ? 4 : 3;
+    const p = index * stride;
+    if (p + 2 < palette.length) return [palette[p] / 255, palette[p + 1] / 255, palette[p + 2] / 255];
+  }
+  const entry = palette?.[index];
+  if (Array.isArray(entry) || ArrayBuffer.isView(entry)) return [entry[0], entry[1], entry[2]].map(v => v > 1 ? v / 255 : v);
+  if (entry && typeof entry === "object") return [entry.r ?? 1, entry.g ?? 1, entry.b ?? 1];
+  return [1, 1, 1];
+}
+function renderVoxelGrid(result) {
+  const { grid, palette, origin, voxelSize } = result;
+  const [sx, sy, sz] = grid.size;
+  const pitch = Array.isArray(voxelSize) ? voxelSize : [voxelSize, voxelSize, voxelSize];
+  const base = Array.isArray(origin) ? origin : [0, 0, 0];
+  const byMaterial = new Map();
+  voxelData = [];
+  for (let y = 0; y < sy; y++) for (let z = 0; z < sz; z++) for (let x = 0; x < sx; x++) {
+    const paletteIndex = grid.voxels[x + sx * (z + sz * y)];
+    if (!paletteIndex) continue;
+    const cell = { x, y, z, material: paletteIndex };
+    voxelData.push(cell);
+    if (!byMaterial.has(paletteIndex)) byMaterial.set(paletteIndex, []);
+    byMaterial.get(paletteIndex).push(cell);
+  }
+  clearVoxelGroup();
+  const box = new THREE.BoxGeometry(pitch[0], pitch[1], pitch[2]), dummy = new THREE.Object3D();
+  for (const [paletteIndex, cells] of byMaterial) {
+    const rgb = paletteRGBA(palette, paletteIndex);
+    const material = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(rgb[0], rgb[1], rgb[2]), roughness: 0.9, metalness: 0 });
+    const instances = new THREE.InstancedMesh(box, material, cells.length);
+    cells.forEach((cell, i) => {
+      dummy.position.set(base[0] + (cell.x + 0.5) * pitch[0], base[1] + (cell.y + 0.5) * pitch[1], base[2] + (cell.z + 0.5) * pitch[2]);
+      dummy.updateMatrix(); instances.setMatrixAt(i, dummy.matrix);
+    });
+    instances.instanceMatrix.needsUpdate = true; voxelGroup.add(instances);
+  }
+  return { cells: voxelData.length, materialSlots: byMaterial.size, dimensions: grid.size, pitch, origin: base };
+}
 function sampleTriangle(a, b, c, pitch, material, out) {
   const ab = b.clone().sub(a), ac = c.clone().sub(a);
   const longest = Math.max(ab.length(), ac.length(), c.distanceTo(b));
@@ -92,11 +213,10 @@ function sampleTriangle(a, b, c, pitch, material, out) {
     if (!out.has(key)) out.set(key, { x, y, z, material });
   }
 }
-function convertModel() {
+function convertBaselineModel() {
   if (!sourceScene || !sourceInfo) return;
   const pitch = Number($("pitch").value), started = performance.now();
   sourceScene.updateMatrixWorld(true);
-  const bounds = new THREE.Box3().setFromObject(sourceScene);
   const occupied = new Map(), materialList = [], materialMap = new Map();
   sourceScene.traverse(mesh => {
     if (!mesh.isMesh) return;
@@ -120,8 +240,6 @@ function convertModel() {
     if (geometry !== mesh.geometry) geometry.dispose();
   });
   const surfaceCount = occupied.size;
-  // Solid fill uses three-axis parity voting. It is intentionally conservative: open/non-manifold
-  // meshes may not fill correctly, so the report records the selected mode and source bounds.
   if ($("sampling").value === "solid") {
     const cells = [...occupied.values()], min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
     for (const v of cells) for (let axis = 0; axis < 3; axis++) { min[axis] = Math.min(min[axis], v[["x","y","z"][axis]]); max[axis] = Math.max(max[axis], v[["x","y","z"][axis]]); }
@@ -142,7 +260,7 @@ function convertModel() {
   voxelData = [...occupied.values()];
   const byMaterial = new Map();
   for (const cell of voxelData) { if (!byMaterial.has(cell.material)) byMaterial.set(cell.material, []); byMaterial.get(cell.material).push(cell); }
-  voxelGroup.clear();
+  clearVoxelGroup();
   const box = new THREE.BoxGeometry(pitch, pitch, pitch), dummy = new THREE.Object3D();
   for (const [materialIndex, cells] of byMaterial) {
     const m = materialList[materialIndex] || materialList[0] || { color: 0xaaaaaa };
@@ -152,12 +270,66 @@ function convertModel() {
     instances.instanceMatrix.needsUpdate = true; voxelGroup.add(instances);
   }
   const elapsed = performance.now() - started;
-  conversionStats = { algorithm: "triangle surface sampling + optional X-axis parity fill", mode: $("sampling").value, pitch_m: pitch, source_meshes: sourceInfo.meshes, source_triangles: sourceInfo.triangles, surface_voxels: surfaceCount, output_voxels: voxelData.length, material_slots: materialList.length, chunks: 1, elapsed_ms: Number(elapsed.toFixed(2)), fill_limit_cells: 180000, bounds: sourceInfo.bounds, warnings: $("sampling").value === "solid" ? ["Parity fill is a prototype; validate closed/manifold geometry before treating interiors as solid."] : ["Surface-only conversion does not create solid interiors."] };
+  conversionStats = { algorithm: "SPC baseline triangle surface sampling + experimental parity fill", mode: $("sampling").value, pitch_m: pitch, source_meshes: sourceInfo.meshes, source_triangles: sourceInfo.triangles, surface_voxels: surfaceCount, output_voxels: voxelData.length, material_slots: materialList.length, chunks: 1, elapsed_ms: Number(elapsed.toFixed(2)), fill_limit_cells: 180000, bounds: sourceInfo.bounds, warnings: ["Baseline only: approximate surface sampling and unverified parity fill."] };
   voxelViewer.frame(voxelGroup);
-  $("voxelState").textContent = "Converted · " + voxelData.length.toLocaleString() + " voxels";
+  $("voxelState").textContent = "Baseline converted · " + voxelData.length.toLocaleString() + " voxels";
   $("voxelStats").textContent = voxelData.length.toLocaleString() + " occupied cells · " + materialList.length + " material groups · " + elapsed.toFixed(1) + " ms";
   $("report").textContent = JSON.stringify({ source: sourceInfo, conversion: conversionStats }, null, 2);
   $("export").disabled = false;
+}
+async function convertMargoModel() {
+  if (!sourceScene || !sourceInfo) return;
+  const started = performance.now();
+  $("voxelState").textContent = "Margo voxelizing…";
+  $("voxelStats").textContent = "Building world-space triangle and baked vertex-colour buffers…";
+  const input = collectVoxelInput(sourceScene);
+  const result = await voxelizeMesh(input.positions, input.indices, {
+    voxelSize: Number($("pitch").value),
+    fill: $("sampling").value,
+    colors: { vertex: input.colors },
+    paletteSize: 255,
+    maxCells: 4_000_000
+  });
+  const rendered = renderVoxelGrid(result);
+  const elapsed = performance.now() - started;
+  const openRows = result.openRows ?? null;
+  conversionStats = {
+    algorithm: "@margoengine/voxel-edit/voxelizeMesh",
+    mode: $("sampling").value,
+    pitch_m: result.voxelSize,
+    grid_size: result.grid.size,
+    origin: result.origin,
+    source_meshes: sourceInfo.meshes,
+    source_triangles: sourceInfo.triangles,
+    output_voxels: rendered.cells,
+    material_slots: rendered.materialSlots,
+    palette_bytes: result.palette?.length ?? null,
+    open_rows: openRows,
+    elapsed_ms: Number(elapsed.toFixed(2)),
+    source_bounds: sourceInfo.bounds,
+    color_source: "GLB material base colours, vertex colours and sampled base-colour textures baked to vertex RGBA",
+    warnings: $("sampling").value === "solid" && openRows ? ["The source has open X scan rows; solid mode may contain cavities or leaks."] : []
+  };
+  voxelViewer.frame(voxelGroup);
+  $("voxelState").textContent = "Margo converted · " + rendered.cells.toLocaleString() + " voxels";
+  $("voxelStats").textContent = rendered.cells.toLocaleString() + " occupied cells · " + rendered.materialSlots + " palette colours · " + elapsed.toFixed(1) + " ms";
+  $("report").textContent = JSON.stringify({ source: sourceInfo, conversion: conversionStats }, null, 2);
+  $("export").disabled = false;
+}
+async function convertModel() {
+  if (!sourceScene || !sourceInfo) return;
+  $("convert").disabled = true;
+  try {
+    if ($("algorithm").value === "baseline") convertBaselineModel();
+    else await convertMargoModel();
+  } catch (error) {
+    $("voxelState").textContent = "Conversion failed";
+    $("voxelStats").textContent = error?.message || String(error);
+    $("report").textContent = JSON.stringify({ source: sourceInfo, error: error?.stack || String(error) }, null, 2);
+    $("export").disabled = true;
+  } finally {
+    $("convert").disabled = false;
+  }
 }
 function exportBundle() {
   if (!voxelData || !conversionStats) return;
@@ -192,7 +364,7 @@ async function start() {
   $("load").addEventListener("click", loadAsset);
   $("convert").addEventListener("click", convertModel);
   $("export").addEventListener("click", exportBundle);
-  $("model").addEventListener("change", () => { sourceViewer.scene.clear(); sourceViewer.scene.add(new THREE.HemisphereLight(0xd9efff, 0x34404a, 2)); const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5,8,6); sourceViewer.scene.add(key); voxelGroup.clear(); voxelData = null; $("voxelState").textContent = "Not converted"; $("voxelStats").textContent = "No voxel data."; $("export").disabled = true; });
+  $("model").addEventListener("change", () => { sourceViewer.scene.clear(); sourceViewer.scene.add(new THREE.HemisphereLight(0xd9efff, 0x34404a, 2)); const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5,8,6); sourceViewer.scene.add(key); voxelGroup.clear(); voxelData = null; conversionStats = null; $("voxelState").textContent = "Not converted"; $("voxelStats").textContent = "No voxel data."; $("export").disabled = true; });
   $("pitch").addEventListener("input", () => $("pitchValue").value = Number($("pitch").value).toFixed(2) + " m");
   const preferred = ASSETS.town_barrel ? "town_barrel" : Object.keys(ASSETS)[0];
   $("model").value = preferred;

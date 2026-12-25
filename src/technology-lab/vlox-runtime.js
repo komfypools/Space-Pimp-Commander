@@ -11,6 +11,9 @@ const profiles = {
   "small-render-radius": { radii: { render: 8, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "small-generation-radius": { radii: { render: 150, generation: 12, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "small-max-radius": { radii: { render: 150, generation: 250, max: 16 }, sharedMemory: "package-default", startup: "fire-and-forget" },
+  "medium-render-radius": { radii: { render: 64, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
+  "medium-generation-radius": { radii: { render: 150, generation: 128, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
+  "medium-max-radius": { radii: { render: 150, generation: 250, max: 192 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "no-shared-memory": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "disabled", startup: "fire-and-forget" },
   "await-startup": { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "await-runTaskAsync" },
 };

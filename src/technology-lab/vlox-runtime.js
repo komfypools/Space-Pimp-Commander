@@ -55,6 +55,24 @@ async function start() {
     { length: halfThreads },
     () => new Worker(new URL("./Contexts/Generator/index.js", import.meta.url), { type: "module" }),
   );
+  worldWorker.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data?.__vlox_world_status) return;
+    report.world_worker_status = {
+      stage: data.stage,
+      elapsed_ms: Math.round(data.at),
+      ...Object.fromEntries(Object.entries(data).filter(([key]) =>
+        !["__vlox_world_status", "stage", "at"].includes(key))),
+    };
+    stage("world-worker-" + data.stage, report.world_worker_status);
+    if (data.stage === "start-world-error") {
+      report.result = "failed";
+      report.error = data.stack || data.message;
+      $("vloxReport").textContent = JSON.stringify(report, null, 2);
+      setState("Vlox baseline failed", data.message || "World worker failed");
+      window.__VLOX_TEST__ = { ready: false, report };
+    }
+  });
   for (const [kind, worker] of [
     ["world", worldWorker],
     ...mesherWorkers.map((worker) => ["mesher", worker]),
@@ -156,7 +174,13 @@ async function start() {
     let worldStateError = null;
     while (performance.now() < worldDeadline) {
       try {
-        worldState = await DVER.threads.world.runTaskAsync("debug-world-state", []);
+        worldState = await Promise.race([
+          DVER.threads.world.runTaskAsync("debug-world-state", []),
+          new Promise((_, reject) => setTimeout(
+            () => reject(new Error("debug-world-state task timed out after 2500ms")),
+            2500,
+          )),
+        ]);
         if (worldState?.active_sector_count > 0 && worldState?.generator_count > 0) break;
       } catch (error) {
         worldStateError = String(error);

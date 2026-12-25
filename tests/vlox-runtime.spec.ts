@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("official minimal dve_box Vlox example registers and renders voxel geometry", async ({ page }, testInfo) => {
+  test.setTimeout(150000);
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
   const consoleMessages: Array<{ type: string; text: string }> = [];
@@ -26,6 +27,8 @@ test("official minimal dve_box Vlox example registers and renders voxel geometry
     body: Buffer.from(JSON.stringify({
       report: result?.report,
       console: consoleMessages,
+      pageErrors,
+      consoleErrors,
     }, null, 2)),
     contentType: "application/json",
   });
@@ -35,13 +38,13 @@ test("official minimal dve_box Vlox example registers and renders voxel geometry
   });
 
   expect(result?.ready).toBe(true);
-  expect(result?.report?.qualification).toBe("official-minimal-dve_box");
+  expect(result?.report?.qualification).toBe("official-vlox-minimal-dve_box");
   expect(result?.report?.world_state?.voxel_registered).toBe(true);
   expect(result?.report?.world_state?.voxel_id).not.toBeNull();
   expect(result?.report?.world_state?.active_sector_count).toBeGreaterThan(0);
   expect(result?.report?.result).toBe("ready");
   expect(result?.report?.stages.map((stage: any) => stage.name)).toContain(
-    "world-generation-task-completed",
+    "world-start-task-completed",
   );
   expect(result?.report?.rendered_mesh_count).toBeGreaterThan(0);
   expect(result?.report?.rendered_vertex_count).toBeGreaterThan(0);

@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "test:e2e": "playwright test",
     "assets:fetch": "node scripts/fetch-npc-assets.mjs",
-    "benchmark:margo-voxelize": "node scripts/benchmark-margo-voxelize.mjs"
+    "benchmark:margo-voxelize": "node scripts/benchmark-margo-voxelize.mjs",
+    "benchmark:playcanvas": "playwright test --config=playwright.technology-lab.config.ts --grep PlayCanvas"
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",

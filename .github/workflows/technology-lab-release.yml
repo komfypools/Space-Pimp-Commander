@@ -7,6 +7,7 @@ on:
     paths:
       - "technology-lab.html"
       - "vlox-lab.html"
+      - "vlox-minimal.html"
       - "src/technology-lab/**"
       - "tests/technology-lab.voxel.spec.ts"
       - "tests/vlox-runtime.spec.ts"
@@ -14,6 +15,8 @@ on:
       - "package.json"
       - "package-lock.json"
       - "vite.config.ts"
+      - "playwright.vlox-minimal.config.ts"
+      - "tests/vlox-minimal.spec.ts"
       - ".github/workflows/technology-lab-release.yml"
   workflow_dispatch:
 permissions:
@@ -31,4 +34,11 @@ jobs:
       - run: npm run build
       - run: npm run benchmark:margo-voxelize
       - run: npx playwright install chromium
-      - run: npx playwright test --config=playwright.technology-lab.config.ts
+      - run: npx playwright test --config=playwright.vlox-minimal.config.ts
+      - name: Upload Vlox Minimal rendered-world proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vlox-minimal-render-proof
+          path: test-results/vlox-minimal/
+          if-no-files-found: ignore

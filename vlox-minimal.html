@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101820" />
+  <title>SPC Technology Lab — Upstream Vlox Minimal</title>
+  <style>
+    :root{color-scheme:dark;font:14px system-ui,sans-serif;background:#101820;color:#eaf2ef}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh}
+    main{max-width:1200px;margin:auto;padding:20px}
+    header{display:flex;justify-content:space-between;gap:20px;align-items:start}
+    h1{font-size:clamp(24px,4vw,38px);margin:5px 0}.eyebrow{font-size:10px;letter-spacing:.15em;color:#8ed5b6;font-weight:800}
+    p{color:#b4c8c3;line-height:1.5;max-width:780px}.tag{border:1px solid #52706b;border-radius:30px;padding:8px 12px;font-size:10px;color:#8ed5b6;white-space:nowrap}
+    nav{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}a{color:#8ed5b6}
+    #status{padding:10px 0;color:#a8e4c2}#view{height:min(72vh,760px);min-height:380px;background:#263b43;border:1px solid #38524f;border-radius:12px;overflow:hidden}
+    #view canvas{width:100%;height:100%;display:block;touch-action:none}
+    .note{color:#91aaa3;font-size:12px}
+    @media(max-width:650px){header{display:block}.tag{display:inline-block;margin-top:8px}main{padding:14px}#view{min-height:320px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="eyebrow">SPACE PIMP COMMANDER / TECHNOLOGY LAB</div>
+        <h1>Upstream Vlox Minimal</h1>
+        <p>This is the official VloxMinimal startup flow adapted only to mount its canvas in this page. It uses the pinned Vlox/Babylon packages, the official worker roles, the Classic Babylon renderer, the official skybox and camera setup, and the upstream world-start sequence. No custom benchmark harness or alternate terrain profile.</p>
+      </div>
+      <div class="tag">UPSTREAM BASELINE · NOT GAME INTEGRATION</div>
+    </header>
+    <nav><a href="./vlox-lab.html">Previous Vlox compatibility page</a><a href="./technology-lab.html">GLB voxel workbench</a></nav>
+    <div id="status" role="status">Starting the upstream minimal example…</div>
+    <section id="view" aria-label="Live Vlox voxel world"></section>
+    <p class="note">Controls: arrow keys to move, mouse to look. Click the world to focus controls. This page intentionally starts with the upstream flat minimal world; terrain and gameplay come later.</p>
+  </main>
+  <script type="module" src="./src/technology-lab/vlox-upstream-minimal.js"></script>
+</body>
+</html>

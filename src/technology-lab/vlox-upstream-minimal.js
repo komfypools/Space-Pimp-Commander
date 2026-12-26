@@ -1,10 +1,5 @@
 import {
-  Engine,
-  Scene,
-  Vector3,
-  HemisphericLight,
-  FreeCamera,
-  Tools,
+  Engine, Scene, Vector3, HemisphericLight, FreeCamera, Tools,
 } from "@babylonjs/core";
 import InitDVErenderer from "@divinevoxel/vlox-babylon/Init/Classic/InitDVEBRClassic";
 import { StartRenderer } from "@divinevoxel/vlox/Init/StartRenderer";
@@ -19,13 +14,12 @@ async function startUpstreamMinimal() {
   canvas.id = "render-canvas";
   view.replaceChildren(canvas);
 
-  // Mirrors DivineVoxelEngine/demos/VloxMinimal/src/App.ts.
+  // Worker layout and startup sequence mirror DivineVoxelEngine/demos/VloxMinimal/src/App.ts.
   const halfThreads = Math.ceil((navigator.hardwareConcurrency - 3) / 2);
   const worldWorker = new Worker(
     new URL("./Contexts/World/index.js", import.meta.url),
     { type: "module" },
   );
-
   const mesherWorkers = [];
   for (let i = 0; i < halfThreads; i++) {
     mesherWorkers.push(new Worker(
@@ -33,7 +27,6 @@ async function startUpstreamMinimal() {
       { type: "module" },
     ));
   }
-
   const generatorWorkers = [];
   for (let i = 0; i < halfThreads; i++) {
     generatorWorkers.push(new Worker(
@@ -55,10 +48,7 @@ async function startUpstreamMinimal() {
     });
   }
 
-  const engine = new Engine(canvas, false, {
-    alpha: true,
-    premultipliedAlpha: false,
-  });
+  const engine = new Engine(canvas, false, { alpha: true, premultipliedAlpha: false });
   engine.doNotHandleContextLost = true;
   engine.enableOfflineSupport = false;
   const scene = new Scene(engine);
@@ -78,8 +68,8 @@ async function startUpstreamMinimal() {
   });
   renderer.sceneOptions.levels.sunLevel = 1;
 
-  setStatus("Initializing Vlox with the official worker set…");
-  await StartRenderer({
+  setStatus("Starting Vlox with the official worker set…");
+  const DVER = await StartRenderer({
     renderer,
     worldWorker,
     mesherWorkers,
@@ -113,27 +103,9 @@ async function startUpstreamMinimal() {
   engine.resize();
   window.addEventListener("resize", () => engine.resize());
 
-  setStatus("Renderer is live. Starting the upstream minimal voxel world…");
-  // Match upstream: dispatch the initial world task after the render loop is running.
-  const DVER = await StartRenderer({
-    renderer,
-    worldWorker,
-    mesherWorkers,
-    generatorWorkers,
-    voxels: [{
-      id: "dve_box",
-      properties: {
-        dve_model_data: {
-          id: "dve_simple_cube",
-          modSchema: [],
-          modRelationSchema: [],
-          inputs: { "*": { texture: "dve_box" } },
-        },
-      },
-    }],
-  });
+  setStatus("Renderer live. Dispatching the upstream initial world task…");
   DVER.threads.world.runTask("start-world", []);
-  setStatus("Vlox world start requested. The world should now generate and render.");
+  setStatus("Vlox world start requested. Waiting for generated voxel sectors…");
 }
 
 startUpstreamMinimal().catch((error) => {

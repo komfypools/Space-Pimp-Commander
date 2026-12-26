@@ -27,6 +27,7 @@ export default defineConfig({
         voxelVolume: resolve(process.cwd(), "voxel-volume.html"),
         technologyLab: resolve(process.cwd(), "technology-lab.html"),
         vloxLab: resolve(process.cwd(), "vlox-lab.html"),
+        vloxMinimal: resolve(process.cwd(), "vlox-minimal.html"),
         graphicsFrontier: resolve(process.cwd(), "graphics-frontier.html"),
         combinedFrontier: resolve(process.cwd(), "combined-frontier.html"),
       },

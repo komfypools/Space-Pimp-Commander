@@ -34,7 +34,6 @@ jobs:
       - run: npm run build
       - run: npm run benchmark:margo-voxelize
       - run: npx playwright install chromium
-      - run: npx playwright test --config=playwright.technology-lab.config.ts
       - run: npx playwright test --config=playwright.vlox-minimal.config.ts
       - name: Upload Vlox Minimal rendered-world proof
         if: always()

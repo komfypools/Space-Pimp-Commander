@@ -27,7 +27,12 @@ test("procedural island generates varied voxel terrain and objects", async ({ pa
   console.log("CONSOLE_ERRORS", JSON.stringify(consoleErrors));
   const report = JSON.parse(reportText || "{}");
   expect(await page.locator("#vloxState").textContent()).toContain("Procedural voxel island rendered");
-  expect(workerDiagnostics.some((worker: any) => worker.ready?.started && worker.generateCalls > 0)).toBe(true);
+  const generatorWorker = workerDiagnostics.find((worker: any) => worker.ready?.started && worker.generateCalls > 0);
+  expect(generatorWorker).toBeTruthy();
+  expect(generatorWorker.generateCompleted).toBeGreaterThan(0);
+  expect(generatorWorker.paintCalls).toBeGreaterThan(1000);
+  expect(generatorWorker.sectorBounds?.sector).toMatchObject({ x: 16, y: 256, z: 16 });
+  expect(generatorWorker.sectorBounds?.section).toMatchObject({ x: 16, y: 16, z: 16 });
   expect(report.qualification).toBe("procedural-voxel-island");
   expect(report.result).toBe("ready");
   expect(report.world_state?.active_sector_count).toBeGreaterThan(0);

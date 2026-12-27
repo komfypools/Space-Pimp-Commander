@@ -52,6 +52,7 @@ export class WorldGen {
 
   async generate(dimension, cx, y, cz) {
     const brush = this.brush;
+    self.__spcGenerateCalls = (self.__spcGenerateCalls || 0) + 1;
     brush.start(dimension, cx, y, cz);
     if (self.name === "procedural-island" && !self.__spcIslandProbe) {
       self.__spcIslandProbe = true;

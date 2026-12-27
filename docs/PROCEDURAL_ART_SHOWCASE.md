@@ -5,6 +5,7 @@ Create visible, attractive procedural environment assets first. This is an isola
 
 ## First workshop
 - `procedural-art-showcase.html`: Three.js scene with generated redwood forms, mushrooms, quartz clusters, alien bioforms, rocks, ground cover and terrain studies.
+- TreeGen Studio's MIT-licensed `ThreeJSTreeGen` package is integrated directly for real Coast Redwood geometry (wind-capable, with generated bark and foliage meshes).
 - Seeded variation and asset-family switching.
 - Orbit/zoom controls.
 - Select and detach a generated mesh part with a simple gravity/bounce preview.
@@ -19,7 +20,7 @@ Create visible, attractive procedural environment assets first. This is an isola
 - Three.js package: `threejs-tree-gen`, distributed from the project's GitHub release tarball.
 - Advertises a large procedural library spanning trees, shrubs, flowers, ferns, fungi, rocks and minerals, with GLB export, LOD, wind and collision options.
 - Project and generated plants are MIT-licensed according to its repository README. Keep its MIT license/notice when bundling its code.
-- Best first external generator to qualify because it has a Three.js integration and GLB export. The showcase links to the Studio and accepts GLB imports; direct package integration remains a separate compatibility step.
+- Integrated in the showcase for Coast Redwood generation using the published `ThreeJSTreeGen` API. The showcase also links to the Studio and accepts GLB imports for other generated assets.
 
 ### TurboTwig
 - Repository: https://github.com/3merillon/turbotwig

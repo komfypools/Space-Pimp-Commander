@@ -331,7 +331,7 @@ async function start() {
     // the world worker is asked to perform its initial load.
     InitSkybox({ renderer });
     const islandMode = profile === "procedural-island";
-    const camera = new BABYLON.FreeCamera("", islandMode ? new BABYLON.Vector3(66, 103, -88) : new BABYLON.Vector3(32, 88, -34), scene);
+    const camera = new BABYLON.FreeCamera("", islandMode ? new BABYLON.Vector3(60, 100, -80) : new BABYLON.Vector3(32, 88, -34), scene);
     camera.setTarget(islandMode ? new BABYLON.Vector3(0, 57, 0) : new BABYLON.Vector3(8, 60, 8));
     camera.speed = 2;
     camera.maxZ = 1000;
@@ -395,7 +395,7 @@ async function start() {
     const benchmarkProfile = profile.startsWith("balanced-") || profile === "terrain-heightmap";
     const captureObservation = benchmarkProfile || islandMode;
     const observationStart = performance.now();
-    const observationDuration = benchmarkProfile ? 15000 : islandMode ? 60000 : 30000;
+    const observationDuration = benchmarkProfile ? 15000 : 30000;
     const renderDeadline = observationStart + observationDuration;
     let voxelMeshes = [];
     const meshObservation = [];

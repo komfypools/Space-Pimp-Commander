@@ -17,7 +17,7 @@ test("procedural island generates varied voxel terrain and objects", async ({ pa
 
   const reportText = await page.locator("#vloxReport").textContent();
   const workerDiagnostics = await Promise.all(page.workers().map(async worker => {
-    try { return await worker.evaluate(() => ({ name: (globalThis as any).name, ready: (globalThis as any).__spcGeneratorReady || null, generateCalls: (globalThis as any).__spcGenerateCalls || 0, sectorBounds: (globalThis as any).__spcSectorBounds || null })); }
+    try { return await worker.evaluate(() => ({ name: (globalThis as any).name, ready: (globalThis as any).__spcGeneratorReady || null, generateCalls: (globalThis as any).__spcGenerateCalls || 0, generateCompleted: (globalThis as any).__spcGenerateCompleted || 0, paintCalls: (globalThis as any).__spcPaintCalls || 0, lastGenerateMs: (globalThis as any).__spcLastGenerateMs || 0, sectorBounds: (globalThis as any).__spcSectorBounds || null })); }
     catch (error) { return { error: String(error) }; }
   }));
   console.log("WORKER_DIAGNOSTICS", JSON.stringify(workerDiagnostics));

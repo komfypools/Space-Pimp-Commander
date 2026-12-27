@@ -5,7 +5,7 @@ import { InitSkybox } from "@divinevoxel/vlox-babylon/Init/Skybox/InitSkybox";
 import { StartRenderer } from "@divinevoxel/vlox/Init/StartRenderer";
 
 const $ = (id) => document.getElementById(id);
-const requestedProfile = new URLSearchParams(location.search).get("profile") || "official";
+const requestedProfile = new URLSearchParams(location.search).get("profile") || (location.pathname.endsWith("/voxel-island.html") ? "procedural-island" : "official");
 const profiles = {
   "terrain-heightmap": { radii: { render: 96, generation: 192, max: 256 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "procedural-island": { radii: { render: 16, generation: 32, max: 48 }, sharedMemory: "package-default", startup: "fire-and-forget" },

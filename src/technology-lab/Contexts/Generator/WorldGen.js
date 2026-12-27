@@ -32,7 +32,10 @@ function terrainAt(x, z) {
   return { height: Math.floor(height), radius, islandMask, broad };
 }
 const pick = (x, z, salt = 0) => hash2(x, z, 9001 + salt);
-const paint = (brush, id, x, y, z) => brush.setId("spc_" + id).setXYZ(x, y, z).paint();
+const paint = (brush, id, x, y, z) => {
+  brush.setId("spc_" + id);
+  brush.setXYZ(x, y, z).paint();
+};
 
 export class WorldGen {
   static instance;

@@ -12,7 +12,7 @@ scene.add(new THREE.HemisphereLight(0xc6e5db,0x30241c,1.45));
 const sun=new THREE.DirectionalLight(0xffd8a2,3.6);sun.position.set(-20,34,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.bias=-.0002;scene.add(sun);
 const rim=new THREE.DirectionalLight(0x6cb9b2,2.2);rim.position.set(18,13,-25);scene.add(rim);
 const fill=new THREE.PointLight(0x66dba0,45,38,2);fill.position.set(2,4,2);scene.add(fill);
-const root=new THREE.Group();scene.add(root);let seed=73021,biome="redwood",selected=null,broken=[],pickables=[],lastMetrics={},fpsSamples=[],frameTimes=[],bench=null,quality=2,density=1;
+const root=new THREE.Group();scene.add(root);let seed=73021,biome="redwood",selected=null,broken=[],pickables=[],lastMetrics={},fpsSamples=[],frameTimes=[],bench=null,quality=2,density=1,lastBuildMs=0;
 const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296},range=(a,b)=>a+(b-a)*rnd(),pick=a=>a[Math.floor(rnd()*a.length)];
 const mat=(color,rough=.8,metal=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra});
 function texture(draw,size=512){const c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");draw(x,size);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}

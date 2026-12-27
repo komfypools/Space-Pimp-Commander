@@ -12,8 +12,8 @@ The new `voxel-island.html` page is a production-build benchmark, not a game int
 - Eight registered voxel palette entries: grass, dirt, stone, sand, wood, leaf, crystal and mushroom. Each uses its own generated 16 × 16 PNG tile.
 - Voxel flora and geological features: branching/stepped tree crowns, shrubs, mushrooms, crystal spires and boulder clusters.
 - Seeded coordinate hashing means generation is repeatable across worker calls and reloads.
-- Vlox section writes are clipped to the active vertical section to avoid duplicating or spilling generated objects across section boundaries.
-- Dedicated streaming profile: render 16, generation 32, max 48. This is intentionally smaller than the upstream flat-world qualification profile.
+- Vlox generation runs once per sector (16 × 256 × 16 voxels in the pinned settings); the generator fills the full sector height while Vlox meshes the 16³ sections within it.
+- Dedicated streaming profile: render 128, generation 128, max 160. This covers the 128 m island footprint plus a neighbor margin without generating the larger empty ring used by the first profile.
 
 ## Generator/library strategy
 
@@ -29,12 +29,14 @@ No dependency from this list is claimed to be integrated yet. Each candidate sho
 
 ## Verification
 
-The CI workflow builds the production multi-page Vite output and runs Playwright against Vite Preview. The island test checks:
+The CI workflow builds the production multi-page Vite output and runs Playwright against Vite Preview. The island test waits through a fixed 60-second generation/meshing observation window before sampling the final world. It checks:
 - page reaches its generated/ready state;
+- the generator worker actually executes generation calls;
 - Vlox reports active sectors and non-empty Babylon voxel geometry;
 - all eight voxel palette entries are registered;
 - rendered bounds contain meaningful vertical variation;
-- no worker, page or console errors occur.
+- no worker, page or console errors occur;
+- a browser screenshot is uploaded as a workflow artifact for visual inspection.
 
 ## Known limitations / next work
 
@@ -70,3 +72,13 @@ Initial upstream package candidates identified:
 Vlox's documented two-pass generation pipeline (terrain generation followed by decoration) should be the default integration point for terrain and voxel flora/geology. Before adding any dependency, check package compatibility with the project's pinned Vlox/Babylon versions, license, maintenance status, browser/worker support, and whether it emits data Vlox can consume without an expensive conversion. Pin exact versions and add a runnable qualification test before adoption.
 
 No new dependency is approved or integrated by this note; this records the selection policy and candidates for qualification.
+
+
+## Sector-generation and observation corrections (2026-12-27)
+
+The first island attempts exposed two incorrect assumptions in the initial generator:
+
+- `WorldGen.generate` is called once per Vlox **sector**, not once per 16³ section. The pinned world settings use a 16 × 256 × 16 sector containing 16³ mesh sections. Using `WorldSpaces.section.bounds.y` clipped the terrain to a single vertical section; the correct vertical range is `WorldSpaces.sector.bounds.y`.
+- The first-mesh signal is not proof that the island is finished. At 30 seconds, the 128 m version still had queued generation work. The island page now holds a 60-second observation window and re-queries sector/task state before it reports the final geometry.
+
+The terrain surface is snapped to an integer voxel Y before choosing grass/dirt/stone, avoiding float-equality errors that could remove the grass cap. The render/generation/max profile was narrowed to 128/128/160 to match the island footprint and reduce empty-sector work. The browser test asserts that the generator worker ran and checks the resulting multi-height mesh bounds. These changes remain isolated to the Technology Lab branch.

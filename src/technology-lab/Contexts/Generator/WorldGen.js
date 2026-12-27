@@ -75,8 +75,8 @@ export class WorldGen {
       brush.stop();
       return;
     }
-    const width = WorldSpaces.section.bounds.x;
-    const depth = WorldSpaces.section.bounds.z;
+    const width = WorldSpaces.sector.bounds.x;
+    const depth = WorldSpaces.sector.bounds.z;
     // WorldGen.generate runs once per Vlox sector, not once per 16³ mesh
     // section. Use the full sector height so the island's entire elevation
     // range is written into the owning sector.

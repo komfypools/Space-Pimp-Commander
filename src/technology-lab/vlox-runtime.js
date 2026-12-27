@@ -5,9 +5,10 @@ import { InitSkybox } from "@divinevoxel/vlox-babylon/Init/Skybox/InitSkybox";
 import { StartRenderer } from "@divinevoxel/vlox/Init/StartRenderer";
 
 const $ = (id) => document.getElementById(id);
-const requestedProfile = new URLSearchParams(location.search).get("profile") || "official";
+const requestedProfile = new URLSearchParams(location.search).get("profile") || (location.pathname.endsWith("/voxel-island.html") ? "procedural-island" : "official");
 const profiles = {
   "terrain-heightmap": { radii: { render: 96, generation: 192, max: 256 }, sharedMemory: "package-default", startup: "fire-and-forget" },
+  "procedural-island": { radii: { render: 160, generation: 192, max: 224 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   official: { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "small-render-radius": { radii: { render: 8, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "small-generation-radius": { radii: { render: 150, generation: 12, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
@@ -36,7 +37,7 @@ $("copyVloxReport")?.addEventListener("click", async () => {
   }
 });
 const report = {
-  qualification: "official-vlox-minimal-dve_box",
+  qualification: profile === "procedural-island" ? "procedural-voxel-island" : "official-vlox-minimal-dve_box",
   upstream_reference: "DivineVoxelEngine/demos/VloxMinimal/src/App.ts",
   vlox_version: "0.0.86",
   vlox_babylon_version: "0.0.65",
@@ -107,21 +108,182 @@ async function start() {
   report.workers = { world: 1, mesher: 1, generator: 1, worker_policy: "official-minimal-one-per-role" };
   stage("workers-created", report.workers);
 
-  const textureData = [{
-    id: "dve_box",
-    base64: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABWElEQVQ4jV2TPU7EQAyFnVHEIqBhQQIKFAp+WnKH7bbiJpyMjo47gOj4KYgoAAmWZkGEgkHfLG/wxFI0jv38/MZOqsnpdXzr7m2j2TdO2efsxlbGR0Vcvo8FHMBK4GO77TSdnlQmLFbLUaEHqevj5XmRm78/ZD8rQC7nTzWy5aWYCcmTI06MZ219759AxRhnczyx15cud/fdIJFa5YKAso+nuzwDuofYL4CxT51FQo73RMAdJXl158AU4ypenYgg13WCugnQXV1kuV/fVTmw2Nt4+7DYUgCoQQ5NxUj1RNoQTcPmVpOSEGm6dFKhDJ/us+fbQmkgQAHTRwWEkqeuWitYuoqYfNWenEXtn2JAkqf4UI2/WhoiIFRo/1KAQepNKsGjrPYfCdfwtlhhLIdYjVKjpp2mVScFAGBlMBoOBf4/8YPlEa7W+uZ/W6BQX5lAdOV9+Mubmf0CC34HxeK/tr0AAAAASUVORK5CYII=",
-  }];
-  const voxels = [{
-    id: "dve_box",
-    properties: {
-      dve_model_data: {
-        id: "dve_simple_cube",
-        modSchema: [],
-        modRelationSchema: [],
-        inputs: { "*": { texture: "dve_box" } },
-      },
-    },
-  }];
+  const textureData = [
+  {
+    "id": "dve_box",
+    "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABWElEQVQ4jV2TPU7EQAyFnVHEIqBhQQIKFAp+WnKH7bbiJpyMjo47gOj4KYgoAAmWZkGEgkHfLG/wxFI0jv38/MZOqsnpdXzr7m2j2TdO2efsxlbGR0Vcvo8FHMBK4GO77TSdnlQmLFbLUaEHqevj5XmRm78/ZD8rQC7nTzWy5aWYCcmTI06MZ219759AxRhnczyx15cud/fdIJFa5YKAso+nuzwDuofYL4CxT51FQo73RMAdJXl158AU4ypenYgg13WCugnQXV1kuV/fVTmw2Nt4+7DYUgCoQQ5NxUj1RNoQTcPmVpOSEGm6dFKhDJ/us+fbQmkgQAHTRwWEkqeuWitYuoqYfNWenEXtn2JAkqf4UI2/WhoiIFRo/1KAQepNKsGjrPYfCdfwtlhhLIdYjVKjpp2mVScFAGBlMBoOBf4/8YPlEa7W+uZ/W6BQX5lAdOV9+Mubmf0CC34HxeK/tr0AAAAASUVORK5CYII="
+  },
+  {
+    "id": "grass",
+    "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA50lEQVR4nH1TwQ3DIBBzUd553AQdAIkNImWCDtA5ulH3iNQNkBigE9yDBdJHZXq5QvwJIZzPNpfL/XnbS66IaQYAcM2niEBVD/sWk4ggJrQPJPqR4BRBVQEAy3o9P+nA84GybXeCKqzFPwW2UERAwpJre7dNPC7pse4+nF5Yy3ptYdqmgV6sxF43ZuWthNf27koboeTaAiy5fjOgV8s+WhOsmWKa4VX4Auv7z8Io3d6+vZVGwIUNc0RqwVAnL3lUbIMDarPTFLy293CcY5qhqoerZKMwGlEPq8yO9iHEngrbzf/2JVd8ANhljLA0RXQyAAAAAElFTkSuQmCC"
+  },
+  {
+    "id": "dirt",
+    "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4nIWTsRGDMAxFZY2gEXw09HT06TJLsk4GoqN3w3kEr0CK5Pt+hAK/Afukpy8J0vM+7fLVPA2yrJtEGrNJqa0/IZ2noR9a+wREQlKpTTgnsQNf7UpjNtGzav+S4LLUFgM4OIJzGx3AfUVOPAzDVr5ge2cwll4FRUB2q946do17QPkO9sdskl6P2+4D+d3MDh8XbyH8DnwlD2YpaNzrsm6HqmbHOBERxU7ZdiQA/WoVP5Afmu83OpfaREGOBsUb4sH9tBD6dbajREDfEzR/d6a+t7UAAAAASUVORK5CYII="
+  },
+  {
+    "id": "stone",
+    "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA1UlEQVR4nI1TqxXDMAy85mUCTWFsYBAckB26QFnXCwg2MAjOFF6hJZWeLMt5PWRbnzt9/Hi+3h84SDGgnFdzByBvbJ+8YO14hxRDnyDFIGyjIK1uZsO2LgCAWmsnGwCICPuRu+SdAl2jByICEYmvKNiP3DjptxSDnLWflGA7rGGV6FIbBRqWxQZ3CrRsj5mImjuzA8BsF2aEcl5uY2UK1vhPUmBQgre2I6WSoNaKbV2wH7lz5CXSYJLJOnt1jqYC/HrAQczu/YdtXWSM7l/w4M1do5wXvnmka2njYyDpAAAAAElFTkSuQmCC"
+  },
+  {
+    "id": "sand",
+    "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA20lEQVR4nI1TuQ3DMAw8GZ5AOwiQJhAgDZRxMkOaDBLABlyltIFUqdKpT+VUdCiKdnKVHpJ3urPN7XpasYOYE6ZhhAsej3lRazrt0AVf7ak55tTcqQMI0zA2Q6WSXmvU5P58gpQWc6r2Lvithq+3AZzBBV/Jp2GPeanWAGDez8sqnY45oZSyK5vDHMX4D5oUpBccJJ/XNCZaa9UmAI0vLvhvjPReXgQApZRGCfem4wwyOqmIx0joJaMs5vfEzNMyr/t5tdZuhUc/jnbXaSya25y5GbAXHTXwT1fiAwlnbgXyaF53AAAAAElFTkSuQmCC"
+  },
+  {
+    "id": "wood",
+    "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAtUlEQVR4nKVTsRHCMAwUOiZQZkiVCVJ4gszBTEzCBBSewBUzWCtAwX3OFnIQx1e2Jf/rZfl0vaRnLpW2NNPt/qAW3hmwLhPlUont4RG8ODt5YazLROeo0gh7BdariIRIGcFRwpbmobqIfPbAu9CS23hHICKkqvu+XedSu4vYs/XqJXvKqIqh4hFFwJ4a2BHzcojeFhkjqardU7ZrEHpV/jWJRAdNjE7j188EK2i2fdqfLdiGvgAdak6/8KwOJwAAAABJRU5ErkJggg=="
+  },
+  {
+    "id": "leaf",
+    "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA5ElEQVR4nI1TsRGDMAx8dJnAC4QZXFNSO513yGouqSmpmYEJtEJSJHIe2bnjGw5b/3pZ0nB/Pl4AkHLEUnZM84htPU5fAAghAACWssMwzSNuFnAFTAaAbT0gpq6qDcFcAICqIuXYxIhdGkIIlWhks89x5ly29agBbO0qxFteyt5YVdVG1B5Y7PUZ/t8nYRHhYG5bL5t3kXL8tPFqzdM8fh/5dyac1Yv13PjyhElM7vW8h9oF74QFU44ncR6uWkLK8TQP/ybPn4m37uvutbkRsKCl7M1UMpl3xpIOts4evMZ+hdnxG+WRkqVpAykrAAAAAElFTkSuQmCC"
+  },
+  {
+    "id": "crystal",
+    "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA5klEQVR4nI1Syw3CMBRzUSbIIqwQZYSq94yAOgAzIEboHTFClR24MsNboRyKo5enBOpLvs+x/TKcr/cNX4zzBAAQEeRlxRGcOAkpQkTKAcl665AiQoo7QUgReVnhvcfz9igqQooVuSUBAKcXLAYA730p4v44T4WUd4bL+7X98qsJtBXuVRm0vOpiWtF7Tr9ug9RgThanxt0m8rJinKeikIqdvWAt8awH1z3BnjKw5yIi1Qfj2GwjX2ceJPqrwMrutfCQhZBiV5FG1YW8rOVL06NWpclLFzjpJW3/iSUqCujP+tavtUg/QBOHDJILjpgAAAAAElFTkSuQmCC"
+  },
+  {
+    "id": "mushroom",
+    "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA30lEQVR4nJ1SwQnDMAy8BE+gjQqaweAZ8ukSHSF0hIDfffrdMTqC6Abp64wiTEl7n6CTpdNJmW6X615UQWytAQCWnDu31oolZ6y1IiItOcPMDiSLPc/iogoR6fnZP9pa68Us4ERFFX7SPoGIdCU+YCwiGE3IeGsNs/dFNX49P8oVVSQqeZWiiq214dJik7mowswOZFShtdE+kie9alymf+ORRqqxcGSBAtP7/tzXWofdz6BfgSfziDHhdzAzWGuFmQ1/lm+YXrfHzuAvC/FkPzfwQZzAe437YO7QIOKMpQ/255RFd7kFTAAAAABJRU5ErkJggg=="
+  }
+];
+  const voxels = [
+  {
+    "id": "dve_box",
+    "properties": {
+      "dve_model_data": {
+        "id": "dve_simple_cube",
+        "modSchema": [],
+        "modRelationSchema": [],
+        "inputs": {
+          "*": {
+            "texture": "dve_box"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "spc_grass",
+    "properties": {
+      "dve_model_data": {
+        "id": "dve_simple_cube",
+        "modSchema": [],
+        "modRelationSchema": [],
+        "inputs": {
+          "*": {
+            "texture": "grass"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "spc_dirt",
+    "properties": {
+      "dve_model_data": {
+        "id": "dve_simple_cube",
+        "modSchema": [],
+        "modRelationSchema": [],
+        "inputs": {
+          "*": {
+            "texture": "dirt"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "spc_stone",
+    "properties": {
+      "dve_model_data": {
+        "id": "dve_simple_cube",
+        "modSchema": [],
+        "modRelationSchema": [],
+        "inputs": {
+          "*": {
+            "texture": "stone"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "spc_sand",
+    "properties": {
+      "dve_model_data": {
+        "id": "dve_simple_cube",
+        "modSchema": [],
+        "modRelationSchema": [],
+        "inputs": {
+          "*": {
+            "texture": "sand"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "spc_wood",
+    "properties": {
+      "dve_model_data": {
+        "id": "dve_simple_cube",
+        "modSchema": [],
+        "modRelationSchema": [],
+        "inputs": {
+          "*": {
+            "texture": "wood"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "spc_leaf",
+    "properties": {
+      "dve_model_data": {
+        "id": "dve_simple_cube",
+        "modSchema": [],
+        "modRelationSchema": [],
+        "inputs": {
+          "*": {
+            "texture": "leaf"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "spc_crystal",
+    "properties": {
+      "dve_model_data": {
+        "id": "dve_simple_cube",
+        "modSchema": [],
+        "modRelationSchema": [],
+        "inputs": {
+          "*": {
+            "texture": "crystal"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "spc_mushroom",
+    "properties": {
+      "dve_model_data": {
+        "id": "dve_simple_cube",
+        "modSchema": [],
+        "modRelationSchema": [],
+        "inputs": {
+          "*": {
+            "texture": "mushroom"
+          }
+        }
+      }
+    }
+  }
+];
+  report.voxel_palette = voxels.map((voxel) => voxel.id).filter((id) => id.startsWith("spc_"));
 
   try {
     setState("Initializing official Vlox Babylon renderer…");
@@ -168,8 +330,9 @@ async function start() {
     // Match VloxMinimal: skybox, camera and render loop are live before
     // the world worker is asked to perform its initial load.
     InitSkybox({ renderer });
-    const camera = new BABYLON.FreeCamera("", new BABYLON.Vector3(32, 88, -34), scene);
-    camera.setTarget(new BABYLON.Vector3(8, 60, 8));
+    const islandMode = profile === "procedural-island";
+    const camera = new BABYLON.FreeCamera("", islandMode ? new BABYLON.Vector3(0, 160, -45) : new BABYLON.Vector3(32, 88, -34), scene);
+    camera.setTarget(islandMode ? new BABYLON.Vector3(0, 50, 0) : new BABYLON.Vector3(8, 60, 8));
     camera.speed = 2;
     camera.maxZ = 1000;
     camera.minZ = 0.01;
@@ -181,7 +344,7 @@ async function start() {
     engine.runRenderLoop(() => scene.render());
     stage("babylon-render-loop-started");
 
-    setState("Starting official minimal world…");
+    setState(islandMode ? "Starting procedural voxel island…" : "Starting official minimal world…");
     if (profile === "custom-task-result") {
       const startedAt = performance.now();
       report.world_start_result = await DVER.threads.world.runTaskAsync("start-world", []);
@@ -230,8 +393,9 @@ async function start() {
     // mesh counts are comparable. The first mesh can appear long before
     // generation has finished, so do not sample candidates at first arrival.
     const benchmarkProfile = profile.startsWith("balanced-") || profile === "terrain-heightmap";
+    const captureObservation = benchmarkProfile || islandMode;
     const observationStart = performance.now();
-    const observationDuration = benchmarkProfile ? 15000 : 30000;
+    const observationDuration = benchmarkProfile ? 15000 : islandMode ? 45000 : 30000;
     const renderDeadline = observationStart + observationDuration;
     let voxelMeshes = [];
     const meshObservation = [];
@@ -240,7 +404,7 @@ async function start() {
       voxelMeshes = scene.meshes.filter(isVoxelMesh).filter(
         (mesh) => (mesh.getTotalVertices?.() || 0) > 0,
       );
-      if (benchmarkProfile && performance.now() >= nextObservationAt) {
+      if (captureObservation && performance.now() >= nextObservationAt) {
         meshObservation.push({
           elapsed_ms: Math.round(performance.now() - observationStart),
           meshes: voxelMeshes.length,
@@ -248,12 +412,25 @@ async function start() {
         });
         nextObservationAt = performance.now() + 1000;
       }
-      if (!benchmarkProfile && voxelMeshes.length) break;
+      if (!captureObservation && voxelMeshes.length) break;
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
-    report.mesh_observation = benchmarkProfile
+    report.mesh_observation = captureObservation
       ? { duration_ms: Math.round(performance.now() - observationStart), samples: meshObservation }
       : undefined;
+    if (islandMode) {
+      try {
+        worldState = await Promise.race([
+          DVER.threads.world.runTaskAsync("debug-world-state", []),
+          new Promise((_, reject) => setTimeout(
+            () => reject(new Error("debug-world-state after island generation timed out after 5000ms")), 5000,
+          )),
+        ]);
+        stage("world-state-after-island-generation", worldState);
+      } catch (error) {
+        stage("world-state-after-island-generation-error", { error: String(error) });
+      }
+    }
     // Re-sample at the end of the candidate observation window.
     voxelMeshes = scene.meshes.filter(isVoxelMesh).filter(
       (mesh) => (mesh.getTotalVertices?.() || 0) > 0,
@@ -282,7 +459,7 @@ async function start() {
       throw new Error("World became active but no non-skybox voxel geometry was rendered.");
     }
     report.result = "ready";
-    setState("Official Vlox baseline rendered", "dve_box registered and Babylon voxel geometry created");
+    setState(islandMode ? "Procedural voxel island rendered" : "Official Vlox baseline rendered", islandMode ? "Seeded terrain, voxel flora and geological objects generated" : "dve_box registered and Babylon voxel geometry created");
     $("vloxReport").textContent = JSON.stringify(report, null, 2);
     window.__VLOX_TEST__ = { ready: true, report };
   } catch (error) {

@@ -5,6 +5,7 @@ import { Threads } from "@amodx/threads";
 
 const workerProfile = self.name || "official";
 const radiusProfiles = {
+  "procedural-island": { renderRadius: 160, generationRadius: 192, maxRadius: 224 },
   "terrain-heightmap": { renderRadius: 96, generationRadius: 192, maxRadius: 256 },
   "small-render-radius": { renderRadius: 8, generationRadius: 250, maxRadius: 300 },
   "small-generation-radius": { renderRadius: 150, generationRadius: 12, maxRadius: 300 },
@@ -42,9 +43,19 @@ async function startWorldWorker() {
   Threads.registerTask("debug-world-state", () => {
     const dimension = WorldSimulation.getDimension(0);
     const activeSectors = dimension?.activeSectors;
+    const sectors = activeSectors?._sectors ?? [];
     return [{
-      active_sector_count: activeSectors?._sectors?.length ?? 0,
+      active_sector_count: sectors.length,
+      generating_sector_count: sectors.filter((sector) => sector.generating).length,
+      full_neighbor_sector_count: sectors.filter((sector) => sector.fullNeighbors).length,
+      gen_all_done_sector_count: sectors.filter((sector) => sector._genAllDone).length,
       generator_count: WorldSimulation._generators.length,
+      generator_radii: WorldSimulation._generators.map((generator) => ({
+        render: generator._renderCircle.radius,
+        generation: generator._genCircle.radius,
+        max: generator._maxCircle.radius,
+      })),
+      task_status: WorldSimulation.logTasks(),
       dimension_tick: dimension?.getTick?.() ?? null,
     }];
   });

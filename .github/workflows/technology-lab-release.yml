@@ -8,6 +8,7 @@ on:
       - "technology-lab.html"
       - "vlox-lab.html"
       - "vlox-minimal.html"
+      - "voxel-island.html"
       - "src/technology-lab/**"
       - "tests/technology-lab.voxel.spec.ts"
       - "tests/vlox-runtime.spec.ts"
@@ -18,6 +19,8 @@ on:
       - "playwright.vlox-minimal.config.ts"
       - "tests/vlox-minimal.spec.ts"
       - "tests/vlox-lab.spec.ts"
+      - "tests/vlox-island.spec.ts"
+      - "playwright.vlox-island.config.ts"
       - "playwright.vlox.config.ts"
       - ".github/workflows/technology-lab-release.yml"
   workflow_dispatch:
@@ -38,10 +41,18 @@ jobs:
       - run: npx playwright install chromium
       - run: npx playwright test --config=playwright.vlox-minimal.config.ts
       - run: npx playwright test --config=playwright.vlox.config.ts
+      - run: npx playwright test --config=playwright.vlox-island.config.ts
       - name: Upload Vlox Minimal rendered-world proof
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: vlox-minimal-render-proof
           path: test-results/vlox-minimal/
+          if-no-files-found: ignore
+      - name: Upload procedural island browser proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: procedural-voxel-island-proof
+          path: test-results/vlox-island/
           if-no-files-found: ignore

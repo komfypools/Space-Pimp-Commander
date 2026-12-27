@@ -77,11 +77,11 @@ export class WorldGen {
     }
     const width = WorldSpaces.section.bounds.x;
     const depth = WorldSpaces.section.bounds.z;
-    // Vlox sections are 16×16×16 voxel cells; bounds exposes the X/Z
-    // footprint in this runtime, so keep the vertical extent explicit.
-    const height = 16;
-    const chunkBottom = 60 + y;
-    const chunkTop = chunkBottom + height;
+    // WorldGen.generate runs once per Vlox sector, not once per 16³ mesh
+    // section. Use the full sector height so the island's entire elevation
+    // range is written into the owning sector.
+    const chunkBottom = y;
+    const chunkTop = y + WorldSpaces.sector.bounds.y;
     const paintHere = (id, x, wy, z) => {
       if (wy >= chunkBottom && wy < chunkTop) paint(brush, id, x, wy, z);
     };

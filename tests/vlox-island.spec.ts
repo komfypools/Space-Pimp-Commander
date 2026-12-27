@@ -20,6 +20,8 @@ test("procedural island generates varied voxel terrain and objects", async ({ pa
   const reportText = await page.locator("#vloxReport").textContent();
   console.log("PROCEDURAL_ISLAND_REPORT", reportText);
   console.log("GENERATOR_PROBES", JSON.stringify(generatorProbes));
+  console.log("PAGE_ERRORS", JSON.stringify(pageErrors));
+  console.log("CONSOLE_ERRORS", JSON.stringify(consoleErrors));
   const report = JSON.parse(reportText || "{}");
   expect(await page.locator("#vloxState").textContent()).toContain("Procedural voxel island rendered");
   expect(generatorProbes.length).toBeGreaterThan(0);

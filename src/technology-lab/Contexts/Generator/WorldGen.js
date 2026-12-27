@@ -97,12 +97,12 @@ export class WorldGen {
           const depthBelowSurface = surfaceY - wy;
           let material = "stone";
           if (depthBelowSurface === 0) {
-            material = surface <= 61 ? "sand" : surface >= 77 ? "stone" : "grass";
+            material = surfaceY <= 61 ? "sand" : surfaceY >= 77 ? "stone" : "grass";
           } else if (depthBelowSurface <= 3) {
-            material = surface <= 63 ? "sand" : "dirt";
+            material = surfaceY <= 63 ? "sand" : "dirt";
           }
           // Exposed rocky ribs and highland outcrops break up the grassy slopes.
-          if (surface > 69 && terrain.broad < 0.30 && depthBelowSurface < 2) material = "stone";
+          if (surfaceY > 69 && terrain.broad < 0.30 && depthBelowSurface < 2) material = "stone";
           paint(brush, material, x, wy, z);
         }
       }

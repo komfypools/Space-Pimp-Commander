@@ -50,6 +50,19 @@ export class WorldGen {
   async generate(dimension, cx, y, cz) {
     const brush = this.brush;
     brush.start(dimension, cx, y, cz);
+    if (self.name !== "procedural-island") {
+      const chunkWidth = WorldSpaces.section.bounds.x;
+      const chunkDepth = WorldSpaces.section.bounds.z;
+      const startY = 60;
+      brush.setId("dve_box");
+      for (let x = cx; x < chunkWidth + cx; x++) {
+        for (let z = cz; z < chunkDepth + cz; z++) {
+          brush.setXYZ(x, startY + y, z).paint();
+        }
+      }
+      brush.stop();
+      return;
+    }
     const width = WorldSpaces.section.bounds.x;
     const depth = WorldSpaces.section.bounds.z;
     const height = WorldSpaces.section.bounds.y;

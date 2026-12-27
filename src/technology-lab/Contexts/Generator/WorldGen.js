@@ -84,7 +84,7 @@ export class WorldGen {
       if (wy >= chunkBottom && wy < chunkTop) paint(brush, id, x, wy, z);
     };
 
-    // 128m island footprint at 0.5m per voxel. The outer radius fades into
+    // 112m island footprint at 0.5m per voxel. The outer radius fades into
     // open water/sky; terrain is generated only where the island exists.
     for (let x = cx; x < width + cx; x++) {
       for (let z = cz; z < depth + cz; z++) {

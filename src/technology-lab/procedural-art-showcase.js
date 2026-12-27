@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const canvas=document.querySelector("#scene"), loading=document.querySelector("#loading"), readout=document.querySelector("#readout");
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
@@ -54,6 +55,7 @@ document.querySelector("#break").addEventListener("click",breakSelected);
 document.querySelector("#restore").addEventListener("click",()=>build(kind));
 document.querySelector("#regenerate").addEventListener("click",()=>{seed+=Math.floor(Math.random()*100000);build(kind)});
 document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>build(b.dataset.kind)));
+document.querySelector("#importGlb").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;const url=URL.createObjectURL(file);try{const gltf=await new GLTFLoader().loadAsync(url);const imported=new THREE.Group();imported.name=file.name.replace(/\\.(glb|gltf)$/i,"");imported.add(gltf.scene);imported.scale.setScalar(1);root.add(imported);readout.innerHTML="<strong>IMPORTED</strong><br>"+file.name+" · click parts to select";}catch(err){readout.innerHTML="<strong>IMPORT FAILED</strong><br>"+String(err)}finally{URL.revokeObjectURL(url);e.target.value=""}});
 document.querySelector("#export").addEventListener("click",()=>{const exporter=new GLTFExporter();exporter.parse(root,gltf=>{const blob=new Blob([gltf],{type:"model/gltf-binary"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="spc-procedural-"+kind+".glb";a.click();URL.revokeObjectURL(a.href)},err=>{readout.innerHTML="<strong>EXPORT FAILED</strong><br>"+String(err)}, {binary:true,onlyVisible:true})});
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);for(const o of destroyed){const v=o.userData.velocity;if(!v)continue;v.y-=9.8*dt;o.position.addScaledVector(v,dt);o.rotation.x+=dt*1.4;o.rotation.z+=dt*.8;if(o.position.y<.12){o.position.y=.12;v.y=Math.abs(v.y)*.24;v.x*=.78;v.z*=.78}}controls.update();renderer.render(scene,camera)}
 const clock=new THREE.Clock();build("grove");loading.style.display="none";animate();

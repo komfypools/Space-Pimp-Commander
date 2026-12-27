@@ -45,6 +45,8 @@ async function startWorldWorker() {
     const activeSectors = dimension?.activeSectors;
     const sectors = activeSectors?._sectors ?? [];
     return [{
+      sector_bounds: WorldSpaces.sector.bounds,
+      section_bounds: WorldSpaces.section.bounds,
       active_sector_count: sectors.length,
       generating_sector_count: sectors.filter((sector) => sector.generating).length,
       full_neighbor_sector_count: sectors.filter((sector) => sector.fullNeighbors).length,

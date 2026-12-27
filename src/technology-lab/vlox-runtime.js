@@ -331,8 +331,8 @@ async function start() {
     // the world worker is asked to perform its initial load.
     InitSkybox({ renderer });
     const islandMode = profile === "procedural-island";
-    const camera = new BABYLON.FreeCamera("", islandMode ? new BABYLON.Vector3(60, 100, -80) : new BABYLON.Vector3(32, 88, -34), scene);
-    camera.setTarget(islandMode ? new BABYLON.Vector3(0, 57, 0) : new BABYLON.Vector3(8, 60, 8));
+    const camera = new BABYLON.FreeCamera("", islandMode ? new BABYLON.Vector3(75, 105, -95) : new BABYLON.Vector3(32, 88, -34), scene);
+    camera.setTarget(islandMode ? new BABYLON.Vector3(0, 50, 0) : new BABYLON.Vector3(8, 60, 8));
     camera.speed = 2;
     camera.maxZ = 1000;
     camera.minZ = 0.01;

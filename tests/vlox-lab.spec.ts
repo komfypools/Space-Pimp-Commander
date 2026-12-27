@@ -1,10 +1,16 @@
 import { test, expect } from "@playwright/test";
 
-test("Vlox initializes its worker-backed Babylon world", async ({ page }) => {
+test("Vlox Lab initializes its worker-backed Babylon world", async ({ page }) => {
   const pageErrors: string[] = [];
-  page.on("pageerror", error => { pageErrors.push(error.message); console.log("PAGEERROR", error.stack || error.message); });
-  page.on("console", message => console.log("BROWSER", message.type(), message.text()));
-  page.on("framenavigated", frame => { if (frame === page.mainFrame()) console.log("NAVIGATED", frame.url()); });
+  const consoleErrors: string[] = [];
+  page.on("pageerror", error => {
+    pageErrors.push(error.stack || error.message);
+    console.log("PAGEERROR", error.stack || error.message);
+  });
+  page.on("console", message => {
+    console.log("BROWSER", message.type(), message.text());
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
   page.on("requestfailed", request => console.log("REQUEST_FAILED", request.url(), request.failure()?.errorText));
   await page.goto("vlox-lab.html");
   await expect(page.locator("h1")).toContainText("Vlox runtime benchmark");
@@ -13,4 +19,5 @@ test("Vlox initializes its worker-backed Babylon world", async ({ page }) => {
   await expect(page.locator("#engine")).toHaveText("Vlox");
   await expect(page.locator("#startup")).not.toHaveText("—");
   expect(pageErrors).toEqual([]);
+  expect(consoleErrors).toEqual([]);
 });

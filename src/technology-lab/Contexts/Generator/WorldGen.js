@@ -47,6 +47,7 @@ export class WorldGen {
   }
 
   init() {
+    self.__spcSectorBounds = { sector: WorldSpaces.sector.bounds, section: WorldSpaces.section.bounds };
     this.brush = WorldGeneration.getBrush();
   }
 

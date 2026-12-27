@@ -73,11 +73,11 @@ async function start() {
   light.intensity = 1.15;
 
   const worldWorkerUrl = new URL("./Contexts/World/index.js", import.meta.url);
-  worldWorkerUrl.searchParams.set("profile", profile);
+  if (profile !== "official") worldWorkerUrl.searchParams.set("profile", profile);
   const worldWorker = new Worker(worldWorkerUrl, { type: "module" });
   const mesherWorkers = [new Worker(new URL("./Contexts/Mesher/index.js", import.meta.url), { type: "module" })];
   const generatorWorkerUrl = new URL("./Contexts/Generator/index.js", import.meta.url);
-  generatorWorkerUrl.searchParams.set("profile", profile);
+  if (profile !== "official") generatorWorkerUrl.searchParams.set("profile", profile);
   const generatorWorkers = [new Worker(generatorWorkerUrl, { type: "module" })];
   for (const [kind, worker] of [
     ["world", worldWorker],

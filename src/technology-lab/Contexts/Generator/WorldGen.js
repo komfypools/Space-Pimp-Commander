@@ -33,6 +33,7 @@ function terrainAt(x, z) {
 }
 const pick = (x, z, salt = 0) => hash2(x, z, 9001 + salt);
 const paint = (brush, id, x, y, z) => {
+  self.__spcPaintCalls = (self.__spcPaintCalls || 0) + 1;
   brush.setId("spc_" + id);
   brush.setXYZ(x, y, z).paint();
 };
@@ -53,6 +54,7 @@ export class WorldGen {
 
   async generate(dimension, cx, y, cz) {
     const brush = this.brush;
+    const generateStartedAt = performance.now();
     self.__spcGenerateCalls = (self.__spcGenerateCalls || 0) + 1;
     brush.start(dimension, cx, y, cz);
     if (self.name !== "procedural-island") {
@@ -166,6 +168,8 @@ export class WorldGen {
       }
     }
     brush.stop();
+    self.__spcGenerateCompleted = (self.__spcGenerateCompleted || 0) + 1;
+    self.__spcLastGenerateMs = Math.round(performance.now() - generateStartedAt);
   }
 
   async decorate() {}

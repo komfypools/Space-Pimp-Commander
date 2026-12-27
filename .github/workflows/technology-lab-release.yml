@@ -17,6 +17,8 @@ on:
       - "vite.config.ts"
       - "playwright.vlox-minimal.config.ts"
       - "tests/vlox-minimal.spec.ts"
+      - "tests/vlox-lab.spec.ts"
+      - "playwright.vlox.config.ts"
       - ".github/workflows/technology-lab-release.yml"
   workflow_dispatch:
 permissions:
@@ -35,6 +37,7 @@ jobs:
       - run: npm run benchmark:margo-voxelize
       - run: npx playwright install chromium
       - run: npx playwright test --config=playwright.vlox-minimal.config.ts
+      - run: npx playwright test --config=playwright.vlox.config.ts
       - name: Upload Vlox Minimal rendered-world proof
         if: always()
         uses: actions/upload-artifact@v4

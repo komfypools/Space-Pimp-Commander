@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const requestedProfile = new URLSearchParams(location.search).get("profile") || (location.pathname.endsWith("/voxel-island.html") ? "procedural-island" : "official");
 const profiles = {
   "terrain-heightmap": { radii: { render: 96, generation: 192, max: 256 }, sharedMemory: "package-default", startup: "fire-and-forget" },
-  "procedural-island": { radii: { render: 128, generation: 160, max: 192 }, sharedMemory: "package-default", startup: "fire-and-forget" },
+  "procedural-island": { radii: { render: 160, generation: 192, max: 224 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   official: { radii: { render: 150, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "small-render-radius": { radii: { render: 8, generation: 250, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
   "small-generation-radius": { radii: { render: 150, generation: 12, max: 300 }, sharedMemory: "package-default", startup: "fire-and-forget" },
@@ -331,8 +331,8 @@ async function start() {
     // the world worker is asked to perform its initial load.
     InitSkybox({ renderer });
     const islandMode = profile === "procedural-island";
-    const camera = new BABYLON.FreeCamera("", islandMode ? new BABYLON.Vector3(60, 100, -80) : new BABYLON.Vector3(32, 88, -34), scene);
-    camera.setTarget(islandMode ? new BABYLON.Vector3(0, 45, 0) : new BABYLON.Vector3(8, 60, 8));
+    const camera = new BABYLON.FreeCamera("", islandMode ? new BABYLON.Vector3(0, 140, -45) : new BABYLON.Vector3(32, 88, -34), scene);
+    camera.setTarget(islandMode ? new BABYLON.Vector3(0, 50, 0) : new BABYLON.Vector3(8, 60, 8));
     camera.speed = 2;
     camera.maxZ = 1000;
     camera.minZ = 0.01;

@@ -17,9 +17,14 @@ test("Vlox Lab boots the official worker-backed Babylon world", async ({ page })
   page.on("requestfailed", request => console.log("REQUEST_FAILED", request.url(), request.failure()?.errorText));
 
   await page.goto("vlox-lab.html");
-  await expect(page.locator("#vloxState")).toContainText("Official Vlox baseline rendered", { timeout: 150000 });
+  await page.waitForFunction(() => {
+    const state = document.querySelector("#vloxState")?.textContent || "";
+    return state.includes("Official Vlox baseline rendered") || state.includes("Vlox baseline failed");
+  }, { timeout: 150000 });
   const reportText = await page.locator("#vloxReport").textContent();
+  console.log("VLOX_LAB_REPORT", reportText);
   const report = JSON.parse(reportText || "{}");
+  expect(await page.locator("#vloxState").textContent()).toContain("Official Vlox baseline rendered");
   expect(report.result).toBe("ready");
   expect(report.world_state?.active_sector_count).toBeGreaterThan(0);
   expect(report.world_state?.generator_count).toBeGreaterThan(0);

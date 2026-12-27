@@ -55,6 +55,9 @@ export class WorldGen {
     const height = WorldSpaces.section.bounds.y;
     const chunkBottom = 60 + y;
     const chunkTop = chunkBottom + height;
+    const paintHere = (id, x, wy, z) => {
+      if (wy >= chunkBottom && wy < chunkTop) paint(brush, id, x, wy, z);
+    };
 
     // 128m island footprint at 0.5m per voxel. The outer radius fades into
     // open water/sky; terrain is generated only where the island exists.
@@ -94,7 +97,7 @@ export class WorldGen {
           if (roll > 0.965) {
             // Chunky alien tree: irregular trunk, stepped crown and side lobes.
             const trunkHeight = 5 + Math.floor(pick(x, z, 1) * 4);
-            for (let dy = 1; dy <= trunkHeight; dy++) paint(brush, "wood", x, surface + dy, z);
+            for (let dy = 1; dy <= trunkHeight; dy++) paintHere("wood", x, surface + dy, z);
             const crownY = surface + trunkHeight;
             const radius = 2 + Math.floor(pick(x, z, 2) * 2);
             for (let dx = -radius; dx <= radius; dx++) {
@@ -102,7 +105,7 @@ export class WorldGen {
                 for (let dy = -1; dy <= 2; dy++) {
                   const shape = dx * dx + dz * dz + dy * dy * 1.8;
                   if (shape <= radius * radius + 1 && pick(x + dx, z + dz, dy + 4) > 0.13) {
-                    paint(brush, "leaf", x + dx, crownY + dy, z + dz);
+                    paintHere("leaf", x + dx, crownY + dy, z + dz);
                   }
                 }
               }
@@ -110,18 +113,18 @@ export class WorldGen {
           } else if (roll > 0.925) {
             // Low, asymmetric shrub.
             for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
-              if (pick(x + dx, z + dz, 5) > 0.18) paint(brush, "leaf", x + dx, surface + 1, z + dz);
+              if (pick(x + dx, z + dz, 5) > 0.18) paintHere("leaf", x + dx, surface + 1, z + dz);
             }
           } else if (roll > 0.895) {
             // Fungal cluster with bright caps.
             const stalk = 2 + Math.floor(pick(x, z, 6) * 2);
-            for (let dy = 1; dy <= stalk; dy++) paint(brush, "wood", x, surface + dy, z);
-            paint(brush, "mushroom", x, surface + stalk + 1, z);
-            if (pick(x, z, 7) > 0.5) paint(brush, "mushroom", x + 1, surface + stalk, z);
+            for (let dy = 1; dy <= stalk; dy++) paintHere("wood", x, surface + dy, z);
+            paintHere("mushroom", x, surface + stalk + 1, z);
+            if (pick(x, z, 7) > 0.5) paintHere("mushroom", x + 1, surface + stalk, z);
           } else if (roll > 0.875) {
             // Mineral spires.
             const crystalHeight = 2 + Math.floor(pick(x, z, 8) * 4);
-            for (let dy = 1; dy <= crystalHeight; dy++) paint(brush, "crystal", x, surface + dy, z);
+            for (let dy = 1; dy <= crystalHeight; dy++) paintHere("crystal", x, surface + dy, z);
           }
         }
       }
@@ -135,7 +138,7 @@ export class WorldGen {
         const r = 1 + Math.floor(pick(x, z, 20) * 2);
         for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
           if (dx * dx + dz * dz <= r * r + 1 && pick(x + dx, z + dz, 21) > 0.12) {
-            paint(brush, "stone", x + dx, t.height + (Math.abs(dx) + Math.abs(dz) < r ? 1 : 0), z + dz);
+            paintHere("stone", x + dx, t.height + (Math.abs(dx) + Math.abs(dz) < r ? 1 : 0), z + dz);
           }
         }
       }

@@ -72,7 +72,9 @@ export class WorldGen {
     }
     const width = WorldSpaces.section.bounds.x;
     const depth = WorldSpaces.section.bounds.z;
-    const height = WorldSpaces.section.bounds.y;
+    // Vlox sections are 16×16×16 voxel cells; bounds exposes the X/Z
+    // footprint in this runtime, so keep the vertical extent explicit.
+    const height = 16;
     const chunkBottom = 60 + y;
     const chunkTop = chunkBottom + height;
     const paintHere = (id, x, wy, z) => {

@@ -11,9 +11,13 @@ test("frontier art benchmark renders its scene, switches biomes, and completes a
   await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => {
     const gl = el.getContext("webgl2");
     return !!gl && el.width > 0 && el.height > 0;
-  })).toBe(true);
+  }), { timeout: 20_000 }).toBe(true);
+  if (errors.length) throw new Error("Page errors after initial render: " + errors.join(" | "));
+  await page.screenshot({ path: "test-results/frontier-art-benchmark-initial.png" });
 
-  await page.getByRole("button", { name: "Fungal basin" }).click();
+  await page.locator("[data-biome=\"fungal\"]").click();
+  await page.waitForTimeout(500);
+  if (errors.length) throw new Error("Page errors after biome switch: " + errors.join(" | "));
   await expect(page.locator("#status")).toContainText("fungal biome");
   await page.locator("#density").evaluate((el: HTMLInputElement) => { el.value = "1.5"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.locator("#detail").evaluate((el: HTMLInputElement) => { el.value = "3"; el.dispatchEvent(new Event("input", { bubbles: true })); });

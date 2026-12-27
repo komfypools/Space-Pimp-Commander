@@ -331,8 +331,8 @@ async function start() {
     // the world worker is asked to perform its initial load.
     InitSkybox({ renderer });
     const islandMode = profile === "procedural-island";
-    const camera = new BABYLON.FreeCamera("", islandMode ? new BABYLON.Vector3(84, 112, -112) : new BABYLON.Vector3(32, 88, -34), scene);
-    camera.setTarget(islandMode ? new BABYLON.Vector3(0, 67, 0) : new BABYLON.Vector3(8, 60, 8));
+    const camera = new BABYLON.FreeCamera("", islandMode ? new BABYLON.Vector3(55, 96, -73) : new BABYLON.Vector3(32, 88, -34), scene);
+    camera.setTarget(islandMode ? new BABYLON.Vector3(0, 63, 0) : new BABYLON.Vector3(8, 60, 8));
     camera.speed = 2;
     camera.maxZ = 1000;
     camera.minZ = 0.01;
@@ -393,6 +393,7 @@ async function start() {
     // mesh counts are comparable. The first mesh can appear long before
     // generation has finished, so do not sample candidates at first arrival.
     const benchmarkProfile = profile.startsWith("balanced-") || profile === "terrain-heightmap";
+    const captureObservation = benchmarkProfile || islandMode;
     const observationStart = performance.now();
     const observationDuration = benchmarkProfile ? 15000 : 30000;
     const renderDeadline = observationStart + observationDuration;
@@ -403,7 +404,7 @@ async function start() {
       voxelMeshes = scene.meshes.filter(isVoxelMesh).filter(
         (mesh) => (mesh.getTotalVertices?.() || 0) > 0,
       );
-      if (benchmarkProfile && performance.now() >= nextObservationAt) {
+      if (captureObservation && performance.now() >= nextObservationAt) {
         meshObservation.push({
           elapsed_ms: Math.round(performance.now() - observationStart),
           meshes: voxelMeshes.length,
@@ -411,12 +412,16 @@ async function start() {
         });
         nextObservationAt = performance.now() + 1000;
       }
-      if (!benchmarkProfile && voxelMeshes.length) break;
+      if (!captureObservation && voxelMeshes.length) break;
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
-    report.mesh_observation = benchmarkProfile
+    report.mesh_observation = captureObservation
       ? { duration_ms: Math.round(performance.now() - observationStart), samples: meshObservation }
       : undefined;
+    if (islandMode) {
+      worldState = await DVER.threads.world.runTaskAsync("debug-world-state", []);
+      stage("world-state-after-island-generation", worldState);
+    }
     // Re-sample at the end of the candidate observation window.
     voxelMeshes = scene.meshes.filter(isVoxelMesh).filter(
       (mesh) => (mesh.getTotalVertices?.() || 0) > 0,

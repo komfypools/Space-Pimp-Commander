@@ -29,7 +29,7 @@ No dependency from this list is claimed to be integrated yet. Each candidate sho
 
 ## Verification
 
-The CI workflow builds the production multi-page Vite output and runs Playwright against Vite Preview. The island test waits through a fixed 60-second generation/meshing observation window before sampling the final world. It checks:
+The CI workflow builds the production multi-page Vite output and runs Playwright against Vite Preview. The island test waits through a fixed 30-second generation/meshing observation window before sampling the final world. It checks:
 - page reaches its generated/ready state;
 - the generator worker actually executes generation calls;
 - Vlox reports active sectors and non-empty Babylon voxel geometry;
@@ -81,4 +81,4 @@ The first island attempts exposed two incorrect assumptions in the initial gener
 - `WorldGen.generate` is called once per Vlox **sector**, not once per 16³ section. The pinned world settings use a 16 × 256 × 16 sector containing 16³ mesh sections. Using `WorldSpaces.section.bounds.y` clipped the terrain to a single vertical section; the correct vertical range is `WorldSpaces.sector.bounds.y`.
 - The first-mesh signal is not proof that the island is finished. At 30 seconds, the 112 m version still had queued generation work. The island page now holds a 60-second observation window and re-queries sector/task state before it reports the final geometry.
 
-The terrain surface is snapped to an integer voxel Y before choosing grass/dirt/stone, avoiding float-equality errors that could remove the grass cap. The render/generation/max profile was narrowed to 128/128/160 to match the island footprint and reduce empty-sector work. The browser test asserts that the generator worker ran and checks the resulting multi-height mesh bounds. These changes remain isolated to the Technology Lab branch.
+The terrain surface is snapped to an integer voxel Y before choosing grass/dirt/stone, avoiding float-equality errors that could remove the grass cap. Brush material IDs are cached between consecutive paints to avoid repeating registry lookups for every voxel. The render/generation/max profile was narrowed to 128/128/160 to match the island footprint and reduce empty-sector work. The browser test asserts that the generator worker ran and checks the resulting multi-height mesh bounds. These changes remain isolated to the Technology Lab branch.

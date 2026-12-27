@@ -36,8 +36,10 @@ test("procedural island generates varied voxel terrain and objects", async ({ pa
   expect(report.qualification).toBe("procedural-voxel-island");
   expect(report.result).toBe("ready");
   expect(report.world_state?.active_sector_count).toBeGreaterThan(0);
-  expect(report.rendered_mesh_count).toBeGreaterThan(0);
-  expect(report.rendered_vertex_count).toBeGreaterThan(0);
+  expect(report.rendered_mesh_count).toBeGreaterThan(10);
+  expect(report.rendered_vertex_count).toBeGreaterThan(10000);
+  expect(report.world_state?.gen_all_done_sector_count).toBeGreaterThan(20);
+  expect(report.world_state?.task_status?.generating).toEqual([0, 0]);
   expect(report.voxel_palette).toEqual([
     "spc_grass", "spc_dirt", "spc_stone", "spc_sand",
     "spc_wood", "spc_leaf", "spc_crystal", "spc_mushroom"

@@ -13,7 +13,7 @@ The new `voxel-island.html` page is a production-build benchmark, not a game int
 - Voxel flora and geological features: branching/stepped tree crowns, shrubs, mushrooms, crystal spires and boulder clusters.
 - Seeded coordinate hashing means generation is repeatable across worker calls and reloads.
 - Vlox generation runs once per sector (16 × 256 × 16 voxels in the pinned settings); the generator fills the full sector height while Vlox meshes the 16³ sections within it.
-- Dedicated streaming profile: render 128, generation 128, max 160. This covers the 112 m island footprint plus a neighbor margin without generating the larger empty ring used by the first profile.
+- Dedicated streaming profile: render 128, generation 160, max 192. This covers the 112 m island footprint plus a neighbor margin without generating the larger empty ring used by the first profile.
 
 ## Generator/library strategy
 

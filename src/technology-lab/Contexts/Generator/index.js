@@ -1,5 +1,5 @@
 import { StartGenerator } from "@divinevoxel/vlox/Init/StartGenerator";
-import { WorldGen } from "./WorldGen";
+import { WorldGen } from "./WorldGen.js";
 import { WorldGeneration } from "@divinevoxel/vlox/Tasks/WorldGeneration/WorldGeneration";
 
 async function startGeneratorWorker() {

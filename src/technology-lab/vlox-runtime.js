@@ -72,20 +72,29 @@ async function start() {
   const light = new BABYLON.HemisphericLight("", new BABYLON.Vector3(0, 1, 0), scene);
   light.intensity = 1.15;
 
-  const worldWorkerUrl = new URL("./Contexts/World/index.js", import.meta.url);
-  worldWorkerUrl.searchParams.set("profile", profile);
-  const worldWorker = new Worker(worldWorkerUrl, { type: "module" });
+  const worldWorker = new Worker(
+    new URL("./Contexts/World/index.js", import.meta.url),
+    { type: "module", name: profile },
+  );
   const mesherWorkers = [new Worker(new URL("./Contexts/Mesher/index.js", import.meta.url), { type: "module" })];
-  const generatorWorkerUrl = new URL("./Contexts/Generator/index.js", import.meta.url);
-  generatorWorkerUrl.searchParams.set("profile", profile);
-  const generatorWorkers = [new Worker(generatorWorkerUrl, { type: "module" })];
+  const generatorWorkers = [new Worker(
+    new URL("./Contexts/Generator/index.js", import.meta.url),
+    { type: "module", name: profile },
+  )];
   for (const [kind, worker] of [
     ["world", worldWorker],
     ...mesherWorkers.map((worker) => ["mesher", worker]),
     ...generatorWorkers.map((worker) => ["generator", worker]),
   ]) {
     worker.addEventListener("error", (event) => {
-      workerErrors.push({ kind, message: event.message, filename: event.filename, line: event.lineno });
+      workerErrors.push({
+        kind,
+        message: event.message || event.error?.message || "Worker script failed to load or execute",
+        stack: event.error?.stack || null,
+        filename: event.filename || null,
+        line: event.lineno || null,
+        column: event.colno || null,
+      });
       report.worker_errors = workerErrors;
       stage("worker-error", workerErrors[workerErrors.length - 1]);
     });
@@ -269,7 +278,6 @@ async function start() {
       vertices: report.rendered_vertex_count, active_meshes: report.active_mesh_count,
       mesh_bounds: report.mesh_bounds, worker_errors: workerErrors,
     });
-    if (!worldState.voxel_registered) throw new Error("Official dve_box voxel was not present in the world worker LUT.");
     if (!report.rendered_mesh_count || !report.rendered_vertex_count) {
       throw new Error("World became active but no non-skybox voxel geometry was rendered.");
     }

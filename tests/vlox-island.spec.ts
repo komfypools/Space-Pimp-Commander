@@ -4,11 +4,9 @@ test("procedural island generates varied voxel terrain and objects", async ({ pa
   test.setTimeout(180000);
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
-  const generatorProbes: string[] = [];
   page.on("pageerror", error => pageErrors.push(error.stack || error.message));
   page.on("console", message => {
     if (message.type() === "error") consoleErrors.push(message.text());
-    if (message.text().includes("SPC_ISLAND_GENERATOR_PROBE")) generatorProbes.push(message.text());
   });
 
   await page.goto("voxel-island.html");
@@ -24,12 +22,12 @@ test("procedural island generates varied voxel terrain and objects", async ({ pa
   }));
   console.log("WORKER_DIAGNOSTICS", JSON.stringify(workerDiagnostics));
   console.log("PROCEDURAL_ISLAND_REPORT", reportText);
-  console.log("GENERATOR_PROBES", JSON.stringify(generatorProbes));
+  await page.screenshot({ path: "test-results/vlox-island/island.png" });
   console.log("PAGE_ERRORS", JSON.stringify(pageErrors));
   console.log("CONSOLE_ERRORS", JSON.stringify(consoleErrors));
   const report = JSON.parse(reportText || "{}");
   expect(await page.locator("#vloxState").textContent()).toContain("Procedural voxel island rendered");
-  expect(generatorProbes.length).toBeGreaterThan(0);
+  expect(workerDiagnostics.some((worker: any) => worker.ready?.started && worker.generateCalls > 0)).toBe(true);
   expect(report.qualification).toBe("procedural-voxel-island");
   expect(report.result).toBe("ready");
   expect(report.world_state?.active_sector_count).toBeGreaterThan(0);

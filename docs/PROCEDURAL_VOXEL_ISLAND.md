@@ -49,7 +49,7 @@ The CI workflow builds the production multi-page Vite output and runs Playwright
 
 ## Baseline isolation correction (2026-12-27)
 
-The first CI pass exposed that replacing the shared generator and voxel registry also removed the original `dve_box` path used by the official baseline. The generator now branches on the generator worker's `self.name`: the official profile retains the original one-voxel-layer `dve_box` generation, while only `procedural-island` runs the new terrain/feature generator. The runtime registers `dve_box` alongside the eight SPC island materials; the island palette report lists only the eight `spc_*` entries. Re-run both baseline and island production-browser tests before treating this correction as verified.
+The first CI pass exposed that replacing the shared generator and voxel registry also removed the original `dve_box` path used by the official baseline. The generator now branches on the generator worker's `self.name`: the official profile retains the original one-voxel-layer `dve_box` generation, while only `procedural-island` runs the new terrain/feature generator. The runtime registers `dve_box` alongside the eight SPC island materials; the island palette report lists only the eight `spc_*` entries. The official minimal, Vlox Lab and procedural-island Chromium tests all passed together in workflow run `52130709192`.
 
 
 ## Integration policy: prefer maintained upstream adapters (2026-12-27)
@@ -80,6 +80,6 @@ No new dependency is approved or integrated by this note; this records the selec
 The first island attempts exposed two incorrect assumptions in the initial generator:
 
 - `WorldGen.generate` is called once per Vlox **sector**, not once per 16³ section. The pinned world settings use a 16 × 256 × 16 sector containing 16³ mesh sections. Using `WorldSpaces.section.bounds.y` clipped the terrain to a single vertical section; the correct vertical range is `WorldSpaces.sector.bounds.y`.
-- The first-mesh signal is not proof that the island is finished. At 30 seconds, the 112 m version still had queued generation work. The island page now holds a 60-second observation window and re-queries sector/task state before it reports the final geometry.
+- The first-mesh signal is not proof that the island is finished. The island page holds a 30-second observation window and re-queries sector/task state before it reports final geometry.
 
-The terrain surface is snapped to an integer voxel Y before choosing grass/dirt/stone, avoiding float-equality errors that could remove the grass cap. Brush material IDs are cached between consecutive paints to avoid repeating registry lookups for every voxel. The render/generation/max profile was narrowed to 128/128/160 to match the island footprint and reduce empty-sector work. The browser test asserts that the generator worker ran and checks the resulting multi-height mesh bounds. These changes remain isolated to the Technology Lab branch.
+The terrain surface is snapped to an integer voxel Y before choosing grass/dirt/stone. A surface-height rename initially left three material-selection references pointing at the old `surface` identifier; that exception occurred before the first paint, leaving generation tasks waiting and producing no geometry. All references now use `surfaceY`. The browser test asserts generator completion, actual voxel paint count, the pinned 16 × 256 × 16 Vlox sector dimensions, and multi-height rendered bounds. These changes remain isolated to the Technology Lab branch.

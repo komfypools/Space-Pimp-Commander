@@ -12,6 +12,7 @@ The new `voxel-island.html` page is a production-build benchmark, not a game int
 - Eight registered voxel palette entries: grass, dirt, stone, sand, wood, leaf, crystal and mushroom. Each uses its own generated 16 × 16 PNG tile.
 - Voxel flora and geological features: branching/stepped tree crowns, shrubs, mushrooms, crystal spires and boulder clusters.
 - Seeded coordinate hashing means generation is repeatable across worker calls and reloads.
+- Initial terrain columns are capped to a 12-voxel shell (6 m maximum depth) to keep the first streamed island responsive; deeper destructible geology is a later expansion.
 - Vlox generation runs once per sector (16 × 256 × 16 voxels in the pinned settings); the generator fills the full sector height while Vlox meshes the 16³ sections within it.
 - Dedicated streaming profile: render 128, generation 160, max 192. This covers the 112 m island footprint plus a neighbor margin without generating the larger empty ring used by the first profile.
 

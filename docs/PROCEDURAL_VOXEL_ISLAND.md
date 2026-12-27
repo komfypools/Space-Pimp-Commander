@@ -4,7 +4,7 @@
 
 This is the first visible procedural-world expansion on the isolated `technology-lab/procedural-voxel-island` branch. It keeps the qualified Vlox 0.0.86 + Vlox Babylon 0.0.65 + Babylon 8.x renderer and the established world/mesher/generator worker roles.
 
-The new `voxel-island.html` page is a production-build benchmark, not a game integration. It generates an approximately 128 m island footprint using a nominal 0.5 m voxel cell size (256 × 256 horizontal cells at full footprint). The world is streamed in Vlox sections rather than allocating the entire addressable volume at once.
+The new `voxel-island.html` page is a production-build benchmark, not a game integration. It generates an approximately 112 m island footprint using a nominal 0.5 m voxel cell size (256 × 256 horizontal cells at full footprint). The world is streamed in Vlox sections rather than allocating the entire addressable volume at once.
 
 ## Current implementation
 
@@ -13,7 +13,7 @@ The new `voxel-island.html` page is a production-build benchmark, not a game int
 - Voxel flora and geological features: branching/stepped tree crowns, shrubs, mushrooms, crystal spires and boulder clusters.
 - Seeded coordinate hashing means generation is repeatable across worker calls and reloads.
 - Vlox generation runs once per sector (16 × 256 × 16 voxels in the pinned settings); the generator fills the full sector height while Vlox meshes the 16³ sections within it.
-- Dedicated streaming profile: render 128, generation 128, max 160. This covers the 128 m island footprint plus a neighbor margin without generating the larger empty ring used by the first profile.
+- Dedicated streaming profile: render 128, generation 128, max 160. This covers the 112 m island footprint plus a neighbor margin without generating the larger empty ring used by the first profile.
 
 ## Generator/library strategy
 
@@ -79,6 +79,6 @@ No new dependency is approved or integrated by this note; this records the selec
 The first island attempts exposed two incorrect assumptions in the initial generator:
 
 - `WorldGen.generate` is called once per Vlox **sector**, not once per 16³ section. The pinned world settings use a 16 × 256 × 16 sector containing 16³ mesh sections. Using `WorldSpaces.section.bounds.y` clipped the terrain to a single vertical section; the correct vertical range is `WorldSpaces.sector.bounds.y`.
-- The first-mesh signal is not proof that the island is finished. At 30 seconds, the 128 m version still had queued generation work. The island page now holds a 60-second observation window and re-queries sector/task state before it reports the final geometry.
+- The first-mesh signal is not proof that the island is finished. At 30 seconds, the 112 m version still had queued generation work. The island page now holds a 60-second observation window and re-queries sector/task state before it reports the final geometry.
 
 The terrain surface is snapped to an integer voxel Y before choosing grass/dirt/stone, avoiding float-equality errors that could remove the grass cap. The render/generation/max profile was narrowed to 128/128/160 to match the island footprint and reduce empty-sector work. The browser test asserts that the generator worker ran and checks the resulting multi-height mesh bounds. These changes remain isolated to the Technology Lab branch.

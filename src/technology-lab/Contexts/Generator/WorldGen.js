@@ -54,6 +54,10 @@ export class WorldGen {
     const brush = this.brush;
     self.__spcGenerateCalls = (self.__spcGenerateCalls || 0) + 1;
     brush.start(dimension, cx, y, cz);
+    if (self.name === "procedural-island" && cx === 0 && cz === 0 && y === 0) {
+      brush.setId("dve_box");
+      brush.setXYZ(0, 60, 0).paint();
+    }
     if (self.name === "procedural-island" && !self.__spcIslandProbe) {
       self.__spcIslandProbe = true;
       console.info("SPC_ISLAND_GENERATOR_PROBE", JSON.stringify({ cx, y, cz, bounds: WorldSpaces.section.bounds, sample: terrainAt(cx + 8, cz + 8) }));

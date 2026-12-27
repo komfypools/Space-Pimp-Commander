@@ -395,7 +395,7 @@ async function start() {
     const benchmarkProfile = profile.startsWith("balanced-") || profile === "terrain-heightmap";
     const captureObservation = benchmarkProfile || islandMode;
     const observationStart = performance.now();
-    const observationDuration = benchmarkProfile ? 15000 : 30000;
+    const observationDuration = benchmarkProfile ? 15000 : islandMode ? 60000 : 30000;
     const renderDeadline = observationStart + observationDuration;
     let voxelMeshes = [];
     const meshObservation = [];

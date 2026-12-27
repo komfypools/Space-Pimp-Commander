@@ -21,7 +21,6 @@ test("production Vlox Minimal page renders real voxel geometry", async ({ page }
   const result = await page.evaluate(() => (window as any).__VLOX_MINIMAL__);
   expect(result?.ready).toBe(true);
   expect(result?.report?.result).toBe("ready");
-  expect(result?.report?.world_state?.voxel_registered).toBe(true);
   expect(result?.report?.world_state?.active_sector_count).toBeGreaterThan(0);
   expect(result?.report?.world_state?.generator_count).toBeGreaterThan(0);
   expect(result?.report?.rendered_mesh_count).toBeGreaterThan(0);

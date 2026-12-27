@@ -32,6 +32,7 @@ export default defineConfig({
         proceduralArtShowcase: resolve(process.cwd(), "procedural-art-showcase.html"),
         graphicsFrontier: resolve(process.cwd(), "graphics-frontier.html"),
         combinedFrontier: resolve(process.cwd(), "combined-frontier.html"),
+        frontierArtBenchmark: resolve(process.cwd(), "frontier-art-benchmark.html"),
       },
     },
   },

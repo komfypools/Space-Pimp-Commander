@@ -84,12 +84,12 @@ export class WorldGen {
       for (let z = cz; z < depth + cz; z++) {
         const terrain = terrainAt(x, z);
         if (terrain.islandMask <= 0.015) continue;
-        const surface = terrain.height;
+        const surfaceY = Math.floor(terrain.height);
         const bottom = Math.max(44, chunkBottom);
-        const top = Math.min(surface, chunkTop - 1);
+        const top = Math.min(surfaceY, chunkTop - 1);
         if (top < bottom) continue;
         for (let wy = bottom; wy <= top; wy++) {
-          const depthBelowSurface = surface - wy;
+          const depthBelowSurface = surfaceY - wy;
           let material = "stone";
           if (depthBelowSurface === 0) {
             material = surface <= 61 ? "sand" : surface >= 77 ? "stone" : "grass";

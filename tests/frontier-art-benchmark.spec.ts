@@ -15,8 +15,8 @@ test("frontier art benchmark renders its scene, switches biomes, and completes a
 
   await page.getByRole("button", { name: "Fungal basin" }).click();
   await expect(page.locator("#status")).toContainText("fungal biome");
-  await page.locator("#density").fill("1.5");
-  await page.locator("#detail").fill("3");
+  await page.locator("#density").evaluate((el: HTMLInputElement) => { el.value = "1.5"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.locator("#detail").evaluate((el: HTMLInputElement) => { el.value = "3"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.getByRole("button", { name: "Regenerate" }).click();
   await expect(page.locator("#status")).toContainText("generated");
 

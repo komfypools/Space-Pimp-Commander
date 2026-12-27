@@ -5,7 +5,7 @@ import { Threads } from "@amodx/threads";
 
 const workerProfile = self.name || "official";
 const radiusProfiles = {
-  "procedural-island": { renderRadius: 128, generationRadius: 160, maxRadius: 192 },
+  "procedural-island": { renderRadius: 160, generationRadius: 192, maxRadius: 224 },
   "terrain-heightmap": { renderRadius: 96, generationRadius: 192, maxRadius: 256 },
   "small-render-radius": { renderRadius: 8, generationRadius: 250, maxRadius: 300 },
   "small-generation-radius": { renderRadius: 150, generationRadius: 12, maxRadius: 300 },

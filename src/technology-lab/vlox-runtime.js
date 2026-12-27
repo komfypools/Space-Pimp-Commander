@@ -419,8 +419,17 @@ async function start() {
       ? { duration_ms: Math.round(performance.now() - observationStart), samples: meshObservation }
       : undefined;
     if (islandMode) {
-      worldState = await DVER.threads.world.runTaskAsync("debug-world-state", []);
-      stage("world-state-after-island-generation", worldState);
+      try {
+        worldState = await Promise.race([
+          DVER.threads.world.runTaskAsync("debug-world-state", []),
+          new Promise((_, reject) => setTimeout(
+            () => reject(new Error("debug-world-state after island generation timed out after 5000ms")), 5000,
+          )),
+        ]);
+        stage("world-state-after-island-generation", worldState);
+      } catch (error) {
+        stage("world-state-after-island-generation-error", { error: String(error) });
+      }
     }
     // Re-sample at the end of the candidate observation window.
     voxelMeshes = scene.meshes.filter(isVoxelMesh).filter(

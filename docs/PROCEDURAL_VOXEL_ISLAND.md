@@ -47,3 +47,26 @@ The CI workflow builds the production multi-page Vite output and runs Playwright
 ## Baseline isolation correction (2026-12-27)
 
 The first CI pass exposed that replacing the shared generator and voxel registry also removed the original `dve_box` path used by the official baseline. The generator now branches on the generator worker's `self.name`: the official profile retains the original one-voxel-layer `dve_box` generation, while only `procedural-island` runs the new terrain/feature generator. The runtime registers `dve_box` alongside the eight SPC island materials; the island palette report lists only the eight `spc_*` entries. Re-run both baseline and island production-browser tests before treating this correction as verified.
+
+
+## Integration policy: prefer maintained upstream adapters (2026-12-27)
+
+Before adding a procedural library, check whether its maintainers provide an official integration package or adapter for the target runtime. Prefer, in order:
+
+1. An official Vlox integration or native Vlox API.
+2. An official Babylon.js package/extension that works with the pinned Babylon version.
+3. A maintained adapter from the library maintainers.
+4. Only then, a small isolated bridge owned by SPC, with explicit input/output contracts and a test.
+
+Do not write a parallel terrain, geometry, material, or game-component integration when an upstream package already supplies it. Do not assume that a Babylon geometry package directly produces Vlox voxels; any geometry-to-voxel conversion must be explicit and benchmarked.
+
+Initial upstream package candidates identified:
+- `@dvegames/vlox`: official game components for Babylon.js + Vlox.
+- `@dvegames/vlox-tools`: official tooling for Vlox projects.
+- `@divinevoxel/vlox` / `@divinevoxel/vlox-babylon`: core voxel pipeline and Babylon renderer already used by the baseline.
+- Babylon `NodeGeometry` (in `@babylonjs/core`): built-in procedural geometry graph/noise facilities; evaluate as a source-shape tool, not a presumed voxel adapter.
+- `@babylonjs/procedural-textures`: official procedural texture collection; evaluate for material/texture authoring.
+
+Vlox's documented two-pass generation pipeline (terrain generation followed by decoration) should be the default integration point for terrain and voxel flora/geology. Before adding any dependency, check package compatibility with the project's pinned Vlox/Babylon versions, license, maintenance status, browser/worker support, and whether it emits data Vlox can consume without an expensive conversion. Pin exact versions and add a runnable qualification test before adoption.
+
+No new dependency is approved or integrated by this note; this records the selection policy and candidates for qualification.

@@ -32,8 +32,13 @@ function terrainAt(x, z) {
   return { height: Math.floor(height), radius, islandMask, broad };
 }
 const pick = (x, z, salt = 0) => hash2(x, z, 9001 + salt);
+const selectedBrushIds = new WeakMap();
 const paint = (brush, id, x, y, z) => {
-  brush.setId("spc_" + id);
+  const voxelId = "spc_" + id;
+  if (selectedBrushIds.get(brush) !== voxelId) {
+    brush.setId(voxelId);
+    selectedBrushIds.set(brush, voxelId);
+  }
   brush.setXYZ(x, y, z).paint();
 };
 
@@ -54,6 +59,7 @@ export class WorldGen {
     const brush = this.brush;
     self.__spcGenerateCalls = (self.__spcGenerateCalls || 0) + 1;
     brush.start(dimension, cx, y, cz);
+    selectedBrushIds.delete(brush);
     if (self.name !== "procedural-island") {
       const chunkWidth = WorldSpaces.section.bounds.x;
       const chunkDepth = WorldSpaces.section.bounds.z;

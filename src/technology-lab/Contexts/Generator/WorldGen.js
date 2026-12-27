@@ -53,6 +53,10 @@ export class WorldGen {
   async generate(dimension, cx, y, cz) {
     const brush = this.brush;
     brush.start(dimension, cx, y, cz);
+    if (self.name === "procedural-island" && !self.__spcIslandProbe) {
+      self.__spcIslandProbe = true;
+      console.info("SPC_ISLAND_GENERATOR_PROBE", JSON.stringify({ cx, y, cz, bounds: WorldSpaces.section.bounds, sample: terrainAt(cx + 8, cz + 8) }));
+    }
     if (self.name !== "procedural-island") {
       const chunkWidth = WorldSpaces.section.bounds.x;
       const chunkDepth = WorldSpaces.section.bounds.z;

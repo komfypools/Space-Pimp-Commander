@@ -45,3 +45,19 @@ The CI proof is a real production build served by Vite Preview, not a mocked sce
 ## Qualification boundary
 
 This confirms the flat minimal world renders in Chromium. It is not yet a performance benchmark or final engine decision, and does not qualify mobile browsers, collision, edits, streaming, or complex terrain. Those are the next expansion stages after this known-working baseline.
+
+## Vlox Lab worker-bundling failure and fix
+
+The Vlox Lab initially created the world and generator workers by constructing their `URL` objects in local variables and passing those variables to `new Worker()`. Vite's production worker bundler did not statically discover those two entrypoints. The mesher worker already used the direct `new Worker(new URL(..., import.meta.url), ...)` form and was the only worker that loaded. The resulting production page reported world/generator worker errors and `StartRenderer` stalled at `Waiting For Threads`.
+
+The correction uses direct, statically analyzable worker constructors for all three roles. Worker profile selection is passed through the `WorkerOptions.name` field and read as `self.name` inside the world/generator workers; this avoids dynamically constructed worker URLs while retaining the profile controls. The world worker also no longer imports the additional `VoxelLUT` module solely for diagnostic reporting; its lightweight state task reports active sectors and generator count.
+
+### Production verification
+
+GitHub Actions run [52113313997](https://github.com/komfypools/Space-Pimp-Commander/actions/runs/52113313997) built the production site and ran both pages through Vite Preview in Chromium 161.0.8219.4:
+
+- Upstream Minimal: passed; one world, one mesher, one generator; 1,193 active sectors; voxel meshes created; zero worker errors.
+- Vlox Lab: passed; `StartRenderer` resolved at 1,315 ms; progress reached `Done`; one generator; 1,193 active sectors; one visible voxel mesh with 2,048 vertices; zero worker errors and zero browser page/console errors.
+- Vlox Lab first verified rendered geometry at approximately 6.1 seconds from page start.
+
+This is the fix for the production worker-bundling failure. The Vlox Lab change remains isolated on its Technology Lab branch pending review; the deployed `main` branch has not been changed.

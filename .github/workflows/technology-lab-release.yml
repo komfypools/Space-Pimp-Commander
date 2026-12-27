@@ -49,3 +49,10 @@ jobs:
           name: vlox-minimal-render-proof
           path: test-results/vlox-minimal/
           if-no-files-found: ignore
+      - name: Upload procedural island browser proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: procedural-voxel-island-proof
+          path: test-results/vlox-island/
+          if-no-files-found: ignore

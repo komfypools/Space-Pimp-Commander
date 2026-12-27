@@ -10,7 +10,7 @@ Create visible, attractive procedural environment assets first. This is an isola
 - Orbit/zoom controls.
 - Select and detach a generated mesh part with a simple gravity/bounce preview.
 - GLB import/export so generated assets from external tools can be brought into the same workshop.
-- Uses the repository's existing Three.js dependency; no new runtime dependency added.
+- Adds `threejs-tree-gen` as a runtime dependency and updates Three.js to `0.187.0` to match its published peer requirement. This is an explicit dependency addition, not a dependency-free integration.
 
 ## Candidate external generators
 
@@ -42,6 +42,15 @@ Create visible, attractive procedural environment assets first. This is an isola
 - Repository: https://github.com/topotopo-dev/topotopo
 - Apache-2.0 procedural geometry engine; advertises SDF/implicit geometry, voxel remeshing, L-systems, scattering, booleans and Voronoi fracture.
 - Worth investigating for future object construction and fracture workflows; not yet integrated.
+
+## Maintenance fixes in the current branch
+- Scene rebuild now removes children through Three.js `remove()` rather than mutating the children array directly, disposes generated geometry, and invokes generator disposal hooks.
+- Terrain amplitude was reduced so the initial vegetation and props no longer float roughly one metre above the ground surface.
+- TreeGen wind animation now uses the documented `updateWind(elapsedSeconds, strength)` API directly.
+
+## Verification status
+- The upstream README documents the `ThreeJSTreeGen` constructor and `updateWind` API, and the v2.30.0 release tarball is referenced in `package.json`.
+- A local clone/build could not be run in this environment because GitHub DNS resolution failed. The PR has no associated Actions run, so compile and browser rendering remain unverified. Do not merge or claim visual completion until those checks pass.
 
 ## Important limitation
 The first workshop is a visual prototype, not yet the final destructible Vlox pipeline. The current detach action operates on mesh parts. Next meaningful step is to take a high-quality imported/generated asset, split it into intentional destructible pieces or voxelize it, then verify that the result still looks good at close range.

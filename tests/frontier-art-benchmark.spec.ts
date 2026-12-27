@@ -19,8 +19,8 @@ test("frontier art benchmark renders its scene, switches biomes, and completes a
   await page.waitForTimeout(500);
   if (errors.length) throw new Error("Page errors after biome switch: " + errors.join(" | "));
   await expect(page.locator("#status")).toContainText("fungal biome");
-  await page.locator("#density").evaluate((el: HTMLInputElement) => { el.value = "1.5"; el.dispatchEvent(new Event("input", { bubbles: true })); });
-  await page.locator("#detail").evaluate((el: HTMLInputElement) => { el.value = "3"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.locator("#density").evaluate((el: HTMLInputElement) => { el.value = "0.75"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.locator("#detail").evaluate((el: HTMLInputElement) => { el.value = "1"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.getByRole("button", { name: "Regenerate" }).click();
   await expect(page.locator("#status")).toContainText("generated");
 

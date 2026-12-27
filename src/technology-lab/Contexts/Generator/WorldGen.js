@@ -54,10 +54,6 @@ export class WorldGen {
     const brush = this.brush;
     self.__spcGenerateCalls = (self.__spcGenerateCalls || 0) + 1;
     brush.start(dimension, cx, y, cz);
-    if (self.name === "procedural-island" && cx === 0 && cz === 0 && y === 0) {
-      brush.setId("dve_box");
-      brush.setXYZ(0, 60, 0).paint();
-    }
     if (self.name !== "procedural-island") {
       const chunkWidth = WorldSpaces.section.bounds.x;
       const chunkDepth = WorldSpaces.section.bounds.z;

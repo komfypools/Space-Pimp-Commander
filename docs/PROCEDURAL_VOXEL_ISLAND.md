@@ -4,7 +4,7 @@
 
 This is the first visible procedural-world expansion on the isolated `technology-lab/procedural-voxel-island` branch. It keeps the qualified Vlox 0.0.86 + Vlox Babylon 0.0.65 + Babylon 8.x renderer and the established world/mesher/generator worker roles.
 
-The new `voxel-island.html` page is a production-build benchmark, not a game integration. It generates an approximately 112 m island footprint using a nominal 0.5 m voxel cell size (256 × 256 horizontal cells at full footprint). The world is streamed in Vlox sections rather than allocating the entire addressable volume at once.
+The new `voxel-island.html` page is a production-build benchmark, not a game integration. It generates an approximately 112 m island footprint using a nominal 0.5 m voxel cell size (224 × 224 horizontal cells at full footprint). The world is streamed in Vlox sections rather than allocating the entire addressable volume at once.
 
 ## Current implementation
 
@@ -40,7 +40,7 @@ The CI workflow builds the production multi-page Vite output and runs Playwright
 
 ## Known limitations / next work
 
-- Verify actual rendered colors and object distribution in Chromium; a successful build alone does not establish visual quality.
+- A production Chromium screenshot is captured by CI and visually inspected; the first pass uses a stylized palette and has no water plane yet.
 - Water is not yet a transparent/liquid voxel substance; the island currently fades to empty space beyond its coastline.
 - Collision, player movement over terrain, voxel editing, save/persistence, caves, multiple biomes and distant LOD are not included yet.
 - The 0.5 m scale and island footprint are initial benchmark assumptions; profile and generation cost should be measured before increasing density or world size.

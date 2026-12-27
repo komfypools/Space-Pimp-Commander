@@ -3,7 +3,7 @@ import { WorldSimulation } from "@divinevoxel/vlox/WorldSimulation";
 import { TickInterval } from "@divinevoxel/vlox/Util/TickInterval";
 import { Threads } from "@amodx/threads";
 
-const workerProfile = new URLSearchParams(self.location.search).get("profile") || "official";
+const workerProfile = self.name || "official";
 const radiusProfiles = {
   "terrain-heightmap": { renderRadius: 96, generationRadius: 192, maxRadius: 256 },
   "small-render-radius": { renderRadius: 8, generationRadius: 250, maxRadius: 300 },

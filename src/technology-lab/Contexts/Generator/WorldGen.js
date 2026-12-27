@@ -88,9 +88,7 @@ export class WorldGen {
         const terrain = terrainAt(x, z);
         if (terrain.islandMask <= 0.015) continue;
         const surfaceY = Math.floor(terrain.height);
-        // Keep the first qualification terrain shell to 12 voxel layers;
-        // deepen it only after the streaming/meshing budget is established.
-        const bottom = Math.max(chunkBottom, 44, surfaceY - 12);
+        const bottom = Math.max(44, chunkBottom);
         const top = Math.min(surfaceY, chunkTop - 1);
         if (top < bottom) continue;
         for (let wy = bottom; wy <= top; wy++) {

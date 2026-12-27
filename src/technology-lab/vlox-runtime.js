@@ -37,7 +37,7 @@ $("copyVloxReport")?.addEventListener("click", async () => {
   }
 });
 const report = {
-  qualification: "official-vlox-minimal-dve_box",
+  qualification: profile === "procedural-island" ? "procedural-voxel-island" : "official-vlox-minimal-dve_box",
   upstream_reference: "DivineVoxelEngine/demos/VloxMinimal/src/App.ts",
   vlox_version: "0.0.86",
   vlox_babylon_version: "0.0.65",
@@ -156,8 +156,9 @@ async function start() {
     // Match VloxMinimal: skybox, camera and render loop are live before
     // the world worker is asked to perform its initial load.
     InitSkybox({ renderer });
-    const camera = new BABYLON.FreeCamera("", new BABYLON.Vector3(32, 88, -34), scene);
-    camera.setTarget(new BABYLON.Vector3(8, 60, 8));
+    const islandMode = profile === "procedural-island";
+    const camera = new BABYLON.FreeCamera("", islandMode ? new BABYLON.Vector3(84, 112, -112) : new BABYLON.Vector3(32, 88, -34), scene);
+    camera.setTarget(islandMode ? new BABYLON.Vector3(0, 67, 0) : new BABYLON.Vector3(8, 60, 8));
     camera.speed = 2;
     camera.maxZ = 1000;
     camera.minZ = 0.01;

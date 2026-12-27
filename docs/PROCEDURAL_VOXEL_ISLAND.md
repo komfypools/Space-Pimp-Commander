@@ -42,3 +42,8 @@ The CI workflow builds the production multi-page Vite output and runs Playwright
 - Water is not yet a transparent/liquid voxel substance; the island currently fades to empty space beyond its coastline.
 - Collision, player movement over terrain, voxel editing, save/persistence, caves, multiple biomes and distant LOD are not included yet.
 - The 0.5 m scale and island footprint are initial benchmark assumptions; profile and generation cost should be measured before increasing density or world size.
+
+
+## Baseline isolation correction (2026-12-27)
+
+The first CI pass exposed that replacing the shared generator and voxel registry also removed the original `dve_box` path used by the official baseline. The generator now branches on the generator worker's `self.name`: the official profile retains the original one-voxel-layer `dve_box` generation, while only `procedural-island` runs the new terrain/feature generator. The runtime registers `dve_box` alongside the eight SPC island materials; the island palette report lists only the eight `spc_*` entries. Re-run both baseline and island production-browser tests before treating this correction as verified.

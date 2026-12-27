@@ -24,7 +24,7 @@ function fbm(x, z, seed = 0) {
 }
 function terrainAt(x, z) {
   const radius = Math.sqrt((x * 0.92) ** 2 + (z * 1.04) ** 2);
-  const edge = Math.max(0, Math.min(1, (128 - radius) / 24));
+  const edge = Math.max(0, Math.min(1, (112 - radius) / 22));
   const islandMask = smooth(edge);
   const broad = fbm(x + 240, z - 90, 1703);
   const ridge = 1 - Math.abs(valueNoise(x, z, 25, 73) * 2 - 1);

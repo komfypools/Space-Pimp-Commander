@@ -38,8 +38,73 @@ function crystalCluster(x,z){const g=new THREE.Group();root.add(g);g.position.se
 function alien(pos){const g=new THREE.Group();root.add(g);g.position.set(...pos);g.name="Bioluminescent xeno growth";for(let i=0;i<9;i++){const a=i/9*Math.PI*2,h=range(2,5.8),end=[Math.cos(a)*range(1,2.5),h,Math.sin(a)*range(1,2.5)];branch([0,.1,0],end,range(.12,.28),bio,g);const bulb=add(new THREE.SphereGeometry(range(.25,.55),24,16),bio,g,"translucent alien pod");bulb.position.set(...end);bulb.scale.set(.7,1.6,.7);const node=add(new THREE.SphereGeometry(.11,16,12),mat(0xb6ffd3,.18,0,{emissive:0x62ffac,emissiveIntensity:2}),g,"bioluminescent core");node.position.set(end[0],end[1]+.15,end[2])}return g}
 function grass(x,z,count){const geo=new THREE.BufferGeometry(),v=[],col=[];for(let i=0;i<count;i++){const bx=range(-1.5,1.5),bz=range(-1.5,1.5),h=range(.18,.9),w=range(.018,.05),a=rnd()*Math.PI*2,lean=range(-.28,.28),c=new THREE.Color().setHSL(range(.2,.31),range(.35,.6),range(.22,.48));v.push(bx-w,0,bz,bx+w,0,bz,bx+Math.cos(a)*lean,h,bz+Math.sin(a)*lean);for(let j=0;j<3;j++)col.push(c.r,c.g,c.b)}geo.setAttribute("position",new THREE.Float32BufferAttribute(v,3));geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();const m=add(geo,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1}),root,"dense ground cover");m.position.set(x,.05,z)}
 function clear(){for(const o of broken){scene.remove(o);o.traverse?.(n=>{n.geometry?.dispose()})}for(const o of [...root.children]){root.remove(o);o.traverse?.(n=>{n.geometry?.dispose()})}pickables=[];broken=[];selected=null}
+
+function machineSurface(color,metal=.7,rough=.32){return mat(color,rough,metal)}
+function machinePart(geo,material,parent,name,pos=[0,0,0],scale=[1,1,1],rot=[0,0,0]){const m=add(geo,material,parent,name);m.position.set(...pos);m.scale.set(...scale);m.rotation.set(...rot);return m}
+function machineCable(points,r,material,parent,name="braided hydraulic conduit"){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));return add(new THREE.TubeGeometry(curve,Math.max(18,points.length*8),r,8,false),material,parent,name)}
+function machineBolt(parent,x,y,z,r=.055){const b=machinePart(new THREE.CylinderGeometry(r,r,.035,12),machineSurface(0x9aa69a,.92,.24),parent,"hexagonal armor fastener",[x,y,z]);b.rotation.x=Math.PI/2;return b}
+function makeDinosaurMachine(){
+ const g=new THREE.Group();g.name="THE IRON SAURIAN — colossal alien war machine";root.add(g);
+ const armor=machineSurface(0x263d3a,.82,.27),armor2=machineSurface(0x53645b,.76,.3),edge=machineSurface(0x9b9b7a,.85,.24),dark=machineSurface(0x101b1c,.72,.38),rubber=machineSurface(0x172322,.08,.78),copper=machineSurface(0xb66b3d,.88,.25),gold=machineSurface(0xd0b36a,.78,.22),glow=mat(0x55f2c0,.18,.35,{emissive:0x12ff9d,emissiveIntensity:2.8}),hot=mat(0xffa34c,.2,.25,{emissive:0xff4a0a,emissiveIntensity:1.7});
+ const metalNoise=texture((x,n)=>{x.fillStyle="#52615b";x.fillRect(0,0,n,n);for(let i=0;i<9500;i++){x.globalAlpha=range(.04,.24);x.fillStyle=pick(["#d0c39a","#101d1b","#a0aa91","#9c603b"]);x.fillRect(rnd()*n,rnd()*n,range(1,5),range(1,12))}x.globalAlpha=1});
+ armor.map=metalNoise;armor.needsUpdate=true;
+ // Long low-slung saurian chassis, facing +X.
+ machinePart(new THREE.CapsuleGeometry(1.45,5.1,10,24),armor,g,"armored thorax and central chassis",[0,3.65,0],[1,1,1],[0,0,Math.PI/2]);
+ machinePart(new THREE.CapsuleGeometry(1.12,3.2,8,20),armor2,g,"pelvic drive housing",[-3.6,3.5,0],[1,1,1],[0,0,Math.PI/2]);
+ machinePart(new THREE.CylinderGeometry(.95,1.25,2.3,24,5),dark,g,"underbody turbine drum",[-.5,2.7,0],[1,1,1],[0,0,Math.PI/2]);
+ // Reactor window and nested concentric rings.
+ machinePart(new THREE.CylinderGeometry(.94,.94,.22,48),edge,g,"reactor retaining ring",[-.2,3.7,0],[1,1,1],[0,0,Math.PI/2]);
+ machinePart(new THREE.CylinderGeometry(.73,.73,.24,48),glow,g,"exposed emerald reactor",[-.2,3.7,.13],[1,1,1],[0,0,Math.PI/2]);
+ machinePart(new THREE.TorusGeometry(.82,.09,12,64),gold,g,"reactor locking torus",[-.2,3.7,.28],[1,1,1],[0,Math.PI/2,0]);
+ for(let i=0;i<16;i++){const a=i*Math.PI/8;machinePart(new THREE.BoxGeometry(.16,.48,.2),copper,g,"reactor radial heat sink",[-.2+Math.cos(a)*1.1,3.7+Math.sin(a)*1.1,.18],[1,1,1],[0,0,a]);}
+ // Neck, articulated vertebrae and predatory skull.
+ machinePart(new THREE.CylinderGeometry(.68,.95,3.2,20,8),armor,g,"rising segmented neck",[3.55,4.65,0],[1,1,1],[0,0,-.78]);
+ for(let i=0;i<9;i++){const t=i/8,x=2.5+t*2.7,y=4.1+t*2.1;machinePart(new THREE.TorusGeometry(.69-t*.18,.11,8,24),edge,g,"neck vertebral armor collar",[x,y,0],[1,1,.85],[0,0,-.78]);}
+ machinePart(new THREE.BoxGeometry(2.5,1.55,1.75),armor2,g,"angular saurian cranium",[5.95,6.4,0],[1,1,1],[0,0,-.12]);
+ machinePart(new THREE.BoxGeometry(2.65,.48,1.62),dark,g,"hinged lower jaw",[6.35,5.72,0],[1,1,1],[0,0,.08]);
+ machinePart(new THREE.BoxGeometry(2.1,.16,1.45),copper,g,"upper muzzle armor",[6.85,6.55,0]);
+ for(const side of [-1,1]){
+  machinePart(new THREE.SphereGeometry(.25,24,16),glow,g,"glowing optical sensor",[6.05,6.55,side*.9],[1,1,.5]);
+  machinePart(new THREE.ConeGeometry(.3,1.7,8),gold,g,"swept cranial horn",[5.25,7.25,side*.55],[1,1,1],[0,0,-.55]);
+  machinePart(new THREE.ConeGeometry(.18,.85,8),edge,g,"jaw tusk",[7.05,5.88,side*.55],[1,1,1],[0,0,Math.PI]);
+  for(let i=0;i<7;i++)machinePart(new THREE.ConeGeometry(.105,.42,6),edge,g,"individual serrated metal tooth",[5.5+i*.3,5.98,side*.73],[1,1,1],[0,0,Math.PI]);
+ }
+ // Dorsal armored sail, layered scutes and heat vents.
+ for(let i=0;i<13;i++){const x=-4.6+i*.78,y=5.05+Math.sin(i/12*Math.PI)*.42;machinePart(new THREE.ConeGeometry(.38,.95,5),i%3?armor2:copper,g,"dorsal blade scute",[x,y,0],[1,1,1],[0,0,-.12]);}
+ for(let i=0;i<11;i++){const x=-4.3+i*.82;machinePart(new THREE.BoxGeometry(.48,.12,1.95),dark,g,"recessed dorsal cooling vent",[x,4.55,0]);for(let j=-2;j<=2;j++)machinePart(new THREE.BoxGeometry(.045,.12,.24),edge,g,"vent grille fin",[x,4.64,j*.27]);}
+ // Four powerful articulated legs with piston bundles and clawed feet.
+ for(const x of [-3.5,2.0])for(const side of [-1,1]){
+  const z=side*1.05,hip=[x,3.6,z],knee=[x+(x<0?-.65:.48),1.95,z*1.22],ankle=[knee[0]+.35,.55,z*1.38];
+  machinePart(new THREE.SphereGeometry(.72,24,18),armor2,g,"rotary hip actuator",hip);
+  machinePart(new THREE.CylinderGeometry(.42,.62,2.0,16,5),armor,g,"segmented upper leg",[(hip[0]+knee[0])/2,2.75,z*1.13],[1,1,1],[0,0,-.18]);
+  machinePart(new THREE.SphereGeometry(.48,20,14),copper,g,"exposed knee bearing",knee);
+  machinePart(new THREE.CylinderGeometry(.3,.48,1.65,16,4),armor2,g,"hydraulic shin",[ankle[0]-.15,1.2,z*1.3],[1,1,1],[0,0,.2]);
+  machineCable([[hip[0]+.2,3.1,z*1.55],[knee[0]+.3,2.5,z*1.55],[ankle[0]+.15,1.05,z*1.55]],.12,gold,g,"thick gold hydraulic ram");
+  machineCable([[hip[0]-.25,3.0,z*1.6],[knee[0]-.22,2.1,z*1.7],[ankle[0]-.3,.85,z*1.6]],.075,dark,g,"black braided actuator hose");
+  machinePart(new THREE.BoxGeometry(1.5,.48,1.15),armor,g,"wide three-toed foot",[ankle[0]+.25,.34,z*1.35]);
+  for(let c=-1;c<=1;c++)machinePart(new THREE.ConeGeometry(.19,.72,8),edge,g,"curved titanium toe claw",[ankle[0]+.95,.2,z*1.35+c*.34],[1,1,1],[0,0,-Math.PI/2]);
+  for(let i=0;i<5;i++)machinePart(new THREE.BoxGeometry(.14,.48,.66),armor2,g,"layered limb armor lamella",[x+(i%2)*.35,2.45-i*.18,z*1.55],[1,1,1],[0,0,.18]);
+ }
+ // Long segmented counterweight tail, with luminous cable spine.
+ for(let i=0;i<12;i++){const t=i/11,x=-5.1-t*5.3,y=3.5-t*2.0,r=.78*(1-t)+.12;machinePart(new THREE.SphereGeometry(r,16,12),i%2?armor:armor2,g,"tail interlocking armored segment",[x,y,0],[1,.9,.8]);}
+ machineCable([[-5,3.6,0],[-6.5,3.1,0],[-8,2.7,0],[-9.5,2.2,0],[-10.4,1.65,0]],.09,glow,g,"tail fiber-optic spinal conduit");
+ machinePart(new THREE.ConeGeometry(.42,1.5,8),gold,g,"tail terminal spear",[-10.8,1.4,0],[1,1,1],[0,0,-1.0]);
+ // Side armor plates, fasteners, access panels, cables and warning lights.
+ for(const side of [-1,1]){
+  for(let i=0;i<8;i++){const x=-4.4+i*1.1;machinePart(new THREE.BoxGeometry(.9,.62,.18),i%2?armor2:copper,g,"overlapping flank armor plate",[x,3.8,side*1.25],[1,1,1],[0,0,range(-.12,.12)]);for(let j of [-1,1])machineBolt(g,x+j*.32,3.8,side*1.36);}
+  for(let i=0;i<6;i++){const x=-3.8+i*1.25;machinePart(new THREE.SphereGeometry(.12,12,8),i%2?hot:glow,g,"status indicator lamp",[x,4.35,side*1.23]);}
+  machineCable([[-4.6,3.1,side*1.1],[-2.8,2.75,side*1.5],[0,2.9,side*1.45],[2.2,3.2,side*1.2]],.07,copper,g,"external coolant manifold");
+ }
+ // Tiny readable surface details: bolts, serial plates, hazard stripes, service hatches.
+ for(let i=0;i<42;i++){const x=range(-4.8,4.5),y=range(3.1,4.45),side=pick([-1,1]);machineBolt(g,x,y,side*1.28,.045);}
+ for(let i=0;i<8;i++){const hatch=machinePart(new THREE.BoxGeometry(.42,.24,.08),gold,g,"numbered maintenance hatch",[-3.8+i*1.05,4.65,1.02]);hatch.rotation.z=range(-.12,.12);}
+ const floor=machinePart(new THREE.CylinderGeometry(13,13,.35,96),machineSurface(0x202c29,.35,.68),g,"machined circular display plinth",[0,-.35,0]);floor.receiveShadow=true;
+ machinePart(new THREE.TorusGeometry(12.8,.07,8,128),glow,g,"plinth perimeter light",[0,-.12,0]);
+ g.position.y=.45;return g;
+}
+
 function build(which=biome){const buildStarted=performance.now();biome=which;clear();seed=(seed+Math.floor(Math.random()*99991))>>>0;makeTerrain();const mult=density;for(let i=0;i<Math.floor(32*mult);i++)grass(range(-22,22),range(-22,22),Math.floor((quality===1?24:quality===2?48:82)*mult));for(let i=0;i<Math.floor(60*mult);i++)rock([range(-23,23),range(-.2,.2),range(-23,23)],range(.08,.48),i%5===0?moss:stone);
-if(which==="redwood"){for(let i=0;i<Math.floor(5*mult);i++)redwood(range(-15,15),range(-15,15),range(17,31));for(let i=0;i<Math.floor(16*mult);i++)mushroom([range(-18,18),.1,range(-18,18)],range(.35,.85),i%3)}
+if(which==="machine"){makeDinosaurMachine();camera.position.set(17,11,19);controls.target.set(-1.5,3.6,0)}\nif(which==="redwood"){for(let i=0;i<Math.floor(5*mult);i++)redwood(range(-15,15),range(-15,15),range(17,31));for(let i=0;i<Math.floor(16*mult);i++)mushroom([range(-18,18),.1,range(-18,18)],range(.35,.85),i%3)}
 if(which==="fungal"){for(let i=0;i<Math.floor(18*mult);i++)mushroom([range(-17,17),.1,range(-17,17)],range(.7,2.1),i%3);for(let i=0;i<Math.floor(6*mult);i++)alien([range(-15,15),0,range(-15,15)])}
 if(which==="mineral"){for(let i=0;i<Math.floor(12*mult);i++)rock([range(-15,15),-.1,range(-15,15)],range(.7,2.2),darkStone);for(let i=0;i<Math.floor(14*mult);i++)crystalCluster(range(-15,15),range(-15,15));for(let i=0;i<Math.floor(8*mult);i++)mushroom([range(-17,17),0,range(-17,17)],range(.35,.8),1)}
 if(which==="xeno"){for(let i=0;i<Math.floor(14*mult);i++)alien([range(-16,16),0,range(-16,16)]);for(let i=0;i<Math.floor(9*mult);i++)crystalCluster(range(-14,14),range(-14,14));for(let i=0;i<Math.floor(12*mult);i++)mushroom([range(-16,16),0,range(-16,16)],range(.6,1.4),i%3)}
@@ -64,5 +129,5 @@ $("#run").onclick=()=>{if(bench)return;fpsSamples=[];frameTimes=[];bench={starte
 $("#copy").onclick=async()=>{const data=JSON.stringify(lastMetrics||snapshot(),null,2);try{await navigator.clipboard.writeText(data);status.textContent="Benchmark JSON copied"}catch{status.textContent="Clipboard unavailable; run completed results shown in console"}};
 let previous=performance.now(),frames=0,acc=0,clock=new THREE.Clock();
 function animate(now){requestAnimationFrame(animate);const rawDt=Math.max(0,(now-previous)/1000),dt=Math.min(rawDt,.05);previous=now;frames++;acc+=dt;if(bench)frameTimes.push(rawDt*1000);for(const o of broken){const v=o.userData.velocity;if(!v)continue;v.y-=9.8*dt;o.position.addScaledVector(v,dt);o.rotation.x+=dt*1.3;o.rotation.z+=dt*.8;if(o.position.y<.12){o.position.y=.12;v.y=Math.abs(v.y)*.22;v.x*=.78;v.z*=.78}}controls.update();renderer.render(scene,camera);if(acc>=.5){const fps=frames/acc;fpsSamples.push(fps);if(fpsSamples.length>120)fpsSamples.shift();$("#fps").textContent=fps.toFixed(1);$("#frame").textContent=(1000/fps).toFixed(1)+" ms";$("#calls").textContent=renderer.info.render.calls.toLocaleString();$("#tris").textContent=renderer.info.render.triangles.toLocaleString();$("#objects").textContent=countMeshes().toLocaleString();$("#geos").textContent=renderer.info.memory.geometries.toLocaleString();$("#textures").textContent=renderer.info.memory.textures.toLocaleString();frames=0;acc=0}if(bench)bench.frames++;}
-build("redwood");requestAnimationFrame(animate);
+build("machine");requestAnimationFrame(animate);
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});

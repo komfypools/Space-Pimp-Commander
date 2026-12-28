@@ -31,6 +31,7 @@ export default defineConfig({
         voxelIsland: resolve(process.cwd(), "voxel-island.html"),
         graphicsFrontier: resolve(process.cwd(), "graphics-frontier.html"),
         combinedFrontier: resolve(process.cwd(), "combined-frontier.html"),
+        frontierArtBenchmark: resolve(process.cwd(), "frontier-art-benchmark.html"),
       },
     },
   },

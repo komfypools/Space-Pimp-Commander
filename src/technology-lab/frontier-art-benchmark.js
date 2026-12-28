@@ -103,7 +103,7 @@ function makeDinosaurMachine(){
  g.position.y=.45;return g;
 }
 
-function build(which=biome){const buildStarted=performance.now();biome=which;clear();seed=(seed+Math.floor(Math.random()*99991))>>>0;if(which!=="machine"){makeTerrain();const mult=density;for(let i=0;i<Math.floor(32*mult);i++)grass(range(-22,22),range(-22,22),Math.floor((quality===1?24:quality===2?48:82)*mult));for(let i=0;i<Math.floor(60*mult);i++)rock([range(-23,23),range(-.2,.2),range(-23,23)],range(.08,.48),i%5===0?moss:stone)}
+function build(which=biome){const buildStarted=performance.now();biome=which;clear();seed=(seed+Math.floor(Math.random()*99991))>>>0;const mult=density;if(which!=="machine"){makeTerrain();for(let i=0;i<Math.floor(32*mult);i++)grass(range(-22,22),range(-22,22),Math.floor((quality===1?24:quality===2?48:82)*mult));for(let i=0;i<Math.floor(60*mult);i++)rock([range(-23,23),range(-.2,.2),range(-23,23)],range(.08,.48),i%5===0?moss:stone)}
 if(which==="machine"){makeDinosaurMachine();camera.position.set(17,11,19);controls.target.set(-1.5,3.6,0)}\nif(which==="redwood"){for(let i=0;i<Math.floor(5*mult);i++)redwood(range(-15,15),range(-15,15),range(17,31));for(let i=0;i<Math.floor(16*mult);i++)mushroom([range(-18,18),.1,range(-18,18)],range(.35,.85),i%3)}
 if(which==="fungal"){for(let i=0;i<Math.floor(18*mult);i++)mushroom([range(-17,17),.1,range(-17,17)],range(.7,2.1),i%3);for(let i=0;i<Math.floor(6*mult);i++)alien([range(-15,15),0,range(-15,15)])}
 if(which==="mineral"){for(let i=0;i<Math.floor(12*mult);i++)rock([range(-15,15),-.1,range(-15,15)],range(.7,2.2),darkStone);for(let i=0;i<Math.floor(14*mult);i++)crystalCluster(range(-15,15),range(-15,15));for(let i=0;i<Math.floor(8*mult);i++)mushroom([range(-17,17),0,range(-17,17)],range(.35,.8),1)}
